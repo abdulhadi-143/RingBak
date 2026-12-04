@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RingBak — Mersin Üniversitesi Çiftlikköy Ring Takip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Mersin Üniversitesi Official Corporate Identity */
+      --navy: #182958;
+      --navy-deep: #101C3D;
+      --orange: #F47920;
+      --orange-soft: rgba(244, 121, 32, 0.14);
+      --navy-soft: rgba(24, 41, 88, 0.10);
+
+      --success: #16A34A;
+      --success-soft: rgba(22, 163, 74, 0.14);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+
+      --bg: #FFFFFF;
+      --surface: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --map-land: #EEF3F8;
+      --map-park: #DCFCE7;
+      --map-road: #CBD5E1;
+      --map-bldg: #DDE5F0;
+      --shadow: 0 12px 32px rgba(24, 41, 88, 0.08);
+      --radius: 20px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B0F14;
+      --surface: #131922;
+      --card: #131922;
+      --border: #1F2937;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --navy-soft: rgba(244, 121, 32, 0.14);
+      --map-land: #0F1722;
+      --map-park: #112A22;
+      --map-road: #263348;
+      --map-bldg: #1B2536;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top right, var(--orange-soft), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 18px 22px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--navy), var(--orange));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(24, 41, 88, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; }
+    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    .controls { display: flex; align-items: center; gap: 8px; }
+
+    .pill-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn.active { background: var(--navy); color: #fff; }
+    [data-theme="dark"] .pill-btn.active { background: var(--orange); color: #111827; }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      transition: transform 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.92); }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .screen.active { display: flex; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, var(--navy), var(--navy-deep));
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 16px 36px rgba(24, 41, 88, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 121, 32, 0.35), transparent 70%);
+      top: -50px;
+      right: -40px;
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--orange-soft);
+      color: var(--orange);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hero-card .badge { background: rgba(244, 121, 32, 0.22); color: #FDBA74; margin-bottom: 12px; }
+    .badge.success { background: var(--success-soft); color: var(--success); }
+    .badge.warning { background: var(--warning-soft); color: var(--warning); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+      70% { box-shadow: 0 0 0 8px transparent; opacity: 0.7; }
+      100% { box-shadow: 0 0 0 0 transparent; opacity: 1; }
+    }
+
+    h1 { font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -0.5px; margin-bottom: 8px; }
+    h2 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+    p.muted { font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .hero-card p { color: rgba(255, 255, 255, 0.82); font-size: 14px; line-height: 1.5; }
+
+    .role-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .role-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .role-card:hover { transform: translateY(-2px); border-color: var(--orange); }
+    .role-card:active { transform: scale(0.99); }
+
+    .role-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .role-icon.navy { background: var(--navy-soft); color: var(--navy); }
+    [data-theme="dark"] .role-icon.navy { color: #93C5FD; }
+    .role-icon.orange { background: var(--orange-soft); color: var(--orange); }
+
+    .role-arrow {
+      margin-left: auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* Live Weather & Greeting Strip */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Realistic Campus SVG Map */
+    .map-card {
+      position: relative;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--map-land);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .map-svg { width: 100%; height: 250px; display: block; }
+
+    .map-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .map-hud-chip {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    [data-theme="dark"] .map-hud-chip {
+      background: rgba(19, 25, 34, 0.88);
+      color: #F8FAFC;
+    }
+
+    .stop-node { cursor: pointer; transition: transform 0.2s ease; }
+    .stop-node:hover { transform: scale(1.15); }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: var(--navy); color: #fff; }
+    [data-theme="dark"] .btn.primary { background: var(--orange); color: #111827; }
+    .btn.orange { background: var(--orange); color: #fff; }
+    .btn.success { background: var(--success); color: #fff; }
+    .btn.warning { background: var(--warning); color: #111827; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .eta-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 10px 0 6px;
+    }
+
+    .eta-big { font-size: 32px; font-weight: 800; color: var(--orange); letter-spacing: -0.8px; }
+
+    .bottom-nav {
+      margin-top: auto;
+      padding-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .nav-item {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 10px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    [data-theme="dark"] .nav-item.active {
+      background: var(--orange);
+      color: #111827;
+      border-color: var(--orange);
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .list-item:last-child { border-bottom: none; }
+    .footer-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body data-theme="light">
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="4" width="16" height="13" rx="4" stroke="white" stroke-width="2"/>
+            <path d="M4 11H20" stroke="white" stroke-width="2"/>
+            <circle cx="8" cy="14" r="1.3" fill="#FDBA74"/>
+            <circle cx="16" cy="14" r="1.3" fill="#FDBA74"/>
+            <path d="M7 17V20M17 17V20" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">RingBak</div>
+          <div class="brand-sub" data-i18n="tagline">Mersin Üniversitesi • Çiftlikköy</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="pill-group" role="group" aria-label="Language">
+          <button class="pill-btn active" id="lang-tr" onclick="setLang('tr')">TR</button>
+          <button class="pill-btn" id="lang-en" onclick="setLang('en')">EN</button>
+        </div>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <!-- ENTRY SCREEN -->
+    <section class="screen active" id="screen-entry">
+      <div class="hero-card">
+        <div class="badge"><span class="pulse-dot"></span> <span data-i18n="demoBadge">Mersin Üni • Demo Modu</span></div>
+        <h1 data-i18n="entryTitle">Kampüs Ringini Canlı Takip Et</h1>
+        <p data-i18n="entrySub">Akdeniz güneşi altında durakta bekleme. Rolünü seç ve Çiftlikköy ring simülasyonunu hemen dene.</p>
+      </div>
+
+      <div class="role-list">
+        <button class="role-card" onclick="enterRole('student')">
+          <div class="role-icon navy" aria-hidden="true">🎓</div>
+          <div>
+            <h2 data-i18n="studentTitle">Öğrenci</h2>
+            <p class="muted" data-i18n="studentSub">Canlı Ring konumu, varış süresi ve akıllı öneri</p>
+          </div>
+          <span class="role-arrow">›</span>
+        </button>
+
+        <button class="role-card" onclick="enterRole('driver')">
+          <div class="role-icon orange" aria-hidden="true">🚌</div>
+          <div>
+            <h2 data-i18n="driverTitle">Sürücü</h2>
+            <p class="muted" data-i18n="driverSub">Vardiya başlat, GPS paylaş ve çevrimdışı kuyruğu gör</p>
+          </div>
+          <span class="role-arrow">›</span>
+        </button>
+      </div>
+
+      <p class="footer-note" data-i18n="privacyNote">Gizlilik: Öğrenci konumu kaydedilmez; yalnızca aktif vardiyadaki sürücü konumu paylaşılır.</p>
+    </section>
+
+    <!-- STUDENT SCREEN -->
+    <section class="screen" id="screen-student">
+      <div class="status-strip">
+        <div>
+          <strong id="greeting-text">Günaydın</strong>
+          <span class="muted" id="mersin-clock"> • 09:55</span>
+        </div>
+        <div class="weather-pill" id="weather-pill" title="Open-Meteo Live">
+          <span>🌤️</span> <span id="weather-text">--°C</span>
+        </div>
+      </div>
+
+      <!-- Realistic Animated Campus Loop Map -->
+      <div class="map-card">
+        <div class="map-hud-top">
+          <span class="map-hud-chip">
+            <span class="pulse-dot" style="color:var(--success)"></span>
+            <span data-i18n="campusLabel">Çiftlikköy (Önizleme)</span>
+          </span>
+          <span class="map-hud-chip" style="color:var(--orange)">TODO(survey) GPS</span>
+        </div>
+
+        <svg class="map-svg" viewBox="0 0 440 250" xmlns="http://www.w3.org/2000/svg">
+          <!-- Campus green zones & buildings -->
+          <rect x="20" y="25" width="120" height="75" rx="18" fill="var(--map-park)" opacity="0.85"/>
+          <rect x="285" y="135" width="135" height="90" rx="18" fill="var(--map-park)" opacity="0.85"/>
+          <rect x="150" y="75" width="135" height="95" rx="16" fill="var(--map-bldg)" opacity="0.65"/>
+          <rect x="315" y="38" width="75" height="50" rx="10" fill="var(--map-bldg)" opacity="0.7"/>
+          <rect x="42" y="152" width="70" height="46" rx="10" fill="var(--map-bldg)" opacity="0.7"/>
+
+          <!-- Road Loop -->
+          <path id="ring-track"
+            d="M 90,65 C 190,35 300,35 365,80 C 405,110 400,175 340,200 C 245,228 135,225 75,185 C 35,155 45,82 90,65 Z"
+            fill="none" stroke="var(--map-road)" stroke-width="18" stroke-linecap="round"/>
+          <path
+            d="M 90,65 C 190,35 300,35 365,80 C 405,110 400,175 340,200 C 245,228 135,225 75,185 C 35,155 45,82 90,65 Z"
+            fill="none" stroke="var(--navy)" stroke-width="4" stroke-dasharray="8 8" opacity="0.65"/>
+
+          <!-- Stop Pins (clickable) -->
+          <g id="stops-layer"></g>
+
+          <!-- Animated Shuttle Bus -->
+          <g id="shuttle-marker" transform="translate(90, 65)">
+            <circle r="18" fill="rgba(244, 121, 32, 0.22)">
+              <animate attributeName="r" values="12;22;12" dur="2s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.7;0.1;0.7" dur="2s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Headlight beam -->
+            <polygon points="10,-6 32,-14 32,14 10,6" fill="rgba(253, 186, 116, 0.32)"/>
+            <!-- Bus body -->
+            <rect x="-13" y="-8" width="26" height="16" rx="5" fill="#182958" stroke="#F47920" stroke-width="2"/>
+            <rect x="4" y="-5" width="6" height="10" rx="2" fill="#93C5FD"/>
+            <rect x="-9" y="-5" width="10" height="10" rx="2" fill="#F47920"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- HOME TAB -->
+      <div class="card" id="student-tab-home">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span class="badge success" id="rec-badge" data-i18n="recWait">Öneri: Bekle (≤ 3 dk)</span>
+          <button class="icon-btn" onclick="speakEta()" title="Sesli Anons / Voice ETA" aria-label="Voice ETA">🔊</button>
+        </div>
+
+        <div class="eta-row">
+          <div>
+            <div class="brand-sub" data-i18n="selectedStopLabel">Seçili Durak</div>
+            <h2 id="selected-stop-name">Kütüphane</h2>
+          </div>
+          <div class="eta-big" id="eta-value">2 dk</div>
+        </div>
+
+        <p class="muted" id="bus-status-line" style="margin-bottom:14px">
+          Ring • Hız ~22 km/s • Demo simülasyonu
+        </p>
+
+        <div class="btn-row">
+          <button class="btn primary" onclick="switchStudentTab('timetable')" data-i18n="btnTimetable">Sefer Saatleri</button>
+          <button class="btn ghost" onclick="signOut()" data-i18n="btnSwitchRole">Rol Değiştir</button>
+        </div>
+      </div>
+
+      <!-- TIMETABLE TAB -->
+      <div class="card" id="student-tab-timetable" style="display:none">
+        <h2 style="margin-bottom:10px" data-i18n="timetableTitle">Sefer Saatleri</h2>
+        <div class="list-item"><span>Hafta İçi / Weekday</span><strong>TODO(survey)</strong></div>
+        <div class="list-item"><span>Hafta Sonu / Weekend</span><strong>TODO(survey)</strong></div>
+        <div class="list-item"><span>Resmi Tatil / Holiday</span><strong>TODO(survey)</strong></div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div class="card" id="student-tab-profile" style="display:none">
+        <h2 style="margin-bottom:8px" data-i18n="profileTitle">Öğrenci Profili</h2>
+        <p class="muted" data-i18n="profileSub">Demo oturumunda kişisel veri saklanmaz. Favori duraklar Faz 6'da eklenecek.</p>
+      </div>
+
+      <!-- SETTINGS TAB -->
+      <div class="card" id="student-tab-settings" style="display:none">
+        <h2 style="margin-bottom:12px" data-i18n="settingsTitle">Ayarlar</h2>
+        <div class="list-item">
+          <span data-i18n="reduceMotionLabel">Hareketi Azalt / Reduce Motion</span>
+          <button class="pill-btn active" id="motion-toggle" onclick="toggleMotion()">Açık</button>
+        </div>
+        <button class="btn danger" style="width:100%;margin-top:12px" onclick="signOut()" data-i18n="btnSignOut">Çıkış Yap</button>
+      </div>
+
+      <nav class="bottom-nav" aria-label="Student Navigation">
+        <button class="nav-item active" id="nav-home" onclick="switchStudentTab('home')" data-i18n="navHome">Ana Sayfa</button>
+        <button class="nav-item" id="nav-timetable" onclick="switchStudentTab('timetable')" data-i18n="navTimetable">Saatler</button>
+        <button class="nav-item" id="nav-profile" onclick="switchStudentTab('profile')" data-i18n="navProfile">Profil</button>
+        <button class="nav-item" id="nav-settings" onclick="switchStudentTab('settings')" data-i18n="navSettings">Ayarlar</button>
+      </nav>
+    </section>
+
+    <!-- DRIVER SCREEN -->
+    <section class="screen" id="screen-driver">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div class="badge" id="driver-status-badge" data-i18n="shiftIdle">Vardiya Beklemede</div>
+          <strong id="shift-timer" style="font-variant-numeric:tabular-nums">00:00</strong>
+        </div>
+        <h2 data-i18n="driverConsoleTitle">Sürücü Paneli</h2>
+        <p class="muted" style="margin:6px 0 16px" data-i18n="driverConsoleSub">Vardiya başladığında GPS verileri 3–5 sn aralıklarla gönderilir; internet kesilirse yerel kuyruğa alınır.</p>
+        <div class="btn-row" style="margin-bottom:10px">
+          <button class="btn success" id="btn-start" onclick="setShift('active')" data-i18n="btnStart">Vardiyayı Başlat</button>
+          <button class="btn warning" id="btn-pause" onclick="setShift('paused')" disabled data-i18n="btnPause">Duraklat</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="btn-resume" onclick="setShift('active')" disabled data-i18n="btnResume">Devam Et</button>
+          <button class="btn danger" id="btn-finish" onclick="setShift('idle')" disabled data-i18n="btnFinish">Vardiyayı Bitir</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="list-item"><span data-i18n="gpsLabel">GPS Gönderimi</span><strong id="gps-state">0 fix</strong></div>
+        <div class="list-item">
+          <span data-i18n="networkLabel">Ağ Durumu (Simülasyon)</span>
+          <button class="pill-btn active" id="net-toggle" onclick="toggleOffline()">Çevrimiçi</button>
+        </div>
+        <div class="list-item"><span data-i18n="queueLabel">Çevrimdışı Kuyruk</span><strong id="queue-count">0</strong></div>
+      </div>
+
+      <button class="btn ghost" onclick="signOut()" data-i18n="btnSwitchRole">Rol Değiştir</button>
+    </section>
+  </main>
+
+  <script>
+    const copy = {
+      tr: {
+        tagline: "Mersin Üniversitesi • Çiftlikköy",
+        demoBadge: "Mersin Üni • Demo Modu",
+        entryTitle: "Kampüs Ringini Canlı Takip Et",
+        entrySub: "Akdeniz güneşi altında durakta bekleme. Rolünü seç ve Çiftlikköy ring simülasyonunu hemen dene.",
+        studentTitle: "Öğrenci",
+        studentSub: "Canlı Ring konumu, varış süresi ve akıllı öneri",
+        driverTitle: "Sürücü",
+        driverSub: "Vardiya başlat, GPS paylaş ve çevrimdışı kuyruğu gör",
+        privacyNote: "Gizlilik: Öğrenci konumu kaydedilmez; yalnızca aktif vardiyadaki sürücü konumu paylaşılır.",
+        campusLabel: "Çiftlikköy (Önizleme)",
+        selectedStopLabel: "Seçili Durak",
+        recWait: "Öneri: Bekle (≤ 3 dk)",
+        recWalk: "Öneri: Yürümek daha hızlı",
+        btnTimetable: "Sefer Saatleri",
+        btnSwitchRole: "Rol Değiştir",
+        timetableTitle: "Sefer Saatleri",
+        profileTitle: "Öğrenci Profili",
+        profileSub: "Demo oturumunda kişisel veri saklanmaz. Favori duraklar Faz 6'da eklenecek.",
+        settingsTitle: "Ayarlar",
+        reduceMotionLabel: "Animasyonlar",
+        btnSignOut: "Çıkış Yap",
+        navHome: "Ana Sayfa",
+        navTimetable: "Saatler",
+        navProfile: "Profil",
+        navSettings: "Ayarlar",
+        shiftIdle: "Vardiya Beklemede",
+        shiftActive: "Vardiya Aktif",
+        shiftPaused: "Vardiya Duraklatıldı",
+        driverConsoleTitle: "Sürücü Paneli",
+        driverConsoleSub: "Vardiya başladığında GPS verileri 3–5 sn aralıklarla gönderilir; internet kesilirse yerel kuyruğa alınır.",
+        btnStart: "Vardiyayı Başlat",
+        btnPause: "Duraklat",
+        btnResume: "Devam Et",
+        btnFinish: "Vardiyayı Bitir",
+        gpsLabel: "GPS Gönderimi",
+        networkLabel: "Ağ Durumu (Simülasyon)",
+        queueLabel: "Çevrimdışı Kuyruk"
+      },
+      en: {
+        tagline: "Mersin University • Çiftlikköy",
+        demoBadge: "Mersin Uni • Demo Mode",
+        entryTitle: "Track Your Campus Shuttle Live",
+        entrySub: "Stop waiting in the sun. Pick a role and preview the Çiftlikköy campus shuttle experience.",
+        studentTitle: "Student",
+        studentSub: "Live shuttle location, ETA, and smart recommendation",
+        driverTitle: "Driver",
+        driverSub: "Start shift, stream GPS, and inspect offline queue",
+        privacyNote: "Privacy: Student location is never stored; only active-shift driver GPS is shared.",
+        campusLabel: "Çiftlikköy (Preview)",
+        selectedStopLabel: "Selected Stop",
+        recWait: "Recommendation: Wait (≤ 3 min)",
+        recWalk: "Recommendation: Walking is faster",
+        btnTimetable: "Timetable",
+        btnSwitchRole: "Switch Role",
+        timetableTitle: "Timetable",
+        profileTitle: "Student Profile",
+        profileSub: "No personal data is stored in Demo Mode. Favorite stops arrive in Phase 6.",
+        settingsTitle: "Settings",
+        reduceMotionLabel: "Animations",
+        btnSignOut: "Sign Out",
+        navHome: "Home",
+        navTimetable: "Timetable",
+        navProfile: "Profile",
+        navSettings: "Settings",
+        shiftIdle: "Shift Idle",
+        shiftActive: "Shift Active",
+        shiftPaused: "Shift Paused",
+        driverConsoleTitle: "Driver Console",
+        driverConsoleSub: "When a shift starts, GPS fixes stream every 3–5s and buffer offline if network drops.",
+        btnStart: "Start Shift",
+        btnPause: "Pause",
+        btnResume: "Resume",
+        btnFinish: "Finish Shift",
+        gpsLabel: "GPS Fixes Sent",
+        networkLabel: "Network (Simulation)",
+        queueLabel: "Offline Queue"
+      }
+    };
+
+    const stops = [
+      { id: "rektorluk", tr: "Rektörlük", en: "Rectorate", t: 0.04 },
+      { id: "muhendislik", tr: "Mühendislik (F Blok)", en: "Engineering (Block F)", t: 0.18 },
+      { id: "kutuphane", tr: "Kütüphane", en: "Library", t: 0.34 },
+      { id: "hastane", tr: "Üniversite Hastanesi", en: "University Hospital", t: 0.50 },
+      { id: "yurtlar", tr: "KYK Yurtlar", en: "KYK Dormitories", t: 0.66 },
+      { id: "vadi", tr: "Vadi Tesisleri", en: "Vadi Facilities", t: 0.80 },
+      { id: "merkez_amfi", tr: "Merkez Amfi", en: "Central Amphitheater", t: 0.92 }
+    ];
+
+    let lang = 'tr';
+    let selectedStop = stops[2];
+    let busProgress = 0.25;
+    let shiftState = 'idle';
+    let shiftSeconds = 0;
+    let fixCount = 0;
+    let queueCount = 0;
+    let isOffline = false;
+    let animationsEnabled = true;
+
+    function renderStops() {
+      const track = document.getElementById('ring-track');
+      const total = track.getTotalLength();
+      const layer = document.getElementById('stops-layer');
+      layer.innerHTML = '';
+
+      stops.forEach(stop => {
+        const pt = track.getPointAtLength(stop.t * total);
+        const isSelected = stop.id === selectedStop.id;
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'stop-node');
+        g.setAttribute('transform', `translate(${pt.x}, ${pt.y})`);
+        g.onclick = () => { selectedStop = stop; renderStops(); updateEta(); };
+
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('r', isSelected ? '8' : '5.5');
+        c.setAttribute('fill', isSelected ? '#F47920' : '#FFFFFF');
+        c.setAttribute('stroke', '#182958');
+        c.setAttribute('stroke-width', isSelected ? '3' : '2');
+
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('y', pt.y < 125 ? '-12' : '18');
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-size', '9.5');
+        label.setAttribute('font-weight', isSelected ? '800' : '600');
+        label.setAttribute('fill', 'var(--text)');
+        label.textContent = stop[lang].split(' ')[0];
+
+        g.appendChild(c);
+        g.appendChild(label);
+        layer.appendChild(g);
+      });
+    }
+
+    function animateBus() {
+      const track = document.getElementById('ring-track');
+      const marker = document.getElementById('shuttle-marker');
+      const total = track.getTotalLength();
+
+      if (animationsEnabled) {
+        busProgress = (busProgress + 0.0014) % 1;
+      }
+      const p1 = track.getPointAtLength(busProgress * total);
+      const p2 = track.getPointAtLength(((busProgress + 0.005) % 1) * total);
+      const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * (180 / Math.PI);
+
+      marker.setAttribute('transform', `translate(${p1.x}, ${p1.y}) rotate(${angle})`);
+      updateEta();
+      requestAnimationFrame(animateBus);
+    }
+
+    function updateEta() {
+      let delta = selectedStop.t - busProgress;
+      if (delta < 0) delta += 1;
+      const minutes = Math.max(1, Math.round(delta * 12));
+      document.getElementById('selected-stop-name').textContent = selectedStop[lang];
+      document.getElementById('eta-value').textContent = lang === 'tr' ? `${minutes} dk` : `${minutes} min`;
+
+      const badge = document.getElementById('rec-badge');
+      if (minutes <= 3) {
+        badge.className = 'badge success';
+        badge.textContent = copy[lang].recWait;
+      } else {
+        badge.className = 'badge warning';
+        badge.textContent = copy[lang].recWalk;
+      }
+    }
+
+    function speakEta() {
+      if (!('speechSynthesis' in window)) return;
+      const eta = document.getElementById('eta-value').textContent;
+      const stopName = selectedStop[lang];
+      const text = lang === 'tr'
+        ? `${stopName} durağına tahmini varış süresi ${eta}.`
+        : `Estimated arrival at ${stopName} is ${eta}.`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang === 'tr' ? 'tr-TR' : 'en-US';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function loadWeather() {
+      const cacheKey = 'ringbak_weather_cache';
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Date.now() - parsed.ts < 30 * 60 * 1000) {
+            document.getElementById('weather-text').textContent = `${Math.round(parsed.temp)}°C`;
+            return;
+          }
+        } catch (_) {}
+      }
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=36.79&longitude=33.99&current=temperature_2m&timezone=Europe%2FIstanbul');
+        const data = await res.json();
+        const temp = data?.current?.temperature_2m;
+        if (typeof temp === 'number') {
+          localStorage.setItem(cacheKey, JSON.stringify({ temp, ts: Date.now() }));
+          document.getElementById('weather-text').textContent = `${Math.round(temp)}°C`;
+        }
+      } catch (_) {
+        document.getElementById('weather-text').textContent = 'Offline';
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const mersinTime = new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', {
+        timeZone: 'Europe/Istanbul',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(now);
+      const hour = Number(new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Istanbul',
+        hour: '2-digit',
+        hour12: false
+      }).format(now));
+      const greeting = hour < 12
+        ? (lang === 'tr' ? 'Günaydın' : 'Good morning')
+        : hour < 18
+          ? (lang === 'tr' ? 'İyi günler' : 'Good afternoon')
+          : (lang === 'tr' ? 'İyi akşamlar' : 'Good evening');
+      document.getElementById('greeting-text').textContent = greeting;
+      document.getElementById('mersin-clock').textContent = ` • ${mersinTime}`;
+    }
+
+    function setLang(next) {
+      lang = next;
+      document.documentElement.lang = next;
+      document.getElementById('lang-tr').classList.toggle('active', next === 'tr');
+      document.getElementById('lang-en').classList.toggle('active', next === 'en');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (copy[lang][key]) el.textContent = copy[lang][key];
+      });
+      renderStops();
+      updateClock();
+      setShift(shiftState);
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.getAttribute('data-theme') === 'dark';
+      document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('theme-toggle').textContent = isDark ? '🌙' : '☀️';
+    }
+
+    function toggleMotion() {
+      animationsEnabled = !animationsEnabled;
+      document.body.classList.toggle('reduce-motion', !animationsEnabled);
+      const btn = document.getElementById('motion-toggle');
+      btn.textContent = animationsEnabled ? 'Açık' : 'Azaltıldı';
+      btn.classList.toggle('active', animationsEnabled);
+    }
+
+    function enterRole(role) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(role === 'student' ? 'screen-student' : 'screen-driver').classList.add('active');
+    }
+
+    function signOut() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-entry').classList.add('active');
+    }
+
+    function switchStudentTab(tab) {
+      ['home', 'timetable', 'profile', 'settings'].forEach(t => {
+        document.getElementById('student-tab-' + t).style.display = t === tab ? 'block' : 'none';
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    function setShift(state) {
+      shiftState = state;
+      if (state === 'idle') { shiftSeconds = 0; }
+      const badge = document.getElementById('driver-status-badge');
+      badge.className = 'badge' + (state === 'active' ? ' success' : state === 'paused' ? ' warning' : '');
+      badge.textContent = copy[lang][state === 'active' ? 'shiftActive' : state === 'paused' ? 'shiftPaused' : 'shiftIdle'];
+      document.getElementById('btn-start').disabled = state !== 'idle';
+      document.getElementById('btn-pause').disabled = state !== 'active';
+      document.getElementById('btn-resume').disabled = state !== 'paused';
+      document.getElementById('btn-finish').disabled = state === 'idle';
+    }
+
+    function toggleOffline() {
+      isOffline = !isOffline;
+      const btn = document.getElementById('net-toggle');
+      btn.textContent = isOffline ? 'Çevrimdışı' : 'Çevrimiçi';
+      btn.classList.toggle('active', !isOffline);
+      if (!isOffline && queueCount > 0) {
+        fixCount += queueCount;
+        queueCount = 0;
+        document.getElementById('gps-state').textContent = `${fixCount} fix`;
+        document.getElementById('queue-count').textContent = '0';
+      }
+    }
+
+    setInterval(() => {
+      if (shiftState === 'active') {
+        shiftSeconds += 1;
+        const m = String(Math.floor(shiftSeconds / 60)).padStart(2, '0');
+        const s = String(shiftSeconds % 60).padStart(2, '0');
+        document.getElementById('shift-timer').textContent = `${m}:${s}`;
+        if (shiftSeconds % 3 === 0) {
+          if (isOffline) {
+            queueCount += 1;
+            document.getElementById('queue-count').textContent = String(queueCount);
+          } else {
+            fixCount += 1;
+            document.getElementById('gps-state').textContent = `${fixCount} fix`;
+          }
+        }
+      }
+    }, 1000);
+
+    renderStops();
+    updateClock();
+    loadWeather();
+    setInterval(updateClock, 30000);
+    requestAnimationFrame(animateBus);
+  </script>
+</body>
+</html>
