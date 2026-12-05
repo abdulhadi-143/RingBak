@@ -1,0 +1,77 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function role() {
+      return request.auth.token.role;
+    }
+
+    function uniId() {
+      return request.auth.token.uniId;
+    }
+
+    function isAdminFor(uId) {
+      return isSignedIn() && role() == 'admin' && uniId() == uId;
+    }
+
+    function isDriverFor(uId) {
+      return isSignedIn() && role() == 'driver' && uniId() == uId;
+    }
+
+    match /universities/{uId} {
+      allow read: if isSignedIn();
+      allow write: if isAdminFor(uId);
+
+      match /routes/{routeId} {
+        allow read: if isSignedIn();
+        allow write: if isAdminFor(uId);
+      }
+
+      match /stops/{stopId} {
+        allow read: if isSignedIn();
+        allow write: if isAdminFor(uId);
+      }
+
+      match /buses/{busId} {
+        allow read: if isSignedIn();
+        allow write: if isAdminFor(uId);
+      }
+
+      match /timetables/{timetableId} {
+        allow read: if isSignedIn();
+        allow write: if isAdminFor(uId);
+      }
+
+      match /announcements/{announcementId} {
+        allow read: if isSignedIn();
+        allow write: if isAdminFor(uId);
+      }
+
+      match /shifts/{shiftId} {
+        allow read: if isAdminFor(uId) || (isDriverFor(uId) && resource.data.driverId == request.auth.uid);
+        allow create: if isDriverFor(uId) && request.resource.data.driverId == request.auth.uid;
+        allow update: if isAdminFor(uId) || (isDriverFor(uId) && resource.data.driverId == request.auth.uid);
+        allow delete: if isAdminFor(uId);
+      }
+
+      match /positionHistory/{docId} {
+        allow read: if isAdminFor(uId);
+        allow create: if isDriverFor(uId);
+        allow update, delete: if isAdminFor(uId);
+      }
+
+      match /metrics/{document=**} {
+        allow read: if isAdminFor(uId);
+        allow write: if false;
+      }
+    }
+
+    match /users/{uid} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+    }
+  }
+}

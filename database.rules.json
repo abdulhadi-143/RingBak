@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "live": {
+      "$uniId": {
+        ".read": "auth != null && auth.token.uniId == $uniId",
+        "$busId": {
+          ".write": "auth != null && auth.token.role == 'driver' && auth.token.uniId == $uniId && auth.token.assignedBusId == $busId"
+        }
+      }
+    }
+  }
+}
