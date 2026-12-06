@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:ringbak/l10n/app_localizations.dart';
 import 'package:ringbak/core/theme/app_theme.dart';
 import 'package:ringbak/features/tracking/domain/eta_engine.dart';
 import 'package:ringbak/features/tracking/domain/live_fix.dart';
