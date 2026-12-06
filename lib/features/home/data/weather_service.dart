@@ -43,7 +43,8 @@ class WeatherService {
       final res = await _client.get(uri).timeout(const Duration(seconds: 6));
       if (res.statusCode != 200) return cached;
       final body = jsonDecode(res.body) as Map<String, dynamic>;
-      final temp = (body['current']?['temperature_2m'] as num?)?.toDouble();
+      final current = body['current'] as Map<String, dynamic>?;
+      final temp = (current?['temperature_2m'] as num?)?.toDouble();
       if (temp == null) return cached;
 
       final snapshot = WeatherSnapshot(
