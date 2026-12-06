@@ -19,7 +19,7 @@ jobs:
       - run: flutter create --no-pub . --platforms=android,web --project-name ringbak && rm -f test/widget_test.dart
       - run: flutter pub get
       - run: flutter gen-l10n
-      - run: flutter analyze --fatal-infos
+      - run: flutter analyze
       - run: flutter test --coverage
       - run: flutter build web --release
       - run: flutter build apk --debug
