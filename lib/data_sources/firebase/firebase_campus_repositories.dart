@@ -1,3 +1,5 @@
+import 'package:ringbak/data_sources/mock/mock_campus_repositories.dart';
+import 'package:ringbak/data_sources/mock/seed_loader.dart';
 import 'package:ringbak/features/map/domain/campus_route.dart';
 import 'package:ringbak/features/map/domain/campus_stop.dart';
 import 'package:ringbak/features/map/domain/route_repository.dart';
@@ -9,67 +11,71 @@ import 'package:ringbak/features/notifications/domain/announcement_repository.da
 import 'package:ringbak/features/timetable/domain/timetable.dart';
 import 'package:ringbak/features/timetable/domain/timetable_repository.dart';
 
-/// Firebase Firestore repository skeletons behind `AppConstants.useFirebaseBackend`.
-/// Wired to `cloud_firestore` once Firebase project credentials are supplied.
+/// Seed-backed fallback repositories used alongside live Firebase RTDB/Auth
+/// until Firestore collections are populated via `/admin`.
 class FirebaseUniversityConfigRepository implements UniversityConfigRepository {
-  @override
-  Future<UniversityConfig?> getConfig(String uniId) {
-    throw UnimplementedError(
-      'FirebaseUniversityConfigRepository requires Firebase initialization.',
-    );
-  }
+  FirebaseUniversityConfigRepository()
+      : _fallback = MockUniversityConfigRepository(const SeedLoader());
+
+  final MockUniversityConfigRepository _fallback;
 
   @override
-  Stream<UniversityConfig?> watchConfig(String uniId) {
-    return const Stream<UniversityConfig?>.empty();
-  }
+  Future<UniversityConfig?> getConfig(String uniId) =>
+      _fallback.getConfig(uniId);
+
+  @override
+  Stream<UniversityConfig?> watchConfig(String uniId) =>
+      _fallback.watchConfig(uniId);
 }
 
 class FirebaseRouteRepository implements RouteRepository {
-  @override
-  Future<List<CampusRoute>> getRoutes(String uniId) {
-    throw UnimplementedError(
-      'FirebaseRouteRepository requires Firebase initialization.',
-    );
-  }
+  FirebaseRouteRepository()
+      : _fallback = MockRouteRepository(const SeedLoader());
+
+  final MockRouteRepository _fallback;
 
   @override
-  Stream<List<CampusRoute>> watchRoutes(String uniId) {
-    return const Stream<List<CampusRoute>>.empty();
-  }
+  Future<List<CampusRoute>> getRoutes(String uniId) =>
+      _fallback.getRoutes(uniId);
+
+  @override
+  Stream<List<CampusRoute>> watchRoutes(String uniId) =>
+      _fallback.watchRoutes(uniId);
 }
 
 class FirebaseStopRepository implements StopRepository {
-  @override
-  Future<List<CampusStop>> getStops(String uniId) {
-    throw UnimplementedError(
-      'FirebaseStopRepository requires Firebase initialization.',
-    );
-  }
+  FirebaseStopRepository() : _fallback = MockStopRepository(const SeedLoader());
+
+  final MockStopRepository _fallback;
 
   @override
-  Stream<List<CampusStop>> watchStops(String uniId) {
-    return const Stream<List<CampusStop>>.empty();
-  }
+  Future<List<CampusStop>> getStops(String uniId) => _fallback.getStops(uniId);
+
+  @override
+  Stream<List<CampusStop>> watchStops(String uniId) =>
+      _fallback.watchStops(uniId);
 }
 
 class FirebaseTimetableRepository implements TimetableRepository {
-  @override
-  Future<List<Timetable>> getTimetables(String uniId) {
-    throw UnimplementedError(
-      'FirebaseTimetableRepository requires Firebase initialization.',
-    );
-  }
+  FirebaseTimetableRepository() : _fallback = MockTimetableRepository();
+
+  final MockTimetableRepository _fallback;
 
   @override
-  Stream<List<Timetable>> watchTimetables(String uniId) {
-    return const Stream<List<Timetable>>.empty();
-  }
+  Future<List<Timetable>> getTimetables(String uniId) =>
+      _fallback.getTimetables(uniId);
+
+  @override
+  Stream<List<Timetable>> watchTimetables(String uniId) =>
+      _fallback.watchTimetables(uniId);
 }
 
 class FirebaseAnnouncementRepository implements AnnouncementRepository {
+  FirebaseAnnouncementRepository() : _fallback = MockAnnouncementRepository();
+
+  final MockAnnouncementRepository _fallback;
+
   @override
-  Stream<List<Announcement>> watchAnnouncements(String uniId) {
-    return const Stream<List<Announcement>>.empty();
-  }
+  Stream<List<Announcement>> watchAnnouncements(String uniId) =>
+      _fallback.watchAnnouncements(uniId);
 }
