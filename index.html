@@ -7,12 +7,14 @@
   <meta name="theme-color" content="#182958" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23182958'/%3E%3Cstop offset='100%25' stop-color='%23F47920'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Crect x='112' y='128' width='288' height='216' rx='44' fill='none' stroke='%23fff' stroke-width='28'/%3E%3Cline x1='112' y1='242' x2='400' y2='242' stroke='%23fff' stroke-width='24'/%3E%3Ccircle cx='176' cy='296' r='22' fill='%23FDBA74'/%3E%3Ccircle cx='336' cy='296' r='22' fill='%23FDBA74'/%3E%3Cline x1='164' y1='344' x2='164' y2='392' stroke='%23fff' stroke-width='28' stroke-linecap='round'/%3E%3Cline x1='348' y1='344' x2='348' y2='392' stroke='%23fff' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --navy: #182958;
@@ -182,7 +184,9 @@
       background: var(--surface);
     }
 
-    #campus-map { width: 100%; height: 100%; }
+    .map-wrapper.driver-map { height: 210px; }
+
+    #campus-map, #driver-map { width: 100%; height: 100%; }
 
     .map-overlay-top {
       position: absolute;
@@ -192,6 +196,7 @@
       z-index: 10;
       display: flex;
       justify-content: space-between;
+      gap: 6px;
       pointer-events: none;
     }
 
@@ -257,23 +262,24 @@
     .screen.active { display: flex; }
 
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-tri { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
     .btn {
       border: none;
       border-radius: 14px;
-      padding: 13px 16px;
+      padding: 13px 12px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       text-decoration: none;
     }
 
-    .btn.huge { padding: 18px 20px; font-size: 16px; width: 100%; }
+    .btn.huge { padding: 17px 20px; font-size: 16px; width: 100%; }
     .btn.primary { background: var(--navy); color: #fff; }
     [data-theme="dark"] .btn.primary { background: var(--orange); color: #111827; }
     .btn.success { background: var(--success); color: #fff; }
@@ -342,6 +348,17 @@
       padding: 2px 6px;
     }
 
+    .qr-box {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    #qr-canvas { display: inline-block; margin: 8px auto; }
+
     .subtle-link {
       background: transparent;
       border: none;
@@ -403,7 +420,10 @@
             <span class="pulse-dot" style="color:var(--warning)"></span>
             <span data-i18n="waitingForDriver">Ring sinyali bekleniyor</span>
           </span>
-          <button class="glass-chip" onclick="recenterCampus()" data-i18n="recenterBtn">🎯 Kampüs</button>
+          <div style="display:flex;gap:6px">
+            <button class="glass-chip" onclick="focusBus()" data-i18n="focusBusBtn">🚌 Ring</button>
+            <button class="glass-chip" onclick="recenterCampus()" data-i18n="recenterBtn">🎯 Kampüs</button>
+          </div>
         </div>
         <div id="campus-map"></div>
       </div>
@@ -457,15 +477,20 @@
         <div id="stops-list"></div>
       </div>
 
-      <!-- SETTINGS TAB (SECURITY CALL, SHARE APP, PRIVACY & DISCREET DRIVER SIGN IN) -->
+      <!-- SETTINGS TAB (SECURITY CALL, SHARE, QR CODE, PRIVACY & DISCREET DRIVER SIGN IN) -->
       <div id="student-tab-settings" style="display:none;flex-direction:column;gap:12px">
         <div class="card">
-          <h2 style="margin-bottom:8px" data-i18n="quickHelpTitle">Kampüs Destek & Paylaş</h2>
-          <div class="btn-row">
-            <a class="btn danger" href="tel:+903243610115" data-i18n="btnSecurityCall">🛡️ 7/24 Güvenlik</a>
+          <h2 style="margin-bottom:10px" data-i18n="quickHelpTitle">Kampüs Destek & Paylaş</h2>
+          <div class="btn-tri">
+            <a class="btn danger" href="tel:+903243610115" data-i18n="btnSecurityCall">🛡️ Güvenlik</a>
             <button class="btn primary" onclick="shareApp()" data-i18n="btnShareApp">📤 Paylaş</button>
+            <button class="btn ghost" onclick="toggleQrCode()" data-i18n="btnQrCode">📱 QR Kod</button>
           </div>
           <p id="share-feedback" class="muted" style="margin-top:8px;display:none"></p>
+          <div class="qr-box" id="qr-box">
+            <div id="qr-canvas"></div>
+            <p style="font-size:12px;color:#0F172A;font-weight:600;margin-top:6px">https://hadihue.me/RingBak/</p>
+          </div>
         </div>
 
         <div class="card">
@@ -502,8 +527,16 @@
       </nav>
     </section>
 
-    <!-- DRIVER CONSOLE (DIRECTION + ONE-TAP LIVE PHONE GPS SHARING) -->
+    <!-- DRIVER CONSOLE (LIVE DRIVER MAP + AUTO-DIRECTION + ONE-TAP GPS SHARING) -->
     <section class="screen" id="screen-driver">
+      <div class="map-wrapper driver-map">
+        <div class="map-overlay-top">
+          <span class="glass-chip" id="driver-map-chip">📍 Sürücü Haritası</span>
+          <span class="glass-chip" id="auto-dir-chip">🔄 Oto-Yön Aktif</span>
+        </div>
+        <div id="driver-map"></div>
+      </div>
+
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
           <span class="badge" id="driver-status-badge" data-i18n="shiftIdle">Konum Paylaşılmıyor</span>
@@ -511,7 +544,7 @@
         </div>
         <h2 data-i18n="driverConsoleTitle">Canlı Konum Paylaşımı</h2>
         <p class="muted" style="margin:6px 0 12px" data-i18n="driverConsoleSub">
-          Gittiğiniz yönü seçin ve tek dokunuşla canlı GPS paylaşımını başlatın.
+          Başlangıç yönünü seçin; dönüş yaptığınızda yön otomatik güncellenir.
         </p>
 
         <div class="dir-switcher" style="margin-bottom:14px" role="group" aria-label="Driver Direction">
@@ -594,6 +627,7 @@
         dirCampusToDorms: "🎓 Kampüsten → 🏠 Yurda",
         waitingForDriver: "Ring sinyali bekleniyor",
         liveActive: "Canlı Ring Aktif",
+        focusBusBtn: "🚌 Ring",
         recenterBtn: "🎯 Kampüs",
         noActiveRing: "Aktif Ring Yok",
         sameDirBadge: "✅ Yönünüzde İlerliyor",
@@ -608,8 +642,9 @@
         stopsTitle: "Çiftlikköy Durakları",
         stopsNote: "Sık kullandığınız durakları ⭐ ile favorilere ekleyin.",
         quickHelpTitle: "Kampüs Destek & Paylaş",
-        btnSecurityCall: "🛡️ 7/24 Güvenlik",
+        btnSecurityCall: "🛡️ Güvenlik",
         btnShareApp: "📤 Paylaş",
+        btnQrCode: "📱 QR Kod",
         shareCopied: "Bağlantı kopyalandı!",
         privacyTitle: "Gizlilik & Hakkında",
         privacyNotice: "RingBak öğrenci konumunu sunucuya kaydetmez. Yalnızca aktif vardiyadaki aracın konumu paylaşılır.",
@@ -625,7 +660,7 @@
         shiftIdle: "Konum Paylaşılmıyor",
         shiftActive: "Canlı Konum Paylaşılıyor",
         driverConsoleTitle: "Canlı Konum Paylaşımı",
-        driverConsoleSub: "Gittiğiniz yönü seçin ve tek dokunuşla canlı GPS paylaşımını başlatın.",
+        driverConsoleSub: "Başlangıç yönünü seçin; dönüş yaptığınızda yön otomatik güncellenir.",
         btnStartShare: "📍 Canlı Konumu Paylaş",
         btnStopShare: "⏹ Paylaşımı Durdur",
         gpsCoordsLabel: "Mevcut Konum",
@@ -639,6 +674,7 @@
         dirCampusToDorms: "🎓 Campus → 🏠 Dorms",
         waitingForDriver: "Waiting for shuttle signal",
         liveActive: "Live Ring Active",
+        focusBusBtn: "🚌 Ring",
         recenterBtn: "🎯 Campus",
         noActiveRing: "No Ring in Service",
         sameDirBadge: "✅ Heading Your Way",
@@ -653,8 +689,9 @@
         stopsTitle: "Çiftlikköy Stops",
         stopsNote: "Tap ⭐ to save your favorite campus stops.",
         quickHelpTitle: "Campus Help & Share",
-        btnSecurityCall: "🛡️ 24/7 Security",
-        btnShareApp: "📤 Share App",
+        btnSecurityCall: "🛡️ Security",
+        btnShareApp: "📤 Share",
+        btnQrCode: "📱 QR Code",
         shareCopied: "Link copied!",
         privacyTitle: "Privacy & About",
         privacyNotice: "RingBak never stores student location. Only the active shuttle's location is shared during a shift.",
@@ -670,7 +707,7 @@
         shiftIdle: "Not Sharing",
         shiftActive: "Sharing Live Location",
         driverConsoleTitle: "Live Location Sharing",
-        driverConsoleSub: "Pick your driving direction and tap once to stream your phone's GPS.",
+        driverConsoleSub: "Pick your starting direction; U-turns at route ends auto-flip direction.",
         btnStartShare: "📍 Share Live Location",
         btnStopShare: "⏹ Stop Sharing",
         gpsCoordsLabel: "Current Position",
@@ -685,12 +722,58 @@
     let studentDir = "dorms_to_campus";
     let driverDir = "dorms_to_campus";
     let latestFix = null;
-    let map, campusMarker, busMarker, studentMarker;
+    let anchorFix = null;
+    let smoothedBearing = null;
+    let map, driverMap, campusMarker, busMarker, driverSelfMarker, studentMarker;
     let isSharing = false;
     let shiftSeconds = 0;
     let fixCount = 0;
     let offlineQueue = [];
     let geoWatchId = null;
+    let qrRendered = false;
+
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const rad = d => d * Math.PI / 180;
+      const dLat = rad(lat2 - lat1);
+      const dLng = rad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function bearingDeg(lat1, lng1, lat2, lng2) {
+      const rad = d => d * Math.PI / 180;
+      const y = Math.sin(rad(lng2 - lng1)) * Math.cos(rad(lat2));
+      const x = Math.cos(rad(lat1)) * Math.sin(rad(lat2)) -
+        Math.sin(rad(lat1)) * Math.cos(rad(lat2)) * Math.cos(rad(lng2 - lng1));
+      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+
+    // Auto-detect U-turn reversal (>125 deg shift over >= 35m) to flip route direction
+    function updateAutoDirection(lat, lng) {
+      if (!anchorFix) {
+        anchorFix = { lat, lng };
+        return;
+      }
+      const dist = haversineMeters(anchorFix.lat, anchorFix.lng, lat, lng);
+      if (dist < 35) return; // Ignore GPS jitter when stopped
+
+      const nextBearing = bearingDeg(anchorFix.lat, anchorFix.lng, lat, lng);
+      anchorFix = { lat, lng };
+
+      if (smoothedBearing === null) {
+        smoothedBearing = nextBearing;
+        return;
+      }
+      const diff = Math.abs(((nextBearing - smoothedBearing + 540) % 360) - 180);
+      if (diff >= 125) {
+        driverDir = driverDir === "dorms_to_campus" ? "campus_to_dorms" : "dorms_to_campus";
+        document.getElementById("drv-dir-dorms-campus").classList.toggle("active", driverDir === "dorms_to_campus");
+        document.getElementById("drv-dir-campus-dorms").classList.toggle("active", driverDir === "campus_to_dorms");
+      }
+      smoothedBearing = nextBearing;
+    }
 
     function getFavorites() {
       try { return JSON.parse(localStorage.getItem("ringbak_favs") || "[]"); }
@@ -720,12 +803,8 @@
       const el = document.getElementById("next-countdown-line");
       const now = new Date();
       const dayStr = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Istanbul", weekday: "short" }).format(now);
-      const isWeekend = (dayStr === "Sat" || dayStr === "Sun");
-
-      if (isWeekend) {
-        el.textContent = lang === "tr"
-          ? "Hafta sonu ring seferi yoktur."
-          : "No weekend Ring service.";
+      if (dayStr === "Sat" || dayStr === "Sun") {
+        el.textContent = lang === "tr" ? "Hafta sonu ring seferi yoktur." : "No weekend Ring service.";
         return;
       }
 
@@ -738,33 +817,41 @@
       const nowMin = hh * 60 + mm;
 
       if ((nowMin >= 465 && nowMin <= 600) || (nowMin >= 975 && nowMin <= 1020)) {
-        el.textContent = lang === "tr"
-          ? "⚡ Yoğun Saat: Her 5 dakikada bir Ring"
-          : "⚡ Peak Hours: Ring every 5 minutes";
+        el.textContent = lang === "tr" ? "⚡ Yoğun Saat: Her 5 dakikada bir Ring" : "⚡ Peak Hours: Ring every 5 minutes";
         return;
       }
 
-      const list = SCHEDULE_BY_DIR[studentDir];
-      for (const t of list) {
+      for (const t of SCHEDULE_BY_DIR[studentDir]) {
         const [th, tm] = t.split(":").map(Number);
         const tMin = th * 60 + tm;
         if (tMin >= nowMin) {
-          const diff = tMin - nowMin;
           el.textContent = lang === "tr"
-            ? `🕒 Sonraki kalkış: ${t} (${diff} dk kaldı)`
-            : `🕒 Next departure: ${t} (in ${diff} min)`;
+            ? `🕒 Sonraki kalkış: ${t} (${tMin - nowMin} dk kaldı)`
+            : `🕒 Next departure: ${t} (in ${tMin - nowMin} min)`;
           return;
         }
       }
 
-      if (nowMin > 1020) {
-        el.textContent = lang === "tr"
-          ? "📚 Vize/Final dönemi ise 17:00–24:00 (30 dk'da bir KYK ↔ Kütüphane)"
-          : "📚 Exam weeks only: 17:00–24:00 (every 30 min Dorms ↔ Library)";
-      } else {
-        el.textContent = lang === "tr" ? "İlk sefer 07:45'te başlar." : "First shuttle starts at 07:45.";
-      }
+      el.textContent = nowMin > 1020
+        ? (lang === "tr" ? "📚 Vize/Final dönemi ise 17:00–24:00 (30 dk'da bir KYK ↔ Kütüphane)" : "📚 Exam weeks: 17:00–24:00 (every 30 min)")
+        : (lang === "tr" ? "İlk sefer 07:45'te başlar." : "First shuttle starts at 07:45.");
     }
+
+    window.toggleQrCode = () => {
+      const box = document.getElementById("qr-box");
+      const show = box.style.display === "none" || box.style.display === "";
+      box.style.display = show ? "block" : "none";
+      if (show && !qrRendered && window.QRCode) {
+        new QRCode(document.getElementById("qr-canvas"), {
+          text: "https://hadihue.me/RingBak/",
+          width: 170,
+          height: 170,
+          colorDark: "#182958",
+          colorLight: "#ffffff"
+        });
+        qrRendered = true;
+      }
+    };
 
     window.shareApp = async () => {
       const url = "https://hadihue.me/RingBak/";
@@ -826,7 +913,7 @@
       }).join("");
     }
 
-    function initMap() {
+    function initMaps() {
       map = new maplibregl.Map({
         container: "campus-map",
         style: "https://tiles.openfreemap.org/styles/liberty",
@@ -841,6 +928,19 @@
         .setLngLat(MERSIN_LNG_LAT)
         .setPopup(new maplibregl.Popup({ offset: 18 }).setText("Mersin Üniversitesi • Çiftlikköy Kampüsü"))
         .addTo(map);
+    }
+
+    function ensureDriverMap() {
+      if (driverMap) {
+        setTimeout(() => driverMap.resize(), 120);
+        return;
+      }
+      driverMap = new maplibregl.Map({
+        container: "driver-map",
+        style: theme === "dark" ? "https://tiles.openfreemap.org/styles/dark" : "https://tiles.openfreemap.org/styles/liberty",
+        center: MERSIN_LNG_LAT,
+        zoom: 15.2
+      });
     }
 
     function updateBusOnStudentMap(fix) {
@@ -883,6 +983,18 @@
       document.getElementById("driver-coords").textContent =
         `${fix.lat.toFixed(5)}, ${fix.lng.toFixed(5)}`;
 
+      if (driverMap) {
+        const coords = [fix.lng, fix.lat];
+        if (!driverSelfMarker) {
+          const el = document.createElement("div");
+          el.innerHTML = `<div style="width:28px;height:28px;border-radius:50%;background:#16A34A;border:3px solid #FFFFFF;display:grid;place-items:center;color:#fff;font-size:13px;box-shadow:0 4px 10px rgba(0,0,0,0.35)">🚌</div>`;
+          driverSelfMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(driverMap);
+        } else {
+          driverSelfMarker.setLngLat(coords);
+        }
+        driverMap.flyTo({ center: coords, zoom: 16 });
+      }
+
       if (!navigator.onLine) {
         offlineQueue.push(fix);
         document.getElementById("queue-count").textContent = String(offlineQueue.length);
@@ -902,12 +1014,14 @@
       document.getElementById("gps-sent-count").textContent = `${fixCount} fix`;
       if (channel) channel.postMessage(fix);
       updateBusOnStudentMap(fix);
-      try {
-        await set(liveBusRef, fix);
-      } catch (_) {}
+      try { await set(liveBusRef, fix); } catch (_) {}
     }
 
     window.recenterCampus = () => map.flyTo({ center: MERSIN_LNG_LAT, zoom: 15.2 });
+    window.focusBus = () => {
+      if (latestFix) map.flyTo({ center: [latestFix.lng, latestFix.lat], zoom: 16 });
+      else window.recenterCampus();
+    };
 
     window.locateStudent = () => {
       if (!navigator.geolocation) return;
@@ -940,6 +1054,7 @@
         err.style.display = "none";
         document.getElementById("drv-pass").value = "";
         showScreen("screen-driver");
+        ensureDriverMap();
       } catch (e) {
         const code = e && e.code ? ` (${e.code})` : "";
         err.textContent = copy[lang].invalidCreds + code;
@@ -961,10 +1076,13 @@
       }
       gpsErr.style.display = "none";
       isSharing = true;
+      anchorFix = null;
+      smoothedBearing = null;
       updateShareUi();
 
       geoWatchId = navigator.geolocation.watchPosition(
         (pos) => {
+          updateAutoDirection(pos.coords.latitude, pos.coords.longitude);
           publishFix({
             lat: pos.coords.latitude,
             lng: pos.coords.longitude,
@@ -1057,11 +1175,11 @@
       theme = theme === "light" ? "dark" : "light";
       document.body.setAttribute("data-theme", theme);
       document.getElementById("theme-toggle").textContent = theme === "dark" ? "☀️" : "🌙";
-      map.setStyle(
-        theme === "dark"
-          ? "https://tiles.openfreemap.org/styles/dark"
-          : "https://tiles.openfreemap.org/styles/liberty"
-      );
+      const styleUrl = theme === "dark"
+        ? "https://tiles.openfreemap.org/styles/dark"
+        : "https://tiles.openfreemap.org/styles/liberty";
+      map.setStyle(styleUrl);
+      if (driverMap) driverMap.setStyle(styleUrl);
     };
 
     window.speakStatus = () => {
@@ -1110,7 +1228,7 @@
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
-    initMap();
+    initMaps();
     renderTimetable();
     renderStops();
     updateClock();
