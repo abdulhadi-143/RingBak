@@ -24,15 +24,15 @@ abstract final class AdminPdfReportBuilder {
               'RingBak — $universityName',
               style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
             ),
-            pw.SizedBox(height: 6),
+            const pw.SizedBox(height: 6),
             pw.Text('Route: $routeName'),
             pw.Text('Generated: ${generatedAt.toIso8601String()}'),
-            pw.SizedBox(height: 16),
+            const pw.SizedBox(height: 16),
             pw.Text(
               'Stops (${stops.length})',
               style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
             ),
-            pw.SizedBox(height: 8),
+            const pw.SizedBox(height: 8),
             pw.TableHelper.fromTextArray(
               headers: ['ID', 'Name (TR)', 'Name (EN)', 'Coordinates'],
               data: stops.map((s) {
