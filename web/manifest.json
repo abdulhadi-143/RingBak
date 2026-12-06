@@ -1,0 +1,11 @@
+{
+  "name": "RingBak",
+  "short_name": "RingBak",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0B0F14",
+  "theme_color": "#2563EB",
+  "description": "Live campus shuttle tracking for Mersin University.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}
