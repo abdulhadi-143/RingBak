@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RingBak — Mersin Üniversitesi Çiftlikköy</title>
+  <meta name="theme-color" content="#182958" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -140,7 +144,7 @@
 
     .map-wrapper {
       position: relative;
-      height: 300px;
+      height: 290px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
       overflow: hidden;
@@ -226,25 +230,24 @@
 
     .btn {
       border: none;
-      border-radius: 13px;
-      padding: 12px 14px;
+      border-radius: 14px;
+      padding: 13px 16px;
       font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
     }
 
+    .btn.huge { padding: 18px 20px; font-size: 16px; width: 100%; }
     .btn.primary { background: var(--navy); color: #fff; }
     [data-theme="dark"] .btn.primary { background: var(--orange); color: #111827; }
     .btn.success { background: var(--success); color: #fff; }
-    .btn.warning { background: var(--warning); color: #111827; }
     .btn.danger { background: var(--danger); color: #fff; }
     .btn.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .input {
       width: 100%;
@@ -285,11 +288,19 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 0;
+      padding: 9px 0;
       border-bottom: 1px solid var(--border);
       font-size: 13px;
     }
     .list-item:last-child { border-bottom: none; }
+    .list-item.next-trip {
+      background: var(--orange-soft);
+      margin: 2px -8px;
+      padding: 9px 8px;
+      border-radius: 10px;
+      border-bottom: none;
+      font-weight: 700;
+    }
     .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
 
     .subtle-link {
@@ -363,11 +374,30 @@
         </div>
       </div>
 
-      <div class="card" id="student-tab-timetable" style="display:none">
-        <h2 style="margin-bottom:8px" data-i18n="timetableTitle">Sefer Saatleri</h2>
-        <div class="list-item"><span>Hafta İçi / Weekday</span><strong>TODO(survey)</strong></div>
-        <div class="list-item"><span>Hafta Sonu / Weekend</span><strong>TODO(survey)</strong></div>
-        <div class="list-item"><span>Resmi Tatil / Holiday</span><strong>TODO(survey)</strong></div>
+      <!-- OFFICIAL 2026-2027 MERSİN UNIVERSITY TIMETABLE -->
+      <div id="student-tab-timetable" style="display:none;flex-direction:column;gap:12px">
+        <div class="card">
+          <span class="badge" style="margin-bottom:8px">2026–2027 Eğitim Öğretim Dönemi</span>
+          <h2 style="margin-bottom:6px" data-i18n="timetableTitle">Kampüs İçi Ring Saatleri</h2>
+          <p class="muted" data-i18n="peakInfo">
+            <strong>07:45 – 10:00</strong> ve <strong>16:15 – 17:00</strong> arası <strong>5 dakikada bir</strong> ring seferi yapılır. Hafta sonu ve resmi tatillerde ring hizmeti yoktur.
+          </p>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--orange);padding-bottom:8px;border-bottom:1px solid var(--border)">
+            <span data-i18n="colGate">KAMPÜS GİRİŞİNDEN</span>
+            <span data-i18n="colDorms">YURTLAR BÖLGESİ</span>
+          </div>
+          <div id="timetable-rows" style="max-height:240px;overflow-y:auto"></div>
+        </div>
+
+        <div class="card">
+          <p class="muted" style="font-size:12px" data-i18n="examNote">
+            • Vize & Final haftalarında KYK Kız Yurdu ↔ Kütüphane arası <strong>17:00 – 24:00</strong> (30 dk'da bir).<br/>
+            • Özel Güvenlik 7/24: <strong>0324 361 01 15</strong>
+          </p>
+        </div>
       </div>
 
       <div class="card" id="student-tab-stops" style="display:none">
@@ -418,38 +448,28 @@
       </nav>
     </section>
 
-    <!-- DRIVER CONSOLE -->
+    <!-- DRIVER CONSOLE (ONE-TAP LIVE PHONE GPS SHARING) -->
     <section class="screen" id="screen-driver">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span class="badge" id="driver-status-badge" data-i18n="shiftIdle">Vardiya Beklemede</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span class="badge" id="driver-status-badge" data-i18n="shiftIdle">Konum Paylaşılmıyor</span>
           <strong id="shift-timer" style="font-variant-numeric:tabular-nums">00:00</strong>
         </div>
-        <h2 data-i18n="driverConsoleTitle">Sürücü Paneli</h2>
-        <p class="muted" style="margin:6px 0 14px" data-i18n="driverConsoleSub">
-          Vardiya başladığında konumunuz gerçek zamanlı olarak öğrenci haritasına yayınlanır.
+        <h2 data-i18n="driverConsoleTitle">Canlı Konum Paylaşımı</h2>
+        <p class="muted" id="driver-sub" style="margin:6px 0 16px" data-i18n="driverConsoleSub">
+          Tek dokunuşla telefonunuzun canlı GPS konumunu öğrencilerle paylaşın. Durduğunuzda durdurabilirsiniz.
         </p>
 
-        <div class="btn-row" style="margin-bottom:10px">
-          <button class="btn success" id="btn-start" onclick="setShift('active')" data-i18n="btnStart">Vardiyayı Başlat</button>
-          <button class="btn warning" id="btn-pause" onclick="setShift('paused')" disabled data-i18n="btnPause">Duraklat</button>
-        </div>
-        <div class="btn-row">
-          <button class="btn primary" id="btn-resume" onclick="setShift('active')" disabled data-i18n="btnResume">Devam Et</button>
-          <button class="btn danger" id="btn-finish" onclick="setShift('idle')" disabled data-i18n="btnFinish">Vardiyayı Bitir</button>
-        </div>
+        <button class="btn huge success" id="btn-share-toggle" onclick="toggleLiveShare()" data-i18n="btnStartShare">
+          📍 Canlı Konumu Paylaş
+        </button>
+
+        <p id="gps-error" style="color:var(--danger);font-size:13px;margin-top:10px;display:none"></p>
       </div>
 
       <div class="card">
-        <div class="list-item">
-          <span data-i18n="gpsSourceLabel">GPS Kaynağı</span>
-          <button class="pill-btn active" id="gps-mode-btn" onclick="toggleGpsMode()">Kampüs Test Sürüşü</button>
-        </div>
+        <div class="list-item"><span data-i18n="gpsCoordsLabel">Mevcut Konum</span><strong id="driver-coords">--</strong></div>
         <div class="list-item"><span data-i18n="gpsSentLabel">Gönderilen Konum</span><strong id="gps-sent-count">0 fix</strong></div>
-        <div class="list-item">
-          <span data-i18n="netLabel">Ağ Durumu</span>
-          <button class="pill-btn active" id="net-toggle" onclick="toggleOffline()">Çevrimiçi</button>
-        </div>
         <div class="list-item"><span data-i18n="queueLabel">Çevrimdışı Kuyruk</span><strong id="queue-count">0</strong></div>
       </div>
 
@@ -481,6 +501,16 @@
     const MERSIN_LNG_LAT = [34.5258, 36.7861];
     const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("ringbak_live") : null;
 
+    // Official Mersin University 2026-2027 Campus Ring Schedule
+    const OFFICIAL_SCHEDULE = [
+      ["10:15", "10:30"], ["10:30", "10:45"], ["11:00", "11:15"],
+      ["11:30", "11:45"], ["12:00", "12:15"], ["12:10", "12:25"],
+      ["12:20", "12:35"], ["12:30", "12:45"], ["12:40", "12:55"],
+      ["12:50", "13:05"], ["13:00", "13:15"], ["13:30", "13:45"],
+      ["14:00", "14:15"], ["14:30", "14:45"], ["15:00", "15:15"],
+      ["15:20", "15:35"], ["15:40", "15:55"], ["16:00", "16:15"]
+    ];
+
     const copy = {
       tr: {
         tagline: "Mersin Üniversitesi • Çiftlikköy",
@@ -493,7 +523,9 @@
         campusRingSub: "Ring hareket ettiğinde canlı konumu ve tahmini varış süresi haritada görünür.",
         btnMyLocation: "📍 Konumumu Göster",
         btnTimetable: "🕒 Sefer Saatleri",
-        timetableTitle: "Sefer Saatleri",
+        timetableTitle: "Kampüs İçi Ring Saatleri",
+        colGate: "KAMPÜS GİRİŞİNDEN",
+        colDorms: "YURTLAR BÖLGESİ",
         stopsTitle: "Çiftlikköy Durakları",
         stopsNote: "Durak koordinatları saha ölçümü sonrası güncellenecektir.",
         privacyTitle: "Gizlilik & Hakkında",
@@ -507,18 +539,14 @@
         navTimetable: "Saatler",
         navStops: "Duraklar",
         navSettings: "Ayarlar",
-        shiftIdle: "Vardiya Beklemede",
-        shiftActive: "Vardiya Aktif",
-        shiftPaused: "Vardiya Duraklatıldı",
-        driverConsoleTitle: "Sürücü Paneli",
-        driverConsoleSub: "Vardiya başladığında konumunuz gerçek zamanlı olarak öğrenci haritasına yayınlanır.",
-        btnStart: "Vardiyayı Başlat",
-        btnPause: "Duraklat",
-        btnResume: "Devam Et",
-        btnFinish: "Vardiyayı Bitir",
-        gpsSourceLabel: "GPS Kaynağı",
+        shiftIdle: "Konum Paylaşılmıyor",
+        shiftActive: "Canlı Konum Paylaşılıyor",
+        driverConsoleTitle: "Canlı Konum Paylaşımı",
+        driverConsoleSub: "Tek dokunuşla telefonunuzun canlı GPS konumunu öğrencilerle paylaşın. Durduğunuzda durdurabilirsiniz.",
+        btnStartShare: "📍 Canlı Konumu Paylaş",
+        btnStopShare: "⏹ Paylaşımı Durdur",
+        gpsCoordsLabel: "Mevcut Konum",
         gpsSentLabel: "Gönderilen Konum",
-        netLabel: "Ağ Durumu",
         queueLabel: "Çevrimdışı Kuyruk",
         btnSignOutDriver: "Çıkış Yap"
       },
@@ -533,7 +561,9 @@
         campusRingSub: "Live shuttle position and estimated arrival appear on the map when active.",
         btnMyLocation: "📍 My Location",
         btnTimetable: "🕒 Timetable",
-        timetableTitle: "Timetable",
+        timetableTitle: "Campus Ring Timetable",
+        colGate: "CAMPUS ENTRANCE",
+        colDorms: "DORMS AREA",
         stopsTitle: "Çiftlikköy Stops",
         stopsNote: "Stop coordinates will be updated after field survey.",
         privacyTitle: "Privacy & About",
@@ -547,18 +577,14 @@
         navTimetable: "Timetable",
         navStops: "Stops",
         navSettings: "Settings",
-        shiftIdle: "Shift Idle",
-        shiftActive: "Shift Active",
-        shiftPaused: "Shift Paused",
-        driverConsoleTitle: "Driver Console",
-        driverConsoleSub: "When your shift starts, your GPS streams live to the campus map.",
-        btnStart: "Start Shift",
-        btnPause: "Pause",
-        btnResume: "Resume",
-        btnFinish: "Finish Shift",
-        gpsSourceLabel: "GPS Source",
+        shiftIdle: "Not Sharing",
+        shiftActive: "Sharing Live Location",
+        driverConsoleTitle: "Live Location Sharing",
+        driverConsoleSub: "Tap once to share your phone's real GPS location with students along the route. Tap stop anytime.",
+        btnStartShare: "📍 Share Live Location",
+        btnStopShare: "⏹ Stop Sharing",
+        gpsCoordsLabel: "Current Position",
         gpsSentLabel: "Fixes Sent",
-        netLabel: "Network",
         queueLabel: "Offline Queue",
         btnSignOutDriver: "Sign Out"
       }
@@ -567,14 +593,34 @@
     let lang = "tr";
     let theme = "light";
     let map, campusMarker, busMarker, studentMarker;
-    let shiftState = "idle";
+    let isSharing = false;
     let shiftSeconds = 0;
     let fixCount = 0;
     let offlineQueue = [];
-    let isOffline = false;
-    let useRealGps = false;
     let geoWatchId = null;
-    let simAngle = 0;
+
+    function renderTimetable() {
+      const container = document.getElementById("timetable-rows");
+      const nowParts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/Istanbul",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(new Date()).split(":");
+      const nowMin = Number(nowParts[0]) * 60 + Number(nowParts[1]);
+
+      let highlighted = false;
+      container.innerHTML = OFFICIAL_SCHEDULE.map(([gate, dorm]) => {
+        const [h, m] = gate.split(":").map(Number);
+        const mins = h * 60 + m;
+        let cls = "list-item";
+        if (!highlighted && mins >= nowMin) {
+          cls += " next-trip";
+          highlighted = true;
+        }
+        return `<div class="${cls}"><span>${gate}</span><span>${dorm}</span></div>`;
+      }).join("");
+    }
 
     function initMap() {
       map = new maplibregl.Map({
@@ -615,7 +661,6 @@
         `${Math.round((fix.speed || 0) * 3.6)} km/h • ${new Date(fix.ts).toLocaleTimeString()}`;
     }
 
-    // Real-time Firebase RTDB listener for Students
     onValue(liveBusRef, (snapshot) => {
       const val = snapshot.val();
       if (val) updateBusOnStudentMap(val);
@@ -624,11 +669,24 @@
     if (channel) channel.onmessage = (e) => updateBusOnStudentMap(e.data);
 
     async function publishFix(fix) {
-      if (isOffline) {
+      document.getElementById("driver-coords").textContent =
+        `${fix.lat.toFixed(5)}, ${fix.lng.toFixed(5)}`;
+
+      if (!navigator.onLine) {
         offlineQueue.push(fix);
         document.getElementById("queue-count").textContent = String(offlineQueue.length);
         return;
       }
+
+      if (offlineQueue.length > 0) {
+        const pending = [...offlineQueue];
+        offlineQueue = [];
+        document.getElementById("queue-count").textContent = "0";
+        for (const p of pending) {
+          try { await set(liveBusRef, p); } catch (_) {}
+        }
+      }
+
       fixCount += 1;
       document.getElementById("gps-sent-count").textContent = `${fixCount} fix`;
       if (channel) channel.postMessage(fix);
@@ -678,8 +736,63 @@
       }
     };
 
+    window.toggleLiveShare = () => {
+      if (isSharing) stopLiveShare();
+      else startLiveShare();
+    };
+
+    function startLiveShare() {
+      const gpsErr = document.getElementById("gps-error");
+      if (!navigator.geolocation) {
+        gpsErr.textContent = "GPS not supported in this browser.";
+        gpsErr.style.display = "block";
+        return;
+      }
+      gpsErr.style.display = "none";
+      isSharing = true;
+      updateShareUi();
+
+      geoWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          publishFix({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            speed: pos.coords.speed || 0,
+            heading: pos.coords.heading || 0,
+            accuracy: pos.coords.accuracy || 10,
+            ts: Date.now()
+          });
+        },
+        (err) => {
+          gpsErr.textContent = err.message;
+          gpsErr.style.display = "block";
+        },
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+      );
+    }
+
+    function stopLiveShare() {
+      isSharing = false;
+      shiftSeconds = 0;
+      document.getElementById("shift-timer").textContent = "00:00";
+      if (geoWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(geoWatchId);
+        geoWatchId = null;
+      }
+      updateShareUi();
+    }
+
+    function updateShareUi() {
+      const badge = document.getElementById("driver-status-badge");
+      const btn = document.getElementById("btn-share-toggle");
+      badge.className = "badge" + (isSharing ? " success" : "");
+      badge.textContent = isSharing ? copy[lang].shiftActive : copy[lang].shiftIdle;
+      btn.className = "btn huge " + (isSharing ? "danger" : "success");
+      btn.textContent = isSharing ? copy[lang].btnStopShare : copy[lang].btnStartShare;
+    }
+
     window.signOutDriver = async () => {
-      window.setShift("idle");
+      stopLiveShare();
       try { await signOut(fbAuth); } catch (_) {}
       showScreen("screen-student");
       window.switchStudentTab("home");
@@ -694,72 +807,19 @@
     window.switchStudentTab = (tab) => {
       ["home", "timetable", "stops", "settings"].forEach(t => {
         const el = document.getElementById("student-tab-" + t);
-        el.style.display = t === tab ? (t === "settings" ? "flex" : "block") : "none";
+        const isFlex = (t === "settings" || t === "timetable");
+        el.style.display = t === tab ? (isFlex ? "flex" : "block") : "none";
         document.getElementById("nav-" + t).classList.toggle("active", t === tab);
       });
-    };
-
-    window.toggleGpsMode = () => {
-      useRealGps = !useRealGps;
-      document.getElementById("gps-mode-btn").textContent =
-        useRealGps ? "Real GPS" : "Kampüs Test Sürüşü";
-    };
-
-    window.toggleOffline = () => {
-      isOffline = !isOffline;
-      const btn = document.getElementById("net-toggle");
-      btn.textContent = isOffline ? "Çevrimdışı" : "Çevrimiçi";
-      btn.classList.toggle("active", !isOffline);
-      if (!isOffline && offlineQueue.length > 0) {
-        offlineQueue.forEach(publishFix);
-        offlineQueue = [];
-        document.getElementById("queue-count").textContent = "0";
-      }
-    };
-
-    window.setShift = (state) => {
-      shiftState = state;
-      if (state === "idle") {
-        shiftSeconds = 0;
-        if (geoWatchId !== null && navigator.geolocation) {
-          navigator.geolocation.clearWatch(geoWatchId);
-          geoWatchId = null;
-        }
-      }
-      if (state === "active" && useRealGps && navigator.geolocation) {
-        geoWatchId = navigator.geolocation.watchPosition((pos) => {
-          publishFix({
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            speed: pos.coords.speed || 0,
-            ts: Date.now()
-          });
-        });
-      }
-      const badge = document.getElementById("driver-status-badge");
-      badge.className = "badge" + (state === "active" ? " success" : state === "paused" ? " warning" : "");
-      badge.textContent = copy[lang][state === "active" ? "shiftActive" : state === "paused" ? "shiftPaused" : "shiftIdle"];
-      document.getElementById("btn-start").disabled = state !== "idle";
-      document.getElementById("btn-pause").disabled = state !== "active";
-      document.getElementById("btn-resume").disabled = state !== "paused";
-      document.getElementById("btn-finish").disabled = state === "idle";
+      if (tab === "timetable") renderTimetable();
     };
 
     setInterval(() => {
-      if (shiftState === "active") {
+      if (isSharing) {
         shiftSeconds += 1;
         const m = String(Math.floor(shiftSeconds / 60)).padStart(2, "0");
         const s = String(shiftSeconds % 60).padStart(2, "0");
         document.getElementById("shift-timer").textContent = `${m}:${s}`;
-        if (!useRealGps && shiftSeconds % 3 === 0) {
-          simAngle += 0.22;
-          publishFix({
-            lat: MERSIN_LNG_LAT[1] + 0.0032 * Math.sin(simAngle),
-            lng: MERSIN_LNG_LAT[0] + 0.0045 * Math.cos(simAngle),
-            speed: 6.2,
-            ts: Date.now()
-          });
-        }
       }
     }, 1000);
 
@@ -773,7 +833,7 @@
         if (copy[lang][key]) el.textContent = copy[lang][key];
       });
       updateClock();
-      window.setShift(shiftState);
+      updateShareUi();
     };
 
     window.toggleTheme = () => {
@@ -828,7 +888,11 @@
       document.getElementById("mersin-clock").textContent = ` • ${time}`;
     }
 
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
     initMap();
+    renderTimetable();
     updateClock();
     loadWeather();
     setInterval(updateClock, 30000);
