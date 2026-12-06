@@ -4,7 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:ringbak/features/tracking/domain/live_fix.dart';
 
 /// Production phone GPS source using `geolocator`.
-/// Uses a distance filter to reduce battery drain when stationary.
+/// Requests permission automatically and streams live fixes.
 class PhoneGpsSource implements LocationSource {
   StreamSubscription<Position>? _sub;
   StreamController<LiveFix>? _controller;
@@ -19,6 +19,28 @@ class PhoneGpsSource implements LocationSource {
     // ignore: close_sinks
     final controller = StreamController<LiveFix>.broadcast();
     _controller = controller;
+
+    unawaited(_startListening(controller, uniId, busId, shiftId));
+    return controller.stream;
+  }
+
+  Future<void> _startListening(
+    StreamController<LiveFix> controller,
+    String uniId,
+    String busId,
+    String shiftId,
+  ) async {
+    var perm = await Geolocator.checkPermission();
+    if (perm == LocationPermission.denied) {
+      perm = await Geolocator.requestPermission();
+    }
+    if (perm == LocationPermission.denied ||
+        perm == LocationPermission.deniedForever) {
+      if (!controller.isClosed) {
+        controller.addError(Exception('Location permission denied'));
+      }
+      return;
+    }
 
     const settings = LocationSettings(
       accuracy: LocationAccuracy.high,
@@ -45,8 +67,6 @@ class PhoneGpsSource implements LocationSource {
       },
       onError: controller.addError,
     );
-
-    return controller.stream;
   }
 
   @override
@@ -58,7 +78,7 @@ class PhoneGpsSource implements LocationSource {
   }
 }
 
-/// Deterministic mock GPS source for Demo Mode and tests.
+/// Deterministic mock GPS source for tests.
 class MockLocationSource implements LocationSource {
   final StreamController<LiveFix> _controller =
       StreamController<LiveFix>.broadcast();
