@@ -73,9 +73,10 @@ void main() {
 
     await tester.tap(find.text('Ayarlar'));
     await tester.pumpAndSettle();
-
+    
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
     final tile = find.byKey(const ValueKey('settings_driver_portal_tile'));
-    await tester.scrollUntilVisible(tile, 200);
     await tester.tap(tile);
     await tester.pumpAndSettle();
 
