@@ -12,7 +12,7 @@ void main() {
       final bundle = loader.parseJsonString(raw);
 
       expect(bundle.university.id, 'mersin_ciftlikkoy');
-      expect(bundle.university.hasSurveyedBounds, isFalse);
+      expect(bundle.university.hasSurveyedBounds, isTrue);
       expect(bundle.routes, hasLength(1));
       expect(bundle.routes.first.encodedPolyline, isNull);
       expect(bundle.stops, hasLength(7));
