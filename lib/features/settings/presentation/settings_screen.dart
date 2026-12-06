@@ -235,7 +235,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         const SizedBox(height: 8),
                         Text(
                           _loginError!,
-                          style: TextStyle(color: AppTheme.dangerRed),
+                          style: const TextStyle(color: AppTheme.dangerRed),
                         ),
                       ],
                       const SizedBox(height: 12),
