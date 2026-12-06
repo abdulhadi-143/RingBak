@@ -4,17 +4,16 @@ abstract final class AppConstants {
   /// Loaded dynamically via UniversityConfigRepository.
   static const String defaultUniversityId = 'mersin_ciftlikkoy';
 
-  /// Compile-time switch for Firebase Auth vs Demo Auth.
-  /// Switching to Firebase Auth later is a one-line DI change or `--dart-define`.
+  /// Live Firebase Auth for Driver sign-in (Students launch openly without login).
   static const bool useFirebaseAuth = bool.fromEnvironment(
     'USE_FIREBASE_AUTH',
-    defaultValue: false,
+    defaultValue: true,
   );
 
-  /// Compile-time switch for Firebase repositories vs Mock/Seed repositories.
+  /// Live Firebase Realtime Database & Firestore backend.
   static const bool useFirebaseBackend = bool.fromEnvironment(
     'USE_FIREBASE_BACKEND',
-    defaultValue: false,
+    defaultValue: true,
   );
 
   /// Asset path for initial campus seed data.
