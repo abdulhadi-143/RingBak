@@ -47,6 +47,7 @@ void main() {
       });
       addTearDown(sub.cancel);
 
+      await pumpEventQueue();
       await manager.downloadRegion(config, isDark: false);
       await pumpEventQueue();
 
