@@ -73,11 +73,11 @@ void main() {
 
     await tester.tap(find.text('Ayarlar'));
     await tester.pumpAndSettle();
-    
+
     await tester.drag(find.byType(ListView), const Offset(0, -500));
     await tester.pumpAndSettle();
-    final tile = find.byKey(const ValueKey('settings_driver_portal_tile'));
-    await tester.tap(tile);
+
+    await tester.tap(find.byKey(const ValueKey('settings_driver_portal_tile')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('driver_username_field')), findsOneWidget);
