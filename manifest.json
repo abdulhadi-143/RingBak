@@ -1,0 +1,19 @@
+{
+  "name": "RingBak — Mersin Üniversitesi",
+  "short_name": "RingBak",
+  "description": "Mersin Üniversitesi Çiftlikköy Kampüsü Canlı Ring Takip",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0F14",
+  "theme_color": "#182958",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
