@@ -26,7 +26,7 @@ class _TestConfigRepo implements UniversityConfigRepository {
 
 void main() {
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'ringbak_locale_code': 'tr'});
   });
 
   testWidgets('App launches directly into Student Home without a login wall',
