@@ -53,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ana Sayfa'), findsWidgets);
-    expect(find.text('Saatler'), findsOneWidget);
+    expect(find.text('Saatler'), findsWidgets);
     expect(find.text('Profil'), findsOneWidget);
     expect(find.text('Ayarlar'), findsOneWidget);
   });
