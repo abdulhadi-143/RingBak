@@ -22,23 +22,29 @@ abstract final class AdminPdfReportBuilder {
           children: [
             pw.Text(
               'RingBak — $universityName',
-              style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+              style: const pw.TextStyle(
+                fontSize: 20,
+                fontWeight: pw.FontWeight.bold,
+              ),
             ),
-            const pw.SizedBox(height: 6),
+            pw.SizedBox(height: 6),
             pw.Text('Route: $routeName'),
             pw.Text('Generated: ${generatedAt.toIso8601String()}'),
-            const pw.SizedBox(height: 16),
+            pw.SizedBox(height: 16),
             pw.Text(
               'Stops (${stops.length})',
-              style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+              style: const pw.TextStyle(
+                fontSize: 14,
+                fontWeight: pw.FontWeight.bold,
+              ),
             ),
-            const pw.SizedBox(height: 8),
+            pw.SizedBox(height: 8),
             pw.TableHelper.fromTextArray(
               headers: ['ID', 'Name (TR)', 'Name (EN)', 'Coordinates'],
               data: stops.map((s) {
                 final coords = s.location == null
                     ? 'TODO(survey)'
-                    : '${s.location!.lat.toStringAsFixed(5)}, ${s.location!.lng.toStringAsFixed(5)}';
+                    : '${s.location!.lat.toStringAsFixed(5)},${s.location!.lng.toStringAsFixed(5)}';
                 return [
                   s.id,
                   s.localizedName('tr'),
