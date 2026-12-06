@@ -80,10 +80,22 @@ class MockStopRepository implements StopRepository {
 }
 
 class MockTimetableRepository implements TimetableRepository {
+  static const List<String> _officialWeekdayDepartures = [
+    '10:15', '10:30', '11:00', '11:30', '12:00', '12:10',
+    '12:20', '12:30', '12:40', '12:50', '13:00', '13:30',
+    '14:00', '14:30', '15:00', '15:20', '15:40', '16:00',
+  ];
+
   @override
   Future<List<Timetable>> getTimetables(String uniId) async {
-    // Real timetables are TODO(survey) and will be populated in Phase 5.
-    return const <Timetable>[];
+    return const <Timetable>[
+      Timetable(
+        id: 'mersin_2026_2027_weekday',
+        routeId: 'ciftlikkoy_ring_main',
+        dayType: DayType.weekday,
+        departureTimes: _officialWeekdayDepartures,
+      ),
+    ];
   }
 
   @override
