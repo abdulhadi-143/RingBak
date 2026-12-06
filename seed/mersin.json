@@ -1,0 +1,139 @@
+{
+  "university": {
+    "id": "mersin_ciftlikkoy",
+    "name": {
+      "tr": "Mersin Üniversitesi (Çiftlikköy Kampüsü)",
+      "en": "Mersin University (Çiftlikköy Campus)"
+    },
+    "languages": ["tr", "en"],
+    "timezone": "Europe/Istanbul",
+    "defaultCenter": {
+      "lat": 36.7861,
+      "lng": 34.5258
+    },
+    "campusBounds": {
+      "north": 36.7960,
+      "south": 36.7780,
+      "east": 34.5380,
+      "west": 34.5140
+    },
+    "featureFlags": {
+      "publicTransportComparison": false,
+      "recordRouteMode": true
+    }
+  },
+  "routes": [
+    {
+      "id": "ciftlikkoy_ring_main",
+      "name": {
+        "tr": "Çiftlikköy Kampüs Ringi",
+        "en": "Çiftlikköy Campus Ring"
+      },
+      "polyline": "TODO(survey)",
+      "direction": "loop",
+      "active": true
+    }
+  ],
+  "stops": [
+    {
+      "id": "stop_rektorluk",
+      "names": {
+        "tr": "Rektörlük",
+        "en": "Rectorate"
+      },
+      "lat": "TODO(survey)",
+      "lng": "TODO(survey)",
+      "order": "TODO(survey)",
+      "routeIds": ["ciftlikkoy_ring_main"],
+      "type": "faculty",
+      "accessibilityNotes": "TODO(survey)"
+    },
+    {
+      "id": "stop_muhendislik",
+      "names": {
+        "tr": "Mühendislik Fakültesi (F Blok)",
+        "en": "Faculty of Engineering (Block F)"
+      },
+      "lat": "TODO(survey)",
+      "lng": "TODO(survey)",
+      "order": "TODO(survey)",
+      "routeIds": ["ciftlikkoy_ring_main"],
+      "type": "faculty",
+      "accessibilityNotes": "TODO(survey)"
+    },
+    {
+      "id": "stop_kutuphane",
+      "names": {
+        "tr": "Kütüphane (Çiftlikköy)",
+        "en": "Çiftlikköy Library"
+      },
+      "lat": "TODO(survey)",
+      "lng": "TODO(survey)",
+      "order": "TODO(survey)",
+      "routeIds": ["ciftlikkoy_ring_main"],
+      "type": "library",
+      "accessibilityNotes": "TODO(survey)"
+    },
+    {
+      "id": "stop_hastane",
+      "names": {
+        "tr": "Sağlık Araştırma ve Uygulama Hastanesi",
+        "en": "University Hospital"
+      },
+      "lat": "TODO(survey)",
+      "lng": "TODO(survey)",
+      "order": "TODO(survey)",
+      "routeIds": ["ciftlikkoy_ring_main"],
+      "type": "hospital",
+      "accessibilityNotes": "TODO(survey)"
+    },
+    {
+      "id": "stop_yurtlar",
+      "names": {
+        "tr": "Yurtlar (KYK Erkek ve Kız Yurdu)",
+        "en": "Dormitories (KYK)"
+      },
+      "lat": "TODO(survey)",
+      "lng": "TODO(survey)",
+      "order": "TODO(survey)",
+      "routeIds": ["ciftlikkoy_ring_main"],
+      "type": "dorm",
+      "accessibilityNotes": "TODO(survey)"
+    },
+    {
+      "id": "stop_vadi",
+      "names": {
+        "tr": "Vadi Sosyal Tesisleri",
+        "en": "Vadi Social Facilities"
+      },
+      "lat": "TODO(survey)",
+      "lng": "TODO(survey)",
+      "order": "TODO(survey)",
+      "routeIds": ["ciftlikkoy_ring_main"],
+      "type": "stop",
+      "accessibilityNotes": "TODO(survey)"
+    },
+    {
+      "id": "stop_merkez_amfi",
+      "names": {
+        "tr": "Merkez Amfi",
+        "en": "Central Amphitheater"
+      },
+      "lat": "TODO(survey)",
+      "lng": "TODO(survey)",
+      "order": "TODO(survey)",
+      "routeIds": ["ciftlikkoy_ring_main"],
+      "type": "faculty",
+      "accessibilityNotes": "TODO(survey)"
+    }
+  ],
+  "buses": [
+    {
+      "id": "bus_pilot_01",
+      "label": "TODO(survey)",
+      "capacity": "TODO(survey)",
+      "status": "inactive",
+      "assignedDriverId": "driver1"
+    }
+  ]
+}
