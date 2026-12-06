@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ringbak/app.dart';
 import 'package:ringbak/core/di/providers.dart';
+import 'package:ringbak/features/auth/data/demo_auth_repository.dart';
 import 'package:ringbak/features/map/data/maplibre_offline_manager.dart';
 import 'package:ringbak/features/map/domain/campus_route.dart';
 import 'package:ringbak/features/map/domain/campus_stop.dart';
@@ -18,6 +19,7 @@ void main() {
   List<Override> buildOverrides(
     SharedPreferences prefs,
     MockOfflineMapManager mockOffline,
+    DemoAuthRepository mockAuth,
   ) {
     const config = UniversityConfig(
       id: 'mersin_ciftlikkoy',
@@ -27,6 +29,7 @@ void main() {
     );
     return [
       sharedPreferencesProvider.overrideWithValue(prefs),
+      authRepositoryProvider.overrideWithValue(mockAuth),
       offlineMapManagerProvider.overrideWithValue(mockOffline),
       universityConfigProvider.overrideWith((ref, id) => Stream.value(config)),
       campusRoutesProvider
@@ -42,11 +45,15 @@ void main() {
       (tester) async {
     final prefs = await SharedPreferences.getInstance();
     final mockOffline = MockOfflineMapManager();
-    addTearDown(mockOffline.dispose);
+    final mockAuth = DemoAuthRepository(prefs: prefs);
+    addTearDown(() {
+      mockOffline.dispose();
+      mockAuth.dispose();
+    });
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: buildOverrides(prefs, mockOffline),
+        overrides: buildOverrides(prefs, mockOffline, mockAuth),
         child: const RingBakApp(),
       ),
     );
@@ -61,11 +68,15 @@ void main() {
   testWidgets('Driver Sign In is discreetly inside Settings', (tester) async {
     final prefs = await SharedPreferences.getInstance();
     final mockOffline = MockOfflineMapManager();
-    addTearDown(mockOffline.dispose);
+    final mockAuth = DemoAuthRepository(prefs: prefs);
+    addTearDown(() {
+      mockOffline.dispose();
+      mockAuth.dispose();
+    });
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: buildOverrides(prefs, mockOffline),
+        overrides: buildOverrides(prefs, mockOffline, mockAuth),
         child: const RingBakApp(),
       ),
     );
