@@ -142,9 +142,39 @@
       font-size: 13px;
     }
 
+    .dir-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .dir-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .dir-btn.active {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(24, 41, 88, 0.22);
+    }
+    [data-theme="dark"] .dir-btn.active { background: var(--orange); color: #111827; }
+
     .map-wrapper {
       position: relative;
-      height: 290px;
+      height: 270px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
       overflow: hidden;
@@ -240,6 +270,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      text-decoration: none;
     }
 
     .btn.huge { padding: 18px 20px; font-size: 16px; width: 100%; }
@@ -303,6 +334,14 @@
     }
     .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
 
+    .fav-btn {
+      background: transparent;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
     .subtle-link {
       background: transparent;
       border: none;
@@ -347,6 +386,16 @@
         <div style="font-weight:600">🌤️ <span id="weather-text">--°C</span></div>
       </div>
 
+      <!-- TWO-WAY DIRECTION SELECTOR -->
+      <div class="dir-switcher" role="group" aria-label="Direction">
+        <button class="dir-btn active" id="dir-dorms-campus" onclick="setStudentDir('dorms_to_campus')" data-i18n="dirDormsToCampus">
+          🏠 Yurttan → 🎓 Kampüse
+        </button>
+        <button class="dir-btn" id="dir-campus-dorms" onclick="setStudentDir('campus_to_dorms')" data-i18n="dirCampusToDorms">
+          🎓 Kampüsten → 🏠 Yurda
+        </button>
+      </div>
+
       <!-- REAL INTERACTIVE MERSİN ÇİFTLİKKÖY MAP -->
       <div class="map-wrapper">
         <div class="map-overlay-top">
@@ -365,8 +414,9 @@
           <button class="icon-btn" onclick="speakStatus()" title="Voice ETA">🔊</button>
         </div>
         <h2 id="student-headline" data-i18n="campusRingTitle">Çiftlikköy Kampüs Ringi</h2>
-        <p class="muted" id="student-subline" style="margin:6px 0 12px" data-i18n="campusRingSub">
-          Ring hareket ettiğinde canlı konumu ve tahmini varış süresi haritada görünür.
+        <p class="muted" id="next-countdown-line" style="margin:6px 0 4px;font-weight:600;color:var(--orange)"></p>
+        <p class="muted" id="student-subline" style="margin:0 0 12px" data-i18n="campusRingSub">
+          Seçtiğiniz yönde Ring hareket ettiğinde canlı konumu burada görünür.
         </p>
         <div class="btn-row">
           <button class="btn primary" onclick="locateStudent()" data-i18n="btnMyLocation">📍 Konumumu Göster</button>
@@ -386,8 +436,8 @@
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--orange);padding-bottom:8px;border-bottom:1px solid var(--border)">
-            <span data-i18n="colGate">KAMPÜS GİRİŞİNDEN</span>
-            <span data-i18n="colDorms">YURTLAR BÖLGESİ</span>
+            <span id="tt-header-dir">YURTLAR BÖLGESİ → KAMPÜS</span>
+            <span data-i18n="nextTripCol">KALKIŞ</span>
           </div>
           <div id="timetable-rows" style="max-height:240px;overflow-y:auto"></div>
         </div>
@@ -400,20 +450,24 @@
         </div>
       </div>
 
+      <!-- STOPS TAB WITH FAVORITES -->
       <div class="card" id="student-tab-stops" style="display:none">
-        <h2 style="margin-bottom:8px" data-i18n="stopsTitle">Çiftlikköy Durakları</h2>
-        <p class="muted" style="margin-bottom:8px" data-i18n="stopsNote">Durak koordinatları saha ölçümü sonrası güncellenecektir.</p>
-        <div class="list-item"><span>Rektörlük</span><span class="muted">TODO(survey)</span></div>
-        <div class="list-item"><span>Mühendislik (F Blok)</span><span class="muted">TODO(survey)</span></div>
-        <div class="list-item"><span>Kütüphane</span><span class="muted">TODO(survey)</span></div>
-        <div class="list-item"><span>Üniversite Hastanesi</span><span class="muted">TODO(survey)</span></div>
-        <div class="list-item"><span>KYK Yurtlar</span><span class="muted">TODO(survey)</span></div>
-        <div class="list-item"><span>Vadi Sosyal Tesisleri</span><span class="muted">TODO(survey)</span></div>
-        <div class="list-item"><span>Merkez Amfi</span><span class="muted">TODO(survey)</span></div>
+        <h2 style="margin-bottom:4px" data-i18n="stopsTitle">Çiftlikköy Durakları</h2>
+        <p class="muted" style="margin-bottom:10px" data-i18n="stopsNote">Sık kullandığınız durakları ⭐ ile favorilere ekleyin.</p>
+        <div id="stops-list"></div>
       </div>
 
-      <!-- SETTINGS TAB (INCLUDES DISCREET DRIVER SIGN IN AT THE BOTTOM) -->
+      <!-- SETTINGS TAB (SECURITY CALL, SHARE APP, PRIVACY & DISCREET DRIVER SIGN IN) -->
       <div id="student-tab-settings" style="display:none;flex-direction:column;gap:12px">
+        <div class="card">
+          <h2 style="margin-bottom:8px" data-i18n="quickHelpTitle">Kampüs Destek & Paylaş</h2>
+          <div class="btn-row">
+            <a class="btn danger" href="tel:+903243610115" data-i18n="btnSecurityCall">🛡️ 7/24 Güvenlik</a>
+            <button class="btn primary" onclick="shareApp()" data-i18n="btnShareApp">📤 Paylaş</button>
+          </div>
+          <p id="share-feedback" class="muted" style="margin-top:8px;display:none"></p>
+        </div>
+
         <div class="card">
           <h2 style="margin-bottom:8px" data-i18n="privacyTitle">Gizlilik & Hakkında</h2>
           <p class="muted" data-i18n="privacyNotice">RingBak öğrenci konumunu sunucuya kaydetmez. Yalnızca aktif vardiyadaki aracın konumu paylaşılır.</p>
@@ -448,7 +502,7 @@
       </nav>
     </section>
 
-    <!-- DRIVER CONSOLE (ONE-TAP LIVE PHONE GPS SHARING) -->
+    <!-- DRIVER CONSOLE (DIRECTION + ONE-TAP LIVE PHONE GPS SHARING) -->
     <section class="screen" id="screen-driver">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -456,9 +510,18 @@
           <strong id="shift-timer" style="font-variant-numeric:tabular-nums">00:00</strong>
         </div>
         <h2 data-i18n="driverConsoleTitle">Canlı Konum Paylaşımı</h2>
-        <p class="muted" id="driver-sub" style="margin:6px 0 16px" data-i18n="driverConsoleSub">
-          Tek dokunuşla telefonunuzun canlı GPS konumunu öğrencilerle paylaşın. Durduğunuzda durdurabilirsiniz.
+        <p class="muted" style="margin:6px 0 12px" data-i18n="driverConsoleSub">
+          Gittiğiniz yönü seçin ve tek dokunuşla canlı GPS paylaşımını başlatın.
         </p>
+
+        <div class="dir-switcher" style="margin-bottom:14px" role="group" aria-label="Driver Direction">
+          <button class="dir-btn active" id="drv-dir-dorms-campus" onclick="setDriverDir('dorms_to_campus')" data-i18n="dirDormsToCampus">
+            🏠 Yurttan → 🎓 Kampüse
+          </button>
+          <button class="dir-btn" id="drv-dir-campus-dorms" onclick="setDriverDir('campus_to_dorms')" data-i18n="dirCampusToDorms">
+            🎓 Kampüsten → 🏠 Yurda
+          </button>
+        </div>
 
         <button class="btn huge success" id="btn-share-toggle" onclick="toggleLiveShare()" data-i18n="btnStartShare">
           📍 Canlı Konumu Paylaş
@@ -501,33 +564,53 @@
     const MERSIN_LNG_LAT = [34.5258, 36.7861];
     const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("ringbak_live") : null;
 
-    // Official Mersin University 2026-2027 Campus Ring Schedule
-    const OFFICIAL_SCHEDULE = [
-      ["10:15", "10:30"], ["10:30", "10:45"], ["11:00", "11:15"],
-      ["11:30", "11:45"], ["12:00", "12:15"], ["12:10", "12:25"],
-      ["12:20", "12:35"], ["12:30", "12:45"], ["12:40", "12:55"],
-      ["12:50", "13:05"], ["13:00", "13:15"], ["13:30", "13:45"],
-      ["14:00", "14:15"], ["14:30", "14:45"], ["15:00", "15:15"],
-      ["15:20", "15:35"], ["15:40", "15:55"], ["16:00", "16:15"]
+    const SCHEDULE_BY_DIR = {
+      campus_to_dorms: [
+        "10:15", "10:30", "11:00", "11:30", "12:00", "12:10",
+        "12:20", "12:30", "12:40", "12:50", "13:00", "13:30",
+        "14:00", "14:30", "15:00", "15:20", "15:40", "16:00"
+      ],
+      dorms_to_campus: [
+        "10:30", "10:45", "11:15", "11:45", "12:15", "12:25",
+        "12:35", "12:45", "12:55", "13:05", "13:15", "13:45",
+        "14:15", "14:45", "15:15", "15:35", "15:55", "16:15"
+      ]
+    };
+
+    const STOPS = [
+      { id: "rektorluk", tr: "Rektörlük", en: "Rectorate" },
+      { id: "muhendislik", tr: "Mühendislik (F Blok)", en: "Engineering (Block F)" },
+      { id: "kutuphane", tr: "Kütüphane (Çiftlikköy)", en: "Çiftlikköy Library" },
+      { id: "hastane", tr: "Üniversite Hastanesi", en: "University Hospital" },
+      { id: "yurtlar", tr: "KYK Yurtlar", en: "KYK Dormitories" },
+      { id: "vadi", tr: "Vadi Sosyal Tesisleri", en: "Vadi Social Facilities" },
+      { id: "merkez_amfi", tr: "Merkez Amfi", en: "Central Amphitheater" }
     ];
 
     const copy = {
       tr: {
         tagline: "Mersin Üniversitesi • Çiftlikköy",
+        dirDormsToCampus: "🏠 Yurttan → 🎓 Kampüse",
+        dirCampusToDorms: "🎓 Kampüsten → 🏠 Yurda",
         waitingForDriver: "Ring sinyali bekleniyor",
         liveActive: "Canlı Ring Aktif",
         recenterBtn: "🎯 Kampüs",
         noActiveRing: "Aktif Ring Yok",
-        ringLiveBadge: "Canlı Ring • Çiftlikköy",
+        sameDirBadge: "✅ Yönünüzde İlerliyor",
+        oppDirBadge: "🔄 Karşı Yönde İlerliyor",
+        oppDirSub: "Bu Ring şu an karşı yönde gidiyor. Dönüş seferini bekleyebilirsiniz.",
         campusRingTitle: "Çiftlikköy Kampüs Ringi",
-        campusRingSub: "Ring hareket ettiğinde canlı konumu ve tahmini varış süresi haritada görünür.",
+        campusRingSub: "Seçtiğiniz yönde Ring hareket ettiğinde canlı konumu burada görünür.",
         btnMyLocation: "📍 Konumumu Göster",
         btnTimetable: "🕒 Sefer Saatleri",
         timetableTitle: "Kampüs İçi Ring Saatleri",
-        colGate: "KAMPÜS GİRİŞİNDEN",
-        colDorms: "YURTLAR BÖLGESİ",
+        nextTripCol: "KALKIŞ",
         stopsTitle: "Çiftlikköy Durakları",
-        stopsNote: "Durak koordinatları saha ölçümü sonrası güncellenecektir.",
+        stopsNote: "Sık kullandığınız durakları ⭐ ile favorilere ekleyin.",
+        quickHelpTitle: "Kampüs Destek & Paylaş",
+        btnSecurityCall: "🛡️ 7/24 Güvenlik",
+        btnShareApp: "📤 Paylaş",
+        shareCopied: "Bağlantı kopyalandı!",
         privacyTitle: "Gizlilik & Hakkında",
         privacyNotice: "RingBak öğrenci konumunu sunucuya kaydetmez. Yalnızca aktif vardiyadaki aracın konumu paylaşılır.",
         driverPortalLink: "Sürücü / Personel Girişi",
@@ -542,7 +625,7 @@
         shiftIdle: "Konum Paylaşılmıyor",
         shiftActive: "Canlı Konum Paylaşılıyor",
         driverConsoleTitle: "Canlı Konum Paylaşımı",
-        driverConsoleSub: "Tek dokunuşla telefonunuzun canlı GPS konumunu öğrencilerle paylaşın. Durduğunuzda durdurabilirsiniz.",
+        driverConsoleSub: "Gittiğiniz yönü seçin ve tek dokunuşla canlı GPS paylaşımını başlatın.",
         btnStartShare: "📍 Canlı Konumu Paylaş",
         btnStopShare: "⏹ Paylaşımı Durdur",
         gpsCoordsLabel: "Mevcut Konum",
@@ -552,20 +635,27 @@
       },
       en: {
         tagline: "Mersin University • Çiftlikköy",
+        dirDormsToCampus: "🏠 Dorms → 🎓 Campus",
+        dirCampusToDorms: "🎓 Campus → 🏠 Dorms",
         waitingForDriver: "Waiting for shuttle signal",
         liveActive: "Live Ring Active",
         recenterBtn: "🎯 Campus",
         noActiveRing: "No Ring in Service",
-        ringLiveBadge: "Live Ring • Çiftlikköy",
+        sameDirBadge: "✅ Heading Your Way",
+        oppDirBadge: "🔄 Opposite Direction",
+        oppDirSub: "This Ring is currently heading the opposite way. Wait for its return trip.",
         campusRingTitle: "Çiftlikköy Campus Ring",
-        campusRingSub: "Live shuttle position and estimated arrival appear on the map when active.",
+        campusRingSub: "Live shuttle position appears here when a Ring is active in your direction.",
         btnMyLocation: "📍 My Location",
         btnTimetable: "🕒 Timetable",
         timetableTitle: "Campus Ring Timetable",
-        colGate: "CAMPUS ENTRANCE",
-        colDorms: "DORMS AREA",
+        nextTripCol: "DEPARTURE",
         stopsTitle: "Çiftlikköy Stops",
-        stopsNote: "Stop coordinates will be updated after field survey.",
+        stopsNote: "Tap ⭐ to save your favorite campus stops.",
+        quickHelpTitle: "Campus Help & Share",
+        btnSecurityCall: "🛡️ 24/7 Security",
+        btnShareApp: "📤 Share App",
+        shareCopied: "Link copied!",
         privacyTitle: "Privacy & About",
         privacyNotice: "RingBak never stores student location. Only the active shuttle's location is shared during a shift.",
         driverPortalLink: "Driver / Staff Sign In",
@@ -580,7 +670,7 @@
         shiftIdle: "Not Sharing",
         shiftActive: "Sharing Live Location",
         driverConsoleTitle: "Live Location Sharing",
-        driverConsoleSub: "Tap once to share your phone's real GPS location with students along the route. Tap stop anytime.",
+        driverConsoleSub: "Pick your driving direction and tap once to stream your phone's GPS.",
         btnStartShare: "📍 Share Live Location",
         btnStopShare: "⏹ Stop Sharing",
         gpsCoordsLabel: "Current Position",
@@ -592,6 +682,9 @@
 
     let lang = "tr";
     let theme = "light";
+    let studentDir = "dorms_to_campus";
+    let driverDir = "dorms_to_campus";
+    let latestFix = null;
     let map, campusMarker, busMarker, studentMarker;
     let isSharing = false;
     let shiftSeconds = 0;
@@ -599,8 +692,119 @@
     let offlineQueue = [];
     let geoWatchId = null;
 
+    function getFavorites() {
+      try { return JSON.parse(localStorage.getItem("ringbak_favs") || "[]"); }
+      catch (_) { return []; }
+    }
+
+    window.toggleFavStop = (id) => {
+      const favs = getFavorites();
+      const next = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+      localStorage.setItem("ringbak_favs", JSON.stringify(next));
+      renderStops();
+    };
+
+    function renderStops() {
+      const favs = getFavorites();
+      const sorted = [...STOPS].sort((a, b) => Number(favs.includes(b.id)) - Number(favs.includes(a.id)));
+      document.getElementById("stops-list").innerHTML = sorted.map(s => {
+        const isFav = favs.includes(s.id);
+        return `<div class="list-item">
+          <span>${s[lang]}</span>
+          <button class="fav-btn" onclick="toggleFavStop('${s.id}')" aria-label="Favorite">${isFav ? "⭐" : "☆"}</button>
+        </div>`;
+      }).join("");
+    }
+
+    function updateCountdownBanner() {
+      const el = document.getElementById("next-countdown-line");
+      const now = new Date();
+      const dayStr = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Istanbul", weekday: "short" }).format(now);
+      const isWeekend = (dayStr === "Sat" || dayStr === "Sun");
+
+      if (isWeekend) {
+        el.textContent = lang === "tr"
+          ? "Hafta sonu ring seferi yoktur."
+          : "No weekend Ring service.";
+        return;
+      }
+
+      const [hh, mm] = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/Istanbul",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(now).split(":").map(Number);
+      const nowMin = hh * 60 + mm;
+
+      if ((nowMin >= 465 && nowMin <= 600) || (nowMin >= 975 && nowMin <= 1020)) {
+        el.textContent = lang === "tr"
+          ? "⚡ Yoğun Saat: Her 5 dakikada bir Ring"
+          : "⚡ Peak Hours: Ring every 5 minutes";
+        return;
+      }
+
+      const list = SCHEDULE_BY_DIR[studentDir];
+      for (const t of list) {
+        const [th, tm] = t.split(":").map(Number);
+        const tMin = th * 60 + tm;
+        if (tMin >= nowMin) {
+          const diff = tMin - nowMin;
+          el.textContent = lang === "tr"
+            ? `🕒 Sonraki kalkış: ${t} (${diff} dk kaldı)`
+            : `🕒 Next departure: ${t} (in ${diff} min)`;
+          return;
+        }
+      }
+
+      if (nowMin > 1020) {
+        el.textContent = lang === "tr"
+          ? "📚 Vize/Final dönemi ise 17:00–24:00 (30 dk'da bir KYK ↔ Kütüphane)"
+          : "📚 Exam weeks only: 17:00–24:00 (every 30 min Dorms ↔ Library)";
+      } else {
+        el.textContent = lang === "tr" ? "İlk sefer 07:45'te başlar." : "First shuttle starts at 07:45.";
+      }
+    }
+
+    window.shareApp = async () => {
+      const url = "https://hadihue.me/RingBak/";
+      const title = "RingBak — Mersin Üniversitesi Ring Takip";
+      if (navigator.share) {
+        try { await navigator.share({ title, url }); return; } catch (_) {}
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        const fb = document.getElementById("share-feedback");
+        fb.textContent = copy[lang].shareCopied;
+        fb.style.display = "block";
+      } catch (_) {}
+    };
+
+    window.setStudentDir = (dir) => {
+      studentDir = dir;
+      document.getElementById("dir-dorms-campus").classList.toggle("active", dir === "dorms_to_campus");
+      document.getElementById("dir-campus-dorms").classList.toggle("active", dir === "campus_to_dorms");
+      renderTimetable();
+      updateCountdownBanner();
+      if (latestFix) updateBusOnStudentMap(latestFix);
+    };
+
+    window.setDriverDir = (dir) => {
+      driverDir = dir;
+      document.getElementById("drv-dir-dorms-campus").classList.toggle("active", dir === "dorms_to_campus");
+      document.getElementById("drv-dir-campus-dorms").classList.toggle("active", dir === "campus_to_dorms");
+      if (latestFix && isSharing) {
+        publishFix({ ...latestFix, direction: driverDir, ts: Date.now() });
+      }
+    };
+
     function renderTimetable() {
       const container = document.getElementById("timetable-rows");
+      const header = document.getElementById("tt-header-dir");
+      header.textContent = studentDir === "dorms_to_campus"
+        ? (lang === "tr" ? "YURTLAR → KAMPÜS" : "DORMS → CAMPUS")
+        : (lang === "tr" ? "KAMPÜS → YURTLAR" : "CAMPUS → DORMS");
+
       const nowParts = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Europe/Istanbul",
         hour: "2-digit",
@@ -610,15 +814,15 @@
       const nowMin = Number(nowParts[0]) * 60 + Number(nowParts[1]);
 
       let highlighted = false;
-      container.innerHTML = OFFICIAL_SCHEDULE.map(([gate, dorm]) => {
-        const [h, m] = gate.split(":").map(Number);
+      container.innerHTML = SCHEDULE_BY_DIR[studentDir].map((timeStr) => {
+        const [h, m] = timeStr.split(":").map(Number);
         const mins = h * 60 + m;
         let cls = "list-item";
         if (!highlighted && mins >= nowMin) {
           cls += " next-trip";
           highlighted = true;
         }
-        return `<div class="${cls}"><span>${gate}</span><span>${dorm}</span></div>`;
+        return `<div class="${cls}"><span>${header.textContent}</span><strong>${timeStr}</strong></div>`;
       }).join("");
     }
 
@@ -641,6 +845,7 @@
 
     function updateBusOnStudentMap(fix) {
       if (!fix || typeof fix.lat !== "number" || typeof fix.lng !== "number") return;
+      latestFix = fix;
       const coords = [fix.lng, fix.lat];
       if (!busMarker) {
         const el = document.createElement("div");
@@ -650,15 +855,21 @@
         busMarker.setLngLat(coords);
       }
 
+      const busDir = fix.direction || "dorms_to_campus";
+      const sameDir = busDir === studentDir;
+
       document.getElementById("live-status-chip").innerHTML =
         `<span class="pulse-dot" style="color:var(--success)"></span><span>${copy[lang].liveActive}</span>`;
+
       const badge = document.getElementById("bus-badge");
-      badge.className = "badge success";
-      badge.textContent = copy[lang].ringLiveBadge;
+      badge.className = "badge " + (sameDir ? "success" : "warning");
+      badge.textContent = sameDir ? copy[lang].sameDirBadge : copy[lang].oppDirBadge;
+
       document.getElementById("student-headline").textContent =
-        `${fix.lat.toFixed(5)}, ${fix.lng.toFixed(5)}`;
-      document.getElementById("student-subline").textContent =
-        `${Math.round((fix.speed || 0) * 3.6)} km/h • ${new Date(fix.ts).toLocaleTimeString()}`;
+        busDir === "dorms_to_campus" ? copy[lang].dirDormsToCampus : copy[lang].dirCampusToDorms;
+      document.getElementById("student-subline").textContent = sameDir
+        ? `${Math.round((fix.speed || 0) * 3.6)} km/h • ${new Date(fix.ts).toLocaleTimeString()}`
+        : copy[lang].oppDirSub;
     }
 
     onValue(liveBusRef, (snapshot) => {
@@ -760,6 +971,7 @@
             speed: pos.coords.speed || 0,
             heading: pos.coords.heading || 0,
             accuracy: pos.coords.accuracy || 10,
+            direction: driverDir,
             ts: Date.now()
           });
         },
@@ -812,6 +1024,7 @@
         document.getElementById("nav-" + t).classList.toggle("active", t === tab);
       });
       if (tab === "timetable") renderTimetable();
+      if (tab === "stops") renderStops();
     };
 
     setInterval(() => {
@@ -832,8 +1045,12 @@
         const key = el.getAttribute("data-i18n");
         if (copy[lang][key]) el.textContent = copy[lang][key];
       });
+      renderTimetable();
+      renderStops();
+      updateCountdownBanner();
       updateClock();
       updateShareUi();
+      if (latestFix) updateBusOnStudentMap(latestFix);
     };
 
     window.toggleTheme = () => {
@@ -849,7 +1066,8 @@
 
     window.speakStatus = () => {
       if (!("speechSynthesis" in window)) return;
-      const msg = document.getElementById("student-headline").textContent;
+      const msg = document.getElementById("next-countdown-line").textContent ||
+        document.getElementById("student-headline").textContent;
       const u = new SpeechSynthesisUtterance(msg);
       u.lang = lang === "tr" ? "tr-TR" : "en-US";
       window.speechSynthesis.cancel();
@@ -886,6 +1104,7 @@
         : (lang === "tr" ? "İyi akşamlar" : "Good evening");
       document.getElementById("greeting-text").textContent = g;
       document.getElementById("mersin-clock").textContent = ` • ${time}`;
+      updateCountdownBanner();
     }
 
     if ("serviceWorker" in navigator) {
@@ -893,6 +1112,7 @@
     }
     initMap();
     renderTimetable();
+    renderStops();
     updateClock();
     loadWeather();
     setInterval(updateClock, 30000);
