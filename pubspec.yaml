@@ -17,7 +17,7 @@ dependencies:
   intl: any
   shared_preferences: ^2.3.3
   flutter_secure_storage: ^9.2.2
-  maplibre_gl: ^0.20.0
+  maplibre_gl: ^0.28.1
   geolocator: ^13.0.2
   connectivity_plus: ^6.1.1
   http: ^1.2.2
