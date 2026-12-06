@@ -4,30 +4,39 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ringbak/app.dart';
 import 'package:ringbak/core/di/providers.dart';
 import 'package:ringbak/features/map/data/maplibre_offline_manager.dart';
+import 'package:ringbak/features/map/domain/campus_route.dart';
+import 'package:ringbak/features/map/domain/campus_stop.dart';
 import 'package:ringbak/features/map/domain/university_config.dart';
-import 'package:ringbak/features/map/domain/university_config_repository.dart';
+import 'package:ringbak/features/tracking/domain/live_fix.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-class _TestConfigRepo implements UniversityConfigRepository {
-  @override
-  Future<UniversityConfig?> getConfig(String uniId) async =>
-      const UniversityConfig(
-        id: 'mersin_ciftlikkoy',
-        names: {'tr': 'Mersin Üniversitesi', 'en': 'Mersin University'},
-        languages: ['tr', 'en'],
-        timezone: 'Europe/Istanbul',
-      );
-
-  @override
-  Stream<UniversityConfig?> watchConfig(String uniId) async* {
-    yield await getConfig(uniId);
-  }
-}
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({'ringbak_locale_code': 'tr'});
   });
+
+  List<Override> buildOverrides(
+    SharedPreferences prefs,
+    MockOfflineMapManager mockOffline,
+  ) {
+    const config = UniversityConfig(
+      id: 'mersin_ciftlikkoy',
+      names: {'tr': 'Mersin Üniversitesi', 'en': 'Mersin University'},
+      languages: ['tr', 'en'],
+      timezone: 'Europe/Istanbul',
+    );
+    return [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      offlineMapManagerProvider.overrideWithValue(mockOffline),
+      universityConfigProvider.overrideWith((ref, id) => Stream.value(config)),
+      campusRoutesProvider
+          .overrideWith((ref, id) => Stream.value(const <CampusRoute>[])),
+      campusStopsProvider
+          .overrideWith((ref, id) => Stream.value(const <CampusStop>[])),
+      activeBusesProvider
+          .overrideWith((ref, id) => Stream.value(const <String, LiveFix>{})),
+    ];
+  }
 
   testWidgets('App launches directly into Student Home without a login wall',
       (tester) async {
@@ -37,11 +46,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          offlineMapManagerProvider.overrideWithValue(mockOffline),
-          universityConfigRepositoryProvider.overrideWithValue(_TestConfigRepo()),
-        ],
+        overrides: buildOverrides(prefs, mockOffline),
         child: const RingBakApp(),
       ),
     );
@@ -60,11 +65,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          offlineMapManagerProvider.overrideWithValue(mockOffline),
-          universityConfigRepositoryProvider.overrideWithValue(_TestConfigRepo()),
-        ],
+        overrides: buildOverrides(prefs, mockOffline),
         child: const RingBakApp(),
       ),
     );
