@@ -16,6 +16,7 @@ class PhoneGpsSource implements LocationSource {
     required String shiftId,
   }) {
     _controller?.close();
+    // ignore: close_sinks
     final controller = StreamController<LiveFix>.broadcast();
     _controller = controller;
 
