@@ -666,7 +666,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     const firebaseConfig = {
@@ -686,6 +686,7 @@
     const liveBusRef = ref(fbDb, "live/mersin_ciftlikkoy/bus_pilot_01");
 
     const MERSIN_LNG_LAT = [34.5258, 36.7861];
+    const CAMPUS_BOUNDS = [[34.5140, 36.7780], [34.5380, 36.7960]];
     const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("ringbak_live") : null;
 
     const SCHEDULE_BY_DIR = {
@@ -701,14 +702,15 @@
       ]
     };
 
+    // TODO(survey): Fill verified lat/lng for each stop to display stop pins on the map.
     const STOPS = [
-      { id: "rektorluk", tr: "Rektörlük", en: "Rectorate" },
-      { id: "muhendislik", tr: "Mühendislik (F Blok)", en: "Engineering (Block F)" },
-      { id: "kutuphane", tr: "Kütüphane (Çiftlikköy)", en: "Çiftlikköy Library" },
-      { id: "hastane", tr: "Üniversite Hastanesi", en: "University Hospital" },
-      { id: "yurtlar", tr: "KYK Yurtlar", en: "KYK Dormitories" },
-      { id: "vadi", tr: "Vadi Sosyal Tesisleri", en: "Vadi Social Facilities" },
-      { id: "merkez_amfi", tr: "Merkez Amfi", en: "Central Amphitheater" }
+      { id: "rektorluk", tr: "Rektörlük", en: "Rectorate", lat: null, lng: null },
+      { id: "muhendislik", tr: "Mühendislik (F Blok)", en: "Engineering (Block F)", lat: null, lng: null },
+      { id: "kutuphane", tr: "Kütüphane (Çiftlikköy)", en: "Çiftlikköy Library", lat: null, lng: null },
+      { id: "hastane", tr: "Üniversite Hastanesi", en: "University Hospital", lat: null, lng: null },
+      { id: "yurtlar", tr: "KYK Yurtlar", en: "KYK Dormitories", lat: null, lng: null },
+      { id: "vadi", tr: "Vadi Sosyal Tesisleri", en: "Vadi Social Facilities", lat: null, lng: null },
+      { id: "merkez_amfi", tr: "Merkez Amfi", en: "Central Amphitheater", lat: null, lng: null }
     ];
 
     const copy = {
@@ -817,7 +819,8 @@
     let latestFix = null;
     let anchorFix = null;
     let smoothedBearing = null;
-    let map, driverMap, campusMarker, busMarker, driverSelfMarker, studentMarker;
+    let map, driverMap, busMarker, driverSelfMarker, studentMarker;
+    let stopMarkers = [];
     let isSharing = false;
     let shiftSeconds = 0;
     let fixCount = 0;
@@ -1012,16 +1015,28 @@
         container: "campus-map",
         style: "https://tiles.openfreemap.org/styles/liberty",
         center: MERSIN_LNG_LAT,
-        zoom: 15.2
+        zoom: 14.2
       });
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+      map.on("load", () => {
+        map.fitBounds(CAMPUS_BOUNDS, { padding: 28, duration: 0 });
+        renderStopMarkers();
+      });
+    }
 
-      const pin = document.createElement("div");
-      pin.style.cssText = "width:16px;height:16px;border-radius:50%;background:#F47920;border:3px solid #182958;box-shadow:0 2px 6px rgba(0,0,0,0.3)";
-      campusMarker = new maplibregl.Marker({ element: pin })
-        .setLngLat(MERSIN_LNG_LAT)
-        .setPopup(new maplibregl.Popup({ offset: 18 }).setText("Mersin Üniversitesi • Çiftlikköy Kampüsü"))
-        .addTo(map);
+    function renderStopMarkers() {
+      stopMarkers.forEach(m => m.remove());
+      stopMarkers = [];
+      STOPS.forEach((s) => {
+        if (typeof s.lat !== "number" || typeof s.lng !== "number") return;
+        const el = document.createElement("div");
+        el.innerHTML = `<div style="width:24px;height:24px;border-radius:50%;background:#182958;border:2px solid #FFFFFF;display:grid;place-items:center;color:#fff;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,0.35)">🚏</div>`;
+        const marker = new maplibregl.Marker({ element: el })
+          .setLngLat([s.lng, s.lat])
+          .setPopup(new maplibregl.Popup({ offset: 14 }).setText(s[lang]))
+          .addTo(map);
+        stopMarkers.push(marker);
+      });
     }
 
     function ensureDriverMap() {
@@ -1118,7 +1133,7 @@
       try { await set(liveBusRef, fix); } catch (_) {}
     }
 
-    window.recenterCampus = () => map.flyTo({ center: MERSIN_LNG_LAT, zoom: 15.2 });
+    window.recenterCampus = () => map.fitBounds(CAMPUS_BOUNDS, { padding: 28, duration: 700 });
     window.focusBus = () => {
       if (latestFix && (latestFix.direction || "dorms_to_campus") === studentDir) {
         map.flyTo({ center: [latestFix.lng, latestFix.lat], zoom: 16 });
@@ -1179,6 +1194,7 @@
 
       try {
         await signInWithEmailAndPassword(fbAuth, email, pass);
+        localStorage.setItem("ringbak_driver_active", "1");
         err.style.display = "none";
         document.getElementById("drv-pass").value = "";
         showScreen("screen-driver");
@@ -1279,12 +1295,20 @@
       haptic(16);
       window.closeConfirmModal();
       stopLiveShare();
+      localStorage.removeItem("ringbak_driver_active");
       try { await signOut(fbAuth); } catch (_) {}
       showScreen("screen-student");
       window.switchStudentTab("home");
       setTimeout(() => map.resize(), 120);
       showToast(lang === "tr" ? "👋 Sürücü çıkışı yapıldı" : "👋 Signed out");
     };
+
+    onAuthStateChanged(fbAuth, (user) => {
+      if (user && !user.isAnonymous && localStorage.getItem("ringbak_driver_active") === "1") {
+        showScreen("screen-driver");
+        ensureDriverMap();
+      }
+    });
 
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
