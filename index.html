@@ -7,8 +7,9 @@
   <meta name="theme-color" content="#182958" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23182958'/%3E%3Cstop offset='100%25' stop-color='%23F47920'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Crect x='112' y='128' width='288' height='216' rx='44' fill='none' stroke='%23fff' stroke-width='28'/%3E%3Cline x1='112' y1='242' x2='400' y2='242' stroke='%23fff' stroke-width='24'/%3E%3Ccircle cx='176' cy='296' r='22' fill='%23FDBA74'/%3E%3Ccircle cx='336' cy='296' r='22' fill='%23FDBA74'/%3E%3Cline x1='164' y1='344' x2='164' y2='392' stroke='%23fff' stroke-width='28' stroke-linecap='round'/%3E%3Cline x1='348' y1='344' x2='348' y2='392' stroke='%23fff' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=2" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -277,7 +278,84 @@
       justify-content: center;
       gap: 6px;
       text-decoration: none;
+      transition: transform 0.14s cubic-bezier(.22,1,.36,1), box-shadow 0.2s ease, background 0.2s ease, opacity 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
+    .btn:active, .dir-btn:active, .nav-item:active, .chip-btn:active, .star-btn:active {
+      transform: scale(0.96);
+    }
+    .dir-btn, .nav-item, .chip-btn, .star-btn {
+      transition: transform 0.14s cubic-bezier(.22,1,.36,1), background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .screen.active { animation: screenIn 0.22s cubic-bezier(.22,1,.36,1); }
+
+    @keyframes liveSharePulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      70% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .btn.sharing-live {
+      animation: liveSharePulse 1.6s infinite;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(.22,1,.36,1);
+      max-width: min(92vw, 390px);
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { background: #15803D; }
+    .toast.warning { background: #B45309; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 15, 20, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9998;
+    }
+    .modal-backdrop.open { display: flex; }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.32);
+      animation: modalPop 0.2s cubic-bezier(.22,1,.36,1);
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 17px; }
+    .modal-card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.5; }
 
     .btn.huge { padding: 17px 20px; font-size: 16px; width: 100%; }
     .btn.primary { background: var(--navy); color: #fff; }
@@ -573,6 +651,19 @@
     </section>
   </main>
 
+  <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <h3 id="confirm-title">Çıkış Yapılsın mı?</h3>
+      <p id="confirm-message">Sürücü oturumundan çıkış yapmak istediğinize emin misiniz?</p>
+      <div class="btn-row">
+        <button class="btn ghost" id="confirm-cancel" onclick="closeConfirmModal()">Vazgeç</button>
+        <button class="btn danger" id="confirm-ok" onclick="confirmSignOut()">Evet, Çıkış Yap</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -629,7 +720,8 @@
         liveActive: "Canlı Ring Aktif",
         focusBusBtn: "🚌 Ring",
         recenterBtn: "🎯 Kampüs",
-        noActiveRing: "Aktif Ring Yok",
+        noActiveRing: "Bu Yönde Aktif Ring Yok",
+        noRingThisDir: "Bu Yönde Ring Yok",
         sameDirBadge: "✅ Yönünüzde İlerliyor",
         oppDirBadge: "🔄 Karşı Yönde İlerliyor",
         oppDirSub: "Bu Ring şu an karşı yönde gidiyor. Dönüş seferini bekleyebilirsiniz.",
@@ -676,7 +768,8 @@
         liveActive: "Live Ring Active",
         focusBusBtn: "🚌 Ring",
         recenterBtn: "🎯 Campus",
-        noActiveRing: "No Ring in Service",
+        noActiveRing: "No Active Ring This Way",
+        noRingThisDir: "No Ring This Way",
         sameDirBadge: "✅ Heading Your Way",
         oppDirBadge: "🔄 Opposite Direction",
         oppDirSub: "This Ring is currently heading the opposite way. Wait for its return trip.",
@@ -771,6 +864,7 @@
         driverDir = driverDir === "dorms_to_campus" ? "campus_to_dorms" : "dorms_to_campus";
         document.getElementById("drv-dir-dorms-campus").classList.toggle("active", driverDir === "dorms_to_campus");
         document.getElementById("drv-dir-campus-dorms").classList.toggle("active", driverDir === "campus_to_dorms");
+        showToast(lang === "tr" ? "🔄 Dönüş algılandı: Yön güncellendi" : "🔄 U-turn detected: Direction flipped", "warning");
       }
       smoothedBearing = nextBearing;
     }
@@ -947,26 +1041,33 @@
       if (!fix || typeof fix.lat !== "number" || typeof fix.lng !== "number") return;
       latestFix = fix;
       const coords = [fix.lng, fix.lat];
-      if (!busMarker) {
-        const el = document.createElement("div");
-        el.innerHTML = `<div style="width:32px;height:32px;border-radius:50%;background:#182958;border:3px solid #F47920;display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,0.35)">🚌</div>`;
-        busMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
-      } else {
-        busMarker.setLngLat(coords);
-      }
-
       const busDir = fix.direction || "dorms_to_campus";
       const sameDir = busDir === studentDir;
 
-      document.getElementById("live-status-chip").innerHTML =
-        `<span class="pulse-dot" style="color:var(--success)"></span><span>${copy[lang].liveActive}</span>`;
+      if (sameDir) {
+        if (!busMarker) {
+          const el = document.createElement("div");
+          el.innerHTML = `<div style="width:32px;height:32px;border-radius:50%;background:#182958;border:3px solid #F47920;display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,0.35)">🚌</div>`;
+          busMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
+        } else {
+          busMarker.setLngLat(coords);
+        }
+      } else if (busMarker) {
+        busMarker.remove();
+        busMarker = null;
+      }
+
+      document.getElementById("live-status-chip").innerHTML = sameDir
+        ? `<span class="pulse-dot" style="color:var(--success)"></span><span>${copy[lang].liveActive}</span>`
+        : `<span class="pulse-dot" style="color:var(--warning)"></span><span>${copy[lang].noRingThisDir}</span>`;
 
       const badge = document.getElementById("bus-badge");
       badge.className = "badge " + (sameDir ? "success" : "warning");
       badge.textContent = sameDir ? copy[lang].sameDirBadge : copy[lang].oppDirBadge;
 
-      document.getElementById("student-headline").textContent =
-        busDir === "dorms_to_campus" ? copy[lang].dirDormsToCampus : copy[lang].dirCampusToDorms;
+      document.getElementById("student-headline").textContent = sameDir
+        ? (studentDir === "dorms_to_campus" ? copy[lang].dirDormsToCampus : copy[lang].dirCampusToDorms)
+        : copy[lang].noActiveRing;
       document.getElementById("student-subline").textContent = sameDir
         ? `${Math.round((fix.speed || 0) * 3.6)} km/h • ${new Date(fix.ts).toLocaleTimeString()}`
         : copy[lang].oppDirSub;
@@ -1019,23 +1120,50 @@
 
     window.recenterCampus = () => map.flyTo({ center: MERSIN_LNG_LAT, zoom: 15.2 });
     window.focusBus = () => {
-      if (latestFix) map.flyTo({ center: [latestFix.lng, latestFix.lat], zoom: 16 });
-      else window.recenterCampus();
+      if (latestFix && (latestFix.direction || "dorms_to_campus") === studentDir) {
+        map.flyTo({ center: [latestFix.lng, latestFix.lat], zoom: 16 });
+      } else {
+        window.recenterCampus();
+      }
     };
 
+    let toastTimer = null;
+    function haptic(ms = 12) {
+      if (navigator.vibrate) try { navigator.vibrate(ms); } catch (_) {}
+    }
+    function showToast(msg, tone = "") {
+      const el = document.getElementById("app-toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "toast show" + (tone ? " " + tone : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove("show"); }, 2600);
+    }
+
     window.locateStudent = () => {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition((pos) => {
-        const coords = [pos.coords.longitude, pos.coords.latitude];
-        if (!studentMarker) {
-          const el = document.createElement("div");
-          el.style.cssText = "width:16px;height:16px;border-radius:50%;background:#2563EB;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.4)";
-          studentMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
-        } else {
-          studentMarker.setLngLat(coords);
-        }
-        map.flyTo({ center: coords, zoom: 16 });
-      });
+      haptic();
+      if (!navigator.geolocation) {
+        showToast(lang === "tr" ? "Konum servisi desteklenmiyor" : "Location not supported", "warning");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const coords = [pos.coords.longitude, pos.coords.latitude];
+          if (!studentMarker) {
+            const el = document.createElement("div");
+            el.style.cssText = "width:16px;height:16px;border-radius:50%;background:#2563EB;border:3px solid #FFFFFF;box-shadow:0 0 0 6px rgba(37,99,235,0.22)";
+            studentMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
+          } else {
+            studentMarker.setLngLat(coords);
+          }
+          map.flyTo({ center: coords, zoom: 16 });
+          showToast(lang === "tr" ? "📍 Konumunuz haritada gösterildi" : "📍 Your location is shown", "success");
+        },
+        () => {
+          showToast(lang === "tr" ? "Konum izni verilmedi" : "Location permission denied", "warning");
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
     };
 
     window.toggleDriverPortal = () => {
@@ -1063,8 +1191,14 @@
     };
 
     window.toggleLiveShare = () => {
-      if (isSharing) stopLiveShare();
-      else startLiveShare();
+      haptic(18);
+      if (isSharing) {
+        stopLiveShare();
+        showToast(lang === "tr" ? "⏹ Konum paylaşımı durduruldu" : "⏹ Location sharing stopped");
+      } else {
+        startLiveShare();
+        if (isSharing) showToast(lang === "tr" ? "📡 Canlı konum paylaşımı aktif" : "📡 Live location sharing active", "success");
+      }
     };
 
     function startLiveShare() {
@@ -1117,16 +1251,39 @@
       const btn = document.getElementById("btn-share-toggle");
       badge.className = "badge" + (isSharing ? " success" : "");
       badge.textContent = isSharing ? copy[lang].shiftActive : copy[lang].shiftIdle;
-      btn.className = "btn huge " + (isSharing ? "danger" : "success");
+      btn.className = "btn huge " + (isSharing ? "danger sharing-live" : "success");
       btn.textContent = isSharing ? copy[lang].btnStopShare : copy[lang].btnStartShare;
     }
 
-    window.signOutDriver = async () => {
+    window.signOutDriver = () => {
+      haptic();
+      document.getElementById("confirm-title").textContent =
+        lang === "tr" ? "Çıkış Yapılsın mı?" : "Sign Out?";
+      document.getElementById("confirm-message").textContent = isSharing
+        ? (lang === "tr"
+            ? "Canlı konum paylaşımı şu an aktif. Çıkış yaparsanız konum paylaşımı durdurulacaktır."
+            : "Live location sharing is currently active. Signing out will stop sharing your location.")
+        : (lang === "tr"
+            ? "Sürücü oturumundan çıkış yapmak istediğinize emin misiniz?"
+            : "Are you sure you want to sign out of the driver console?");
+      document.getElementById("confirm-cancel").textContent = lang === "tr" ? "Vazgeç" : "Cancel";
+      document.getElementById("confirm-ok").textContent = lang === "tr" ? "Evet, Çıkış Yap" : "Yes, Sign Out";
+      document.getElementById("confirm-modal").classList.add("open");
+    };
+
+    window.closeConfirmModal = () => {
+      document.getElementById("confirm-modal").classList.remove("open");
+    };
+
+    window.confirmSignOut = async () => {
+      haptic(16);
+      window.closeConfirmModal();
       stopLiveShare();
       try { await signOut(fbAuth); } catch (_) {}
       showScreen("screen-student");
       window.switchStudentTab("home");
       setTimeout(() => map.resize(), 120);
+      showToast(lang === "tr" ? "👋 Sürücü çıkışı yapıldı" : "👋 Signed out");
     };
 
     function showScreen(id) {
