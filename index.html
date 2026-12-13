@@ -450,6 +450,12 @@
       width: 100%;
       padding: 6px 0;
     }
+    .stop-marker{width:26px;height:26px;border-radius:50%;background:#0F4C81;border:2px solid #fff;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
+    .stop-row{cursor:pointer}
+    .approach-ring{width:54px;height:54px;border-radius:50%;border:3px solid #FF6B35;background:rgba(255,107,53,.16);animation:ringpulse 1.4s ease-out infinite;pointer-events:none}
+    @keyframes ringpulse{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.25);opacity:.15}}
+    .stop-sheet{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:560px;margin:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:18px;box-shadow:0 16px 48px rgba(0,0,0,.3);display:none}
+    .stop-sheet.open{display:block}
   </style>
 </head>
 <body data-theme="light">
@@ -638,6 +644,7 @@
           📍 Canlı Konumu Paylaş
         </button>
 
+        <button class="btn ghost" id="btn-simulate" style="width:100%;margin-top:10px" onclick="toggleSimulateRun()">▶ Simulate Run</button>
         <p id="gps-error" style="color:var(--danger);font-size:13px;margin-top:10px;display:none"></p>
       </div>
 
@@ -650,6 +657,19 @@
       <button class="btn ghost" onclick="signOutDriver()" data-i18n="btnSignOutDriver">Çıkış Yap</button>
     </section>
   </main>
+
+  <div id="stop-sheet" class="stop-sheet" role="dialog" aria-labelledby="sheet-title">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
+      <h3 id="sheet-title" style="margin:0"></h3>
+      <button class="icon-btn" onclick="closeStopSheet()" aria-label="Kapat">✕</button>
+    </div>
+    <p id="sheet-approach" style="font-weight:700;color:var(--orange)"></p>
+    <p id="sheet-walk" class="muted"></p>
+    <div class="btn-row">
+      <a class="btn primary" id="sheet-google" target="_blank" rel="noopener">Google Maps</a>
+      <a class="btn ghost" id="sheet-apple" target="_blank" rel="noopener">Apple Maps</a>
+    </div>
+  </div>
 
   <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -667,7 +687,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+    import { getDatabase, ref, set, onValue, get } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDR9FRp-Ynxnzaz8O7g1EtvwZhVJnja5lc",
@@ -684,6 +704,9 @@
     const fbAuth = getAuth(fbApp);
     const fbDb = getDatabase(fbApp);
     const liveBusRef = ref(fbDb, "live/mersin_ciftlikkoy/bus_pilot_01");
+    const liveRouteRef = ref(fbDb, "live/mersin_ciftlikkoy");
+    const routeRef = ref(fbDb, "routes/mersin_ciftlikkoy");
+    const timetableRef = ref(fbDb, "timetables/mersin_ciftlikkoy");
 
     const MERSIN_LNG_LAT = [34.5258, 36.7861];
     const CAMPUS_BOUNDS = [[34.5140, 36.7780], [34.5380, 36.7960]];
@@ -702,16 +725,14 @@
       ]
     };
 
-    // TODO(survey): Fill verified lat/lng for each stop to display stop pins on the map.
-    const STOPS = [
-      { id: "rektorluk", tr: "Rektörlük", en: "Rectorate", lat: null, lng: null },
-      { id: "muhendislik", tr: "Mühendislik (F Blok)", en: "Engineering (Block F)", lat: null, lng: null },
-      { id: "kutuphane", tr: "Kütüphane (Çiftlikköy)", en: "Çiftlikköy Library", lat: null, lng: null },
-      { id: "hastane", tr: "Üniversite Hastanesi", en: "University Hospital", lat: null, lng: null },
-      { id: "yurtlar", tr: "KYK Yurtlar", en: "KYK Dormitories", lat: null, lng: null },
-      { id: "vadi", tr: "Vadi Sosyal Tesisleri", en: "Vadi Social Facilities", lat: null, lng: null },
-      { id: "merkez_amfi", tr: "Merkez Amfi", en: "Central Amphitheater", lat: null, lng: null }
-    ];
+    // Finalized 11-stop route: loaded from RTDB, with seed/mersin.json fallback.
+    let routeData = null;
+    let timetableData = null;
+    let liveShuttles = {};
+    let selectedStop = null;
+    let userLocation = null;
+    let approachMarker = null;
+    let simTimer = null;
 
     const copy = {
       tr: {
@@ -838,6 +859,51 @@
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    // Ported faithfully from src/lib/ringTelemetry.ts (single-file PWA cannot import TS).
+    const distanceMeters = haversineMeters;
+    function getWalkToStopInfo(userLat, userLng, stop) {
+      const meters = Math.round(distanceMeters(userLat, userLng, stop.lat, stop.lng));
+      return { meters, walkMinutes: Math.max(1, Math.round(meters / (1.35 * 60))),
+        googleMapsUrl: `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${stop.lat},${stop.lng}&travelmode=walking`,
+        appleMapsUrl: `https://maps.apple.com/?saddr=${userLat},${userLng}&daddr=${stop.lat},${stop.lng}&dirflg=w` };
+    }
+    function getApproachingRingStatus(shuttle, stop, staleThresholdSeconds = 180, nowMs = Date.now()) {
+      if (!shuttle) return { status: "idle", label: "Bekleniyor", meters: null, etaMinutes: null, ringRadiusMeters: 60, isStale: false };
+      const ageSeconds = Math.max(0, Math.floor((nowMs - shuttle.ts) / 1000));
+      const isStale = (nowMs - shuttle.ts) > staleThresholdSeconds * 1000;
+      const meters = Math.round(distanceMeters(shuttle.lat, shuttle.lng, stop.lat, stop.lng));
+      const speedKmh = shuttle.speed && shuttle.speed > 4 ? shuttle.speed : 24;
+      const etaMinutes = Math.max(1, Math.round(meters / (speedKmh * 1000 / 3600) / 60));
+      const ringRadiusMeters = Math.max(35, Math.min(350, meters));
+      if (meters <= 35) return { status: isStale ? "stale" : "arrived", label: isStale ? `Durakta (Son veri ${ageSeconds} sn önce)` : "Durakta", meters, etaMinutes: 0, ringRadiusMeters: 35, isStale };
+      if (meters <= 400 || etaMinutes <= 2) return { status: isStale ? "stale" : "approaching", label: isStale ? `Yaklaşıyor · ~${etaMinutes} dk (Son veri ${ageSeconds} sn önce)` : `Yaklaşıyor · ~${etaMinutes} dk (${meters} m)`, meters, etaMinutes, ringRadiusMeters, isStale };
+      return { status: isStale ? "stale" : "en_route", label: isStale ? `~${etaMinutes} dk (Son veri ${ageSeconds} sn önce)` : `~${etaMinutes} dk (${meters} m)`, meters, etaMinutes, ringRadiusMeters, isStale };
+    }
+    const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    function currentStops(dir = studentDir) {
+      const stops = routeData?.directions?.[dir]?.stops;
+      return Array.isArray(stops) ? [...stops].sort((a,b) => a.order - b.order) : [];
+    }
+    function scheduleFor(dir) {
+      return timetableData?.weekday?.length ? timetableData.weekday : SCHEDULE_BY_DIR[dir];
+    }
+    async function loadRouteData() {
+      let seed = null;
+      const loadSeed = async () => seed ??= await (await fetch("./seed/mersin.json")).json();
+      try { routeData = (await get(routeRef)).val(); } catch (_) {}
+      try { timetableData = (await get(timetableRef)).val(); } catch (_) {}
+      if (!routeData?.directions?.dorms_to_campus?.stops?.length || !routeData?.directions?.campus_to_dorms?.stops?.length) {
+        routeData = (await loadSeed()).routes.mersin_ciftlikkoy;
+      }
+      if (!timetableData?.weekday) timetableData = (await loadSeed()).timetables.mersin_ciftlikkoy;
+      renderStops(); renderTimetable(); updateCountdownBanner();
+      if (map) { renderStopMarkers(); drawRouteLine(); }
+    }
+    function pickShuttle(dir, sameOnly = false) {
+      const all = Object.values(liveShuttles).sort((a,b) => b.ts - a.ts);
+      return all.find(b => b.direction === dir) || (sameOnly ? null : all[0] || null);
+    }
+
     function bearingDeg(lat1, lng1, lat2, lng2) {
       const rad = d => d * Math.PI / 180;
       const y = Math.sin(rad(lng2 - lng1)) * Math.cos(rad(lat2));
@@ -886,14 +952,11 @@
 
     function renderStops() {
       const favs = getFavorites();
-      const sorted = [...STOPS].sort((a, b) => Number(favs.includes(b.id)) - Number(favs.includes(a.id)));
-      document.getElementById("stops-list").innerHTML = sorted.map(s => {
-        const isFav = favs.includes(s.id);
-        return `<div class="list-item">
-          <span>${s[lang]}</span>
-          <button class="fav-btn" onclick="toggleFavStop('${s.id}')" aria-label="Favorite">${isFav ? "⭐" : "☆"}</button>
-        </div>`;
-      }).join("");
+      document.getElementById("stops-list").innerHTML = currentStops().map(s => `
+        <div class="list-item stop-row" onclick="selectStop('${s.id}')">
+          <span><strong>${s.order}.</strong> ${escapeHtml(s.name)}</span>
+          <button class="fav-btn" onclick="event.stopPropagation();toggleFavStop('${s.id}')" aria-label="Favorite">${favs.includes(s.id) ? "⭐" : "☆"}</button>
+        </div>`).join("");
     }
 
     function updateCountdownBanner() {
@@ -918,7 +981,7 @@
         return;
       }
 
-      for (const t of SCHEDULE_BY_DIR[studentDir]) {
+      for (const t of scheduleFor(studentDir)) {
         const [th, tm] = t.split(":").map(Number);
         const tMin = th * 60 + tm;
         if (tMin >= nowMin) {
@@ -968,8 +1031,10 @@
       studentDir = dir;
       document.getElementById("dir-dorms-campus").classList.toggle("active", dir === "dorms_to_campus");
       document.getElementById("dir-campus-dorms").classList.toggle("active", dir === "campus_to_dorms");
-      renderTimetable();
+      window.closeStopSheet();
+      renderTimetable(); renderStops(); renderStopMarkers(); drawRouteLine();
       updateCountdownBanner();
+      latestFix = pickShuttle(studentDir);
       if (latestFix) updateBusOnStudentMap(latestFix);
     };
 
@@ -998,7 +1063,7 @@
       const nowMin = Number(nowParts[0]) * 60 + Number(nowParts[1]);
 
       let highlighted = false;
-      container.innerHTML = SCHEDULE_BY_DIR[studentDir].map((timeStr) => {
+      container.innerHTML = scheduleFor(studentDir).map((timeStr) => {
         const [h, m] = timeStr.split(":").map(Number);
         const mins = h * 60 + m;
         let cls = "list-item";
@@ -1020,22 +1085,32 @@
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
       map.on("load", () => {
         map.fitBounds(CAMPUS_BOUNDS, { padding: 28, duration: 0 });
-        renderStopMarkers();
+        addMapLines(); renderStopMarkers(); drawRouteLine();
       });
+      map.on("style.load", () => { addMapLines(); drawRouteLine(); drawWalkingLine(); });
     }
 
+    function addMapLines() {
+      if (!map?.isStyleLoaded()) return;
+      for (const [id, paint] of [["route-line", {"line-color":"#0F4C81","line-width":4,"line-opacity":.85}],
+          ["walking-line", {"line-color":"#FF6B35","line-width":3,"line-dasharray":[2,2]}]]) {
+        if (!map.getSource(id)) map.addSource(id, { type:"geojson", data:{type:"Feature",geometry:{type:"LineString",coordinates:[]}} });
+        if (!map.getLayer(id)) map.addLayer({ id, type:"line", source:id, paint });
+      }
+    }
+    function setLine(id, coords) { addMapLines(); map?.getSource(id)?.setData({type:"Feature",geometry:{type:"LineString",coordinates:coords}}); }
+    function drawRouteLine() { if (map) setLine("route-line", currentStops().map(s => [s.lng, s.lat])); }
+    function drawWalkingLine() {
+      if (map) setLine("walking-line", userLocation && selectedStop ? [[userLocation.lng,userLocation.lat],[selectedStop.lng,selectedStop.lat]] : []);
+    }
     function renderStopMarkers() {
-      stopMarkers.forEach(m => m.remove());
-      stopMarkers = [];
-      STOPS.forEach((s) => {
-        if (typeof s.lat !== "number" || typeof s.lng !== "number") return;
+      if (!map) return;
+      stopMarkers.forEach(m => m.remove()); stopMarkers = [];
+      currentStops().forEach(s => {
         const el = document.createElement("div");
-        el.innerHTML = `<div style="width:24px;height:24px;border-radius:50%;background:#182958;border:2px solid #FFFFFF;display:grid;place-items:center;color:#fff;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,0.35)">🚏</div>`;
-        const marker = new maplibregl.Marker({ element: el })
-          .setLngLat([s.lng, s.lat])
-          .setPopup(new maplibregl.Popup({ offset: 14 }).setText(s[lang]))
-          .addTo(map);
-        stopMarkers.push(marker);
+        el.className = "stop-marker"; el.textContent = s.order; el.title = s.name;
+        el.addEventListener("click", () => window.selectStop(s.id));
+        stopMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([s.lng, s.lat]).addTo(map));
       });
     }
 
@@ -1053,44 +1128,37 @@
     }
 
     function updateBusOnStudentMap(fix) {
-      if (!fix || typeof fix.lat !== "number" || typeof fix.lng !== "number") return;
+      if (!fix || typeof fix.lat !== "number" || typeof fix.lng !== "number" || typeof fix.ts !== "number") return;
       latestFix = fix;
-      const coords = [fix.lng, fix.lat];
-      const busDir = fix.direction || "dorms_to_campus";
-      const sameDir = busDir === studentDir;
-
-      if (sameDir) {
+      const sameDir = (fix.direction || "dorms_to_campus") === studentDir;
+      const stale = (Date.now() - fix.ts) > (routeData?.staleThresholdSeconds || 180) * 1000;
+      const age = Math.max(0, Math.floor((Date.now() - fix.ts) / 1000));
+      if (map) {
         if (!busMarker) {
           const el = document.createElement("div");
           el.innerHTML = `<div style="width:32px;height:32px;border-radius:50%;background:#182958;border:3px solid #F47920;display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,0.35)">🚌</div>`;
-          busMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
-        } else {
-          busMarker.setLngLat(coords);
-        }
-      } else if (busMarker) {
-        busMarker.remove();
-        busMarker = null;
+          busMarker = new maplibregl.Marker({ element: el }).setLngLat([fix.lng, fix.lat]).addTo(map);
+        } else busMarker.setLngLat([fix.lng, fix.lat]);
       }
-
-      document.getElementById("live-status-chip").innerHTML = sameDir
-        ? `<span class="pulse-dot" style="color:var(--success)"></span><span>${copy[lang].liveActive}</span>`
-        : `<span class="pulse-dot" style="color:var(--warning)"></span><span>${copy[lang].noRingThisDir}</span>`;
-
+      document.getElementById("live-status-chip").innerHTML =
+        `<span class="pulse-dot" style="color:var(--${stale || !sameDir ? "warning" : "success"})"></span><span>${stale ? `Son veri ${age} sn önce` : sameDir ? copy[lang].liveActive : copy[lang].oppDirBadge}</span>`;
       const badge = document.getElementById("bus-badge");
-      badge.className = "badge " + (sameDir ? "success" : "warning");
-      badge.textContent = sameDir ? copy[lang].sameDirBadge : copy[lang].oppDirBadge;
-
-      document.getElementById("student-headline").textContent = sameDir
-        ? (studentDir === "dorms_to_campus" ? copy[lang].dirDormsToCampus : copy[lang].dirCampusToDorms)
-        : copy[lang].noActiveRing;
-      document.getElementById("student-subline").textContent = sameDir
-        ? `${Math.round((fix.speed || 0) * 3.6)} km/h • ${new Date(fix.ts).toLocaleTimeString()}`
-        : copy[lang].oppDirSub;
+      badge.className = "badge " + (stale || !sameDir ? "warning" : "success");
+      badge.textContent = stale ? `Son veri ${age} sn önce` : sameDir ? copy[lang].sameDirBadge : copy[lang].oppDirBadge;
+      document.getElementById("student-headline").textContent =
+        studentDir === "dorms_to_campus" ? copy[lang].dirDormsToCampus : copy[lang].dirCampusToDorms;
+      document.getElementById("student-subline").textContent = stale
+        ? `Son veri ${age} sn önce` : sameDir
+        ? `${Math.round(fix.speed || 0)} km/h • ${new Date(fix.ts).toLocaleTimeString()}` : copy[lang].oppDirSub;
+      updateSelectedStopApproach();
     }
 
-    onValue(liveBusRef, (snapshot) => {
-      const val = snapshot.val();
-      if (val) updateBusOnStudentMap(val);
+    onValue(liveRouteRef, (snapshot) => {
+      liveShuttles = Object.fromEntries(Object.entries(snapshot.val() || {})
+        .filter(([,b]) => b && typeof b.lat === "number" && typeof b.lng === "number" && typeof b.ts === "number")
+        .map(([id,b]) => [id, { id, ...b }]));
+      latestFix = pickShuttle(studentDir);
+      if (latestFix) updateBusOnStudentMap(latestFix);
     });
 
     if (channel) channel.onmessage = (e) => updateBusOnStudentMap(e.data);
@@ -1155,30 +1223,67 @@
       toastTimer = setTimeout(() => { el.classList.remove("show"); }, 2600);
     }
 
-    window.locateStudent = () => {
-      haptic();
-      if (!navigator.geolocation) {
-        showToast(lang === "tr" ? "Konum servisi desteklenmiyor" : "Location not supported", "warning");
-        return;
+    async function getUserLocation() {
+      const cap = window.Capacitor?.Plugins?.Geolocation;
+      if (cap) {
+        const pos = await cap.getCurrentPosition({ enableHighAccuracy: true, timeout: 8000 });
+        return { lat: pos.coords.latitude, lng: pos.coords.longitude };
       }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const coords = [pos.coords.longitude, pos.coords.latitude];
-          if (!studentMarker) {
-            const el = document.createElement("div");
-            el.style.cssText = "width:16px;height:16px;border-radius:50%;background:#2563EB;border:3px solid #FFFFFF;box-shadow:0 0 0 6px rgba(37,99,235,0.22)";
-            studentMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
-          } else {
-            studentMarker.setLngLat(coords);
-          }
-          map.flyTo({ center: coords, zoom: 16 });
-          showToast(lang === "tr" ? "📍 Konumunuz haritada gösterildi" : "📍 Your location is shown", "success");
-        },
-        () => {
-          showToast(lang === "tr" ? "Konum izni verilmedi" : "Location permission denied", "warning");
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error("unsupported"));
+        navigator.geolocation.getCurrentPosition(
+          p => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }), reject,
+          { enableHighAccuracy: true, timeout: 8000 });
+      });
+    }
+    function showUserMarker() {
+      if (!userLocation || !map) return;
+      const coords = [userLocation.lng, userLocation.lat];
+      if (!studentMarker) {
+        const el = document.createElement("div");
+        el.style.cssText = "width:16px;height:16px;border-radius:50%;background:#2563EB;border:3px solid #FFFFFF;box-shadow:0 0 0 6px rgba(37,99,235,0.22)";
+        studentMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
+      } else studentMarker.setLngLat(coords);
+    }
+    window.locateStudent = async () => {
+      haptic();
+      try {
+        userLocation = await getUserLocation(); showUserMarker(); drawWalkingLine();
+        map.flyTo({ center: [userLocation.lng, userLocation.lat], zoom: 16 });
+      } catch (_) { showToast(lang === "tr" ? "Konum izni verilmedi" : "Location permission denied", "warning"); }
+    };
+    function updateSelectedStopApproach() {
+      if (!selectedStop) return;
+      const st = getApproachingRingStatus(pickShuttle(studentDir, true), selectedStop, routeData?.staleThresholdSeconds || 180);
+      document.getElementById("sheet-approach").textContent = "🚌 " + st.label;
+    }
+    window.closeStopSheet = () => {
+      selectedStop = null;
+      document.getElementById("stop-sheet")?.classList.remove("open");
+      approachMarker?.remove(); approachMarker = null; drawWalkingLine();
+    };
+    window.selectStop = async (id) => {
+      selectedStop = currentStops().find(s => s.id === id);
+      if (!selectedStop) return;
+      document.getElementById("sheet-title").textContent = `${selectedStop.order}. ${selectedStop.name}`;
+      document.getElementById("sheet-walk").textContent = lang === "tr" ? "Konum alınıyor…" : "Getting location…";
+      document.getElementById("stop-sheet").classList.add("open");
+      approachMarker?.remove();
+      const el = document.createElement("div"); el.className = "approach-ring";
+      approachMarker = new maplibregl.Marker({ element: el }).setLngLat([selectedStop.lng, selectedStop.lat]).addTo(map);
+      updateSelectedStopApproach();
+      try {
+        userLocation = await getUserLocation(); showUserMarker(); drawWalkingLine();
+        const w = getWalkToStopInfo(userLocation.lat, userLocation.lng, selectedStop);
+        document.getElementById("sheet-walk").textContent = lang === "tr"
+          ? `🚶 ${w.meters} m · yaklaşık ${w.walkMinutes} dk yürüme` : `🚶 ${w.meters} m · about ${w.walkMinutes} min walk`;
+        document.getElementById("sheet-google").href = w.googleMapsUrl;
+        document.getElementById("sheet-apple").href = w.appleMapsUrl;
+      } catch (_) {
+        document.getElementById("sheet-walk").textContent = lang === "tr" ? "Yürüme mesafesi için konum izni gerekli." : "Location permission is needed for walking distance.";
+        document.getElementById("sheet-google").href = `https://www.google.com/maps/dir/?api=1&destination=${selectedStop.lat},${selectedStop.lng}&travelmode=walking`;
+        document.getElementById("sheet-apple").href = `https://maps.apple.com/?daddr=${selectedStop.lat},${selectedStop.lng}&dirflg=w`;
+      }
     };
 
     window.toggleDriverPortal = () => {
@@ -1236,7 +1341,7 @@
           publishFix({
             lat: pos.coords.latitude,
             lng: pos.coords.longitude,
-            speed: pos.coords.speed || 0,
+            speed: (pos.coords.speed || 0) * 3.6, // km/h
             heading: pos.coords.heading || 0,
             accuracy: pos.coords.accuracy || 10,
             direction: driverDir,
@@ -1270,6 +1375,25 @@
       btn.className = "btn huge " + (isSharing ? "danger sharing-live" : "success");
       btn.textContent = isSharing ? copy[lang].btnStopShare : copy[lang].btnStartShare;
     }
+
+    window.toggleSimulateRun = () => {
+      const btn = document.getElementById("btn-simulate");
+      if (simTimer) { clearInterval(simTimer); simTimer = null; btn.textContent = "▶ Simulate Run"; return; }
+      const stops = currentStops(driverDir);
+      if (stops.length < 2) return;
+      let seg = 0, done = 0; // 24 km/h at 8x pilot speed, one live fix per second
+      btn.textContent = "⏹ Stop Simulation";
+      simTimer = setInterval(() => {
+        const a = stops[seg], b = stops[seg + 1];
+        const total = distanceMeters(a.lat, a.lng, b.lat, b.lng);
+        done += (24 * 1000 / 3600) * 8;
+        const t = Math.min(1, total ? done / total : 1);
+        publishFix({ lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t,
+          direction: driverDir, heading: bearingDeg(a.lat, a.lng, b.lat, b.lng),
+          speed: 24, accuracy: 8, ts: Date.now() });
+        if (t >= 1) { seg += 1; done = 0; if (seg >= stops.length - 1) window.toggleSimulateRun(); }
+      }, 1000);
+    };
 
     window.signOutDriver = () => {
       haptic();
@@ -1410,6 +1534,8 @@
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
     initMaps();
+    loadRouteData();
+    setInterval(() => { if (latestFix) updateBusOnStudentMap(latestFix); }, 5000);
     renderTimetable();
     renderStops();
     updateClock();

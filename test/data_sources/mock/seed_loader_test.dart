@@ -6,18 +6,18 @@ import 'package:ringbak/features/map/presentation/polyline_decoder.dart';
 
 void main() {
   group('SeedLoader', () {
-    test('parses seed/mersin.json and keeps TODO(survey) coordinates null', () {
+    test('parses the 11-stop bidirectional seed/mersin.json', () {
       final raw = File('seed/mersin.json').readAsStringSync();
       const loader = SeedLoader();
       final bundle = loader.parseJsonString(raw);
 
       expect(bundle.university.id, 'mersin_ciftlikkoy');
       expect(bundle.university.hasSurveyedBounds, isTrue);
-      expect(bundle.routes, hasLength(1));
+      expect(bundle.routes, hasLength(2));
       expect(bundle.routes.first.encodedPolyline, isNull);
-      expect(bundle.stops, hasLength(7));
-      expect(bundle.stops.every((s) => !s.isPlaced), isTrue);
-      expect(bundle.stops.every((s) => s.order == null), isTrue);
+      expect(bundle.stops, hasLength(22));
+      expect(bundle.stops.every((s) => s.isPlaced), isTrue);
+      expect(bundle.stops.every((s) => s.order != null), isTrue);
     });
   });
 

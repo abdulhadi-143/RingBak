@@ -36,6 +36,9 @@ class SeedLoader {
 
   SeedBundle parseJsonString(String rawJson) {
     final decoded = jsonDecode(rawJson) as Map<String, dynamic>;
+    if (decoded['routes'] is Map<String, dynamic>) {
+      return _parseRtdbSeed(decoded);
+    }
     final uniRaw = decoded['university'] as Map<String, dynamic>;
     final routesRaw = (decoded['routes'] as List<dynamic>? ?? <dynamic>[])
         .cast<Map<String, dynamic>>();
@@ -84,6 +87,78 @@ class SeedLoader {
     }).toList();
 
     return SeedBundle(university: university, routes: routes, stops: stops);
+  }
+
+  /// Parses the finalized RTDB-shaped seed: routes keyed by id, each with
+  /// bidirectional 11-stop directions and surveyed coordinates.
+  SeedBundle _parseRtdbSeed(Map<String, dynamic> decoded) {
+    final routesRaw = decoded['routes'] as Map<String, dynamic>;
+    final entry = routesRaw.entries.first;
+    final route = entry.value as Map<String, dynamic>;
+    final directions =
+        route['directions'] as Map<String, dynamic>? ?? <String, dynamic>{};
+    final routes = <CampusRoute>[];
+    final stops = <CampusStop>[];
+    for (final dir in directions.entries) {
+      final data = dir.value as Map<String, dynamic>;
+      final routeId = '${entry.key}_${dir.key}';
+      routes.add(
+        CampusRoute(
+          id: routeId,
+          names: {'tr': (data['label'] as String?) ?? dir.key},
+          direction: dir.key,
+          active: true,
+        ),
+      );
+      for (final raw in (data['stops'] as List<dynamic>? ?? <dynamic>[])
+          .cast<Map<String, dynamic>>()) {
+        final lat = SurveyParsing.parseDoubleOrNull(raw['lat']);
+        final lng = SurveyParsing.parseDoubleOrNull(raw['lng']);
+        stops.add(
+          CampusStop(
+            id: raw['id'] as String,
+            names: {'tr': raw['name'] as String},
+            routeIds: [routeId],
+            type: StopType.stop,
+            location:
+                (lat != null && lng != null)
+                    ? GeoPoint(lat: lat, lng: lng)
+                    : null,
+            order: SurveyParsing.parseIntOrNull(raw['order']),
+          ),
+        );
+      }
+    }
+    final placed = stops.where((s) => s.location != null).toList();
+    double avg(double Function(CampusStop) f) =>
+        placed.map(f).reduce((a, b) => a + b) / placed.length;
+    double extreme(double Function(CampusStop) f, bool max) => placed
+        .map(f)
+        .reduce((a, b) => max ? (a > b ? a : b) : (a < b ? a : b));
+    return SeedBundle(
+      university: UniversityConfig(
+        id: entry.key,
+        names: {'tr': (route['name'] as String?) ?? entry.key},
+        languages: const ['tr', 'en'],
+        timezone: 'Europe/Istanbul',
+        defaultCenter: placed.isEmpty
+            ? null
+            : GeoPoint(
+                lat: avg((s) => s.location!.lat),
+                lng: avg((s) => s.location!.lng),
+              ),
+        campusBounds: placed.isEmpty
+            ? null
+            : CampusBounds(
+                north: extreme((s) => s.location!.lat, true),
+                south: extreme((s) => s.location!.lat, false),
+                east: extreme((s) => s.location!.lng, true),
+                west: extreme((s) => s.location!.lng, false),
+              ),
+      ),
+      routes: routes,
+      stops: stops,
+    );
   }
 
   static Map<String, String> _parseStringMap(Object? raw) {

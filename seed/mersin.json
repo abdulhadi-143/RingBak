@@ -1,136 +1,227 @@
 {
-  "university": {
-    "id": "mersin_ciftlikkoy",
-    "name": {
-      "tr": "Mersin Üniversitesi (Çiftlikköy Kampüsü)",
-      "en": "Mersin University (Çiftlikköy Campus)"
-    },
-    "languages": ["tr", "en"],
-    "timezone": "Europe/Istanbul",
-    "defaultCenter": {
-      "lat": 36.7861,
-      "lng": 34.5258
-    },
-    "campusBounds": {
-      "north": 36.7960,
-      "south": 36.7780,
-      "east": 34.5380,
-      "west": 34.5140
-    },
-    "featureFlags": {
-      "publicTransportComparison": false,
-      "recordRouteMode": true
+  "routes": {
+    "mersin_ciftlikkoy": {
+      "id": "mersin_ciftlikkoy",
+      "name": "Çiftlikköy Kampüs Ring Hattı",
+      "shortName": "Ring 1",
+      "color": "#0F4C81",
+      "accentColor": "#FF6B35",
+      "staleThresholdSeconds": 180,
+      "directions": {
+        "dorms_to_campus": {
+          "label": "Yurttan → Kampüse",
+          "stops": [
+            {
+              "id": "stop_01_kyk_kiz_yurdu",
+              "order": 1,
+              "name": "KYK Kız Yurdu",
+              "lat": 36.7894771,
+              "lng": 34.538258,
+              "etaOffsetMin": 0
+            },
+            {
+              "id": "stop_02_limonluk_yurdu",
+              "order": 2,
+              "name": "Limonluk Öğrenci Yurdu",
+              "lat": 36.7865729,
+              "lng": 34.5358282,
+              "etaOffsetMin": 2
+            },
+            {
+              "id": "stop_03_mufide_ilhan",
+              "order": 3,
+              "name": "Müfide İlhan YURDU",
+              "lat": 36.7878489,
+              "lng": 34.5343034,
+              "etaOffsetMin": 4
+            },
+            {
+              "id": "stop_04_spor_bilimleri",
+              "order": 4,
+              "name": "Spor Bilimleri",
+              "lat": 36.789614,
+              "lng": 34.5285316,
+              "etaOffsetMin": 6
+            },
+            {
+              "id": "stop_05_kyk_erkek_yurdu",
+              "order": 5,
+              "name": "KYK Erkek Öğrenci Yurdu",
+              "lat": 36.7896739,
+              "lng": 34.5266916,
+              "etaOffsetMin": 8
+            },
+            {
+              "id": "stop_06_egitim_fakultesi",
+              "order": 6,
+              "name": "Eğitim Fakültesi",
+              "lat": 36.7913303,
+              "lng": 34.5212042,
+              "etaOffsetMin": 10
+            },
+            {
+              "id": "stop_07_iletisim_fakultesi",
+              "order": 7,
+              "name": "İletişim Fakültesi",
+              "lat": 36.788503,
+              "lng": 34.5231732,
+              "etaOffsetMin": 12
+            },
+            {
+              "id": "stop_08_rektorluk",
+              "order": 8,
+              "name": "Rektörlük",
+              "lat": 36.7861178,
+              "lng": 34.5245673,
+              "etaOffsetMin": 14
+            },
+            {
+              "id": "stop_09_kutuphane",
+              "order": 9,
+              "name": "Kütüphane / Yabancı Diller",
+              "lat": 36.7837272,
+              "lng": 34.5272814,
+              "etaOffsetMin": 16
+            },
+            {
+              "id": "stop_10_teknik_bilimler",
+              "order": 10,
+              "name": "Teknik Bilimler Meslek Yüksekokulu",
+              "lat": 36.7828746,
+              "lng": 34.5290523,
+              "etaOffsetMin": 18
+            },
+            {
+              "id": "stop_11_universite_kapisi",
+              "order": 11,
+              "name": "Üniversite Kapısı",
+              "lat": 36.7803934,
+              "lng": 34.5317342,
+              "etaOffsetMin": 20
+            }
+          ]
+        },
+        "campus_to_dorms": {
+          "label": "Kampüsten → Yurda",
+          "stops": [
+            {
+              "id": "stop_ret_01_universite_kapisi",
+              "order": 1,
+              "name": "Üniversite Kapısı",
+              "lat": 36.7812207,
+              "lng": 34.5315521,
+              "etaOffsetMin": 0
+            },
+            {
+              "id": "stop_ret_02_teknik_bilimler",
+              "order": 2,
+              "name": "Teknik Bilimler Meslek Yüksekokulu",
+              "lat": 36.7828496,
+              "lng": 34.5294543,
+              "etaOffsetMin": 2
+            },
+            {
+              "id": "stop_ret_03_iktisadi_idari_bilimler",
+              "order": 3,
+              "name": "İktisadi ve İdari Bilimler Fakültesi",
+              "lat": 36.7839525,
+              "lng": 34.5272475,
+              "etaOffsetMin": 4
+            },
+            {
+              "id": "stop_ret_04_muhendislik_fakultesi",
+              "order": 4,
+              "name": "Mühendislik Fakültesi",
+              "lat": 36.786266,
+              "lng": 34.5246877,
+              "etaOffsetMin": 6
+            },
+            {
+              "id": "stop_ret_05_iletisim_fakultesi",
+              "order": 5,
+              "name": "İletişim Fakültesi",
+              "lat": 36.7884737,
+              "lng": 34.5233291,
+              "etaOffsetMin": 8
+            },
+            {
+              "id": "stop_ret_06_egitim_fakultesi",
+              "order": 6,
+              "name": "Eğitim Fakültesi",
+              "lat": 36.7914291,
+              "lng": 34.521401,
+              "etaOffsetMin": 10
+            },
+            {
+              "id": "stop_ret_07_kyk_erkek_yurdu",
+              "order": 7,
+              "name": "KYK Erkek Öğrenci Yurdu",
+              "lat": 36.789614,
+              "lng": 34.5264724,
+              "etaOffsetMin": 12
+            },
+            {
+              "id": "stop_ret_08_spor_bilimleri",
+              "order": 8,
+              "name": "Spor Bilimleri",
+              "lat": 36.7894309,
+              "lng": 34.528484,
+              "etaOffsetMin": 14
+            },
+            {
+              "id": "stop_ret_09_mufide_ilhan",
+              "order": 9,
+              "name": "Müfide İlhan YURDU",
+              "lat": 36.7878143,
+              "lng": 34.5340073,
+              "etaOffsetMin": 16
+            },
+            {
+              "id": "stop_ret_10_limonluk_yurdu",
+              "order": 10,
+              "name": "Limonluk Öğrenci Yurdu",
+              "lat": 36.7863152,
+              "lng": 34.536427,
+              "etaOffsetMin": 18
+            },
+            {
+              "id": "stop_ret_11_kyk_kiz_yurdu",
+              "order": 11,
+              "name": "KYK Kız Yurdu",
+              "lat": 36.7894771,
+              "lng": 34.538258,
+              "etaOffsetMin": 20
+            }
+          ]
+        }
+      }
     }
   },
-  "routes": [
-    {
-      "id": "ciftlikkoy_ring_main",
-      "name": {
-        "tr": "Çiftlikköy Kampüs Ringi",
-        "en": "Çiftlikköy Campus Ring"
-      },
-      "polyline": "TODO(survey)",
-      "direction": "loop",
-      "active": true
-    }
-  ],
-  "stops": [
-    {
-      "id": "stop_rektorluk",
-      "names": { "tr": "Rektörlük", "en": "Rectorate" },
-      "lat": "TODO(survey)",
-      "lng": "TODO(survey)",
-      "order": "TODO(survey)",
-      "routeIds": ["ciftlikkoy_ring_main"],
-      "type": "faculty",
-      "accessibilityNotes": "TODO(survey)"
-    },
-    {
-      "id": "stop_muhendislik",
-      "names": { "tr": "Mühendislik Fakültesi (F Blok)", "en": "Faculty of Engineering (Block F)" },
-      "lat": "TODO(survey)",
-      "lng": "TODO(survey)",
-      "order": "TODO(survey)",
-      "routeIds": ["ciftlikkoy_ring_main"],
-      "type": "faculty",
-      "accessibilityNotes": "TODO(survey)"
-    },
-    {
-      "id": "stop_kutuphane",
-      "names": { "tr": "Kütüphane (Çiftlikköy)", "en": "Çiftlikköy Library" },
-      "lat": "TODO(survey)",
-      "lng": "TODO(survey)",
-      "order": "TODO(survey)",
-      "routeIds": ["ciftlikkoy_ring_main"],
-      "type": "library",
-      "accessibilityNotes": "TODO(survey)"
-    },
-    {
-      "id": "stop_hastane",
-      "names": { "tr": "Sağlık Araştırma ve Uygulama Hastanesi", "en": "University Hospital" },
-      "lat": "TODO(survey)",
-      "lng": "TODO(survey)",
-      "order": "TODO(survey)",
-      "routeIds": ["ciftlikkoy_ring_main"],
-      "type": "hospital",
-      "accessibilityNotes": "TODO(survey)"
-    },
-    {
-      "id": "stop_yurtlar",
-      "names": { "tr": "Yurtlar (KYK Erkek ve Kız Yurdu)", "en": "Dormitories (KYK)" },
-      "lat": "TODO(survey)",
-      "lng": "TODO(survey)",
-      "order": "TODO(survey)",
-      "routeIds": ["ciftlikkoy_ring_main"],
-      "type": "dorm",
-      "accessibilityNotes": "TODO(survey)"
-    },
-    {
-      "id": "stop_vadi",
-      "names": { "tr": "Vadi Sosyal Tesisleri", "en": "Vadi Social Facilities" },
-      "lat": "TODO(survey)",
-      "lng": "TODO(survey)",
-      "order": "TODO(survey)",
-      "routeIds": ["ciftlikkoy_ring_main"],
-      "type": "stop",
-      "accessibilityNotes": "TODO(survey)"
-    },
-    {
-      "id": "stop_merkez_amfi",
-      "names": { "tr": "Merkez Amfi", "en": "Central Amphitheater" },
-      "lat": "TODO(survey)",
-      "lng": "TODO(survey)",
-      "order": "TODO(survey)",
-      "routeIds": ["ciftlikkoy_ring_main"],
-      "type": "faculty",
-      "accessibilityNotes": "TODO(survey)"
-    }
-  ],
-  "timetables": [
-    {
-      "id": "mersin_2026_2027_weekday",
-      "routeId": "ciftlikkoy_ring_main",
-      "dayType": "weekday",
-      "peakWindows": ["07:45-10:00 (every 5 min)", "16:15-17:00 (every 5 min)"],
-      "departuresFromCampusEntrance": [
-        "10:15", "10:30", "11:00", "11:30", "12:00", "12:10",
-        "12:20", "12:30", "12:40", "12:50", "13:00", "13:30",
-        "14:00", "14:30", "15:00", "15:20", "15:40", "16:00"
+  "timetables": {
+    "mersin_ciftlikkoy": {
+      "weekday": [
+        "07:30",
+        "07:50",
+        "08:10",
+        "08:30",
+        "09:00",
+        "09:30",
+        "10:00",
+        "11:00",
+        "12:00",
+        "12:30",
+        "13:00",
+        "14:00",
+        "15:00",
+        "16:00",
+        "16:30",
+        "17:00",
+        "17:30",
+        "18:30",
+        "20:00",
+        "21:30"
       ],
-      "departuresFromDorms": [
-        "10:30", "10:45", "11:15", "11:45", "12:15", "12:25",
-        "12:35", "12:45", "12:55", "13:05", "13:15", "13:45",
-        "14:15", "14:45", "15:15", "15:35", "15:55", "16:15"
-      ]
+      "weekend": []
     }
-  ],
-  "buses": [
-    {
-      "id": "bus_pilot_01",
-      "label": "TODO(survey)",
-      "capacity": "TODO(survey)",
-      "status": "inactive",
-      "assignedDriverId": "driver1"
-    }
-  ]
+  }
 }
