@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "routes": {
+      ".read": true,
+      ".write": false
+    },
+    "timetables": {
+      ".read": true,
+      ".write": false
+    },
+    "live": {
+      "$routeId": {
+        ".read": true,
+        "$busId": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['lat', 'lng', 'direction', 'ts'])"
+        }
+      }
+    }
+  }
+}
