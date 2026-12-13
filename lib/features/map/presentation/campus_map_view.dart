@@ -12,16 +12,15 @@ import 'package:ringbak/features/map/domain/campus_stop.dart';
 import 'package:ringbak/features/map/domain/geo_point.dart';
 import 'package:ringbak/features/map/domain/offline_map_manager.dart';
 import 'package:ringbak/features/map/domain/university_config.dart';
-import 'package:ringbak/features/map/presentation/polyline_decoder.dart';
 import 'package:ringbak/features/tracking/domain/live_fix.dart';
 import 'package:ringbak/features/tracking/domain/ring_telemetry.dart';
 import 'package:ringbak/l10n/app_localizations.dart';
 
 /// Encapsulated MapLibre wrapper. No other feature imports `maplibre_gl`.
 ///
-/// Draws the selected direction's polyline (encoded when present,
-/// otherwise stop to stop in order), numbered tappable stops, every
-/// live shuttle, the user, a dashed walking line, and a pulsing ring
+/// Draws no route polyline: only the selected direction's individual
+/// numbered tappable stops, every live shuttle, the user, a dashed
+/// walking line to the clicked stop, and a pulsing ring
 /// around the selected stop. Annotations are redrawn only when their
 /// inputs change, and redraws are queued so live updates cannot race.
 class CampusMapView extends ConsumerStatefulWidget {
@@ -84,7 +83,7 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
   String _currentSignature() {
     final buffer = StringBuffer();
     for (final route in widget.routes) {
-      buffer.write('${route.id}:${route.encodedPolyline};');
+      buffer.write('${route.id};');
     }
     for (final stop in widget.stops) {
       final loc = stop.location;
@@ -124,18 +123,6 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
     unawaited(_drawQueue);
   }
 
-  List<GeoPoint> _routePoints(CampusRoute route) {
-    final encoded = route.encodedPolyline;
-    if (encoded != null && encoded.isNotEmpty) {
-      return PolylineDecoder.decode(encoded);
-    }
-    final stops = widget.stops
-        .where((s) => s.routeIds.contains(route.id) && s.location != null)
-        .toList();
-    stops.sort((a, b) => (a.order ?? 0).compareTo(b.order ?? 0));
-    return [for (final stop in stops) stop.location!];
-  }
-
   Future<void> _draw() async {
     final controller = _controller;
     if (controller == null || !_styleLoaded) return;
@@ -146,19 +133,6 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
       _stopByCircleId.clear();
       _stopBySymbolId.clear();
       _pulseCircle = null;
-
-      for (final route in widget.routes) {
-        final points = _routePoints(route);
-        if (points.length < 2) continue;
-        await controller.addLine(
-          LineOptions(
-            geometry: [for (final p in points) LatLng(p.lat, p.lng)],
-            lineColor: '#182958',
-            lineWidth: 4.5,
-            lineOpacity: 0.85,
-          ),
-        );
-      }
 
       final selected = widget.selectedStop?.location;
       final user = widget.userLocation;

@@ -954,7 +954,7 @@
         if (!timetableData) timetableLoadError = true;
       }
       renderStops(); renderTimetable(); updateCountdownBanner();
-      if (map) { renderStopMarkers(); drawRouteLine(); }
+      if (map) { renderStopMarkers(); }
     }
     function pickShuttle(dir, sameOnly = false) {
       const all = Object.values(liveShuttles).sort((a,b) => b.ts - a.ts);
@@ -1082,7 +1082,7 @@
       document.getElementById("dir-dorms-campus").classList.toggle("active", dir === "dorms_to_campus");
       document.getElementById("dir-campus-dorms").classList.toggle("active", dir === "campus_to_dorms");
       window.closeStopSheet();
-      renderTimetable(); renderStops(); renderStopMarkers(); drawRouteLine();
+      renderTimetable(); renderStops(); renderStopMarkers();
       updateCountdownBanner();
       latestFix = pickShuttle(studentDir);
       if (latestFix) updateBusOnStudentMap(latestFix);
@@ -1138,21 +1138,21 @@
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
       map.on("load", () => {
         map.fitBounds(CAMPUS_BOUNDS, { padding: 28, duration: 0 });
-        addMapLines(); renderStopMarkers(); drawRouteLine(); drawWalkingLine();
+        addMapLines(); renderStopMarkers(); drawWalkingLine();
       });
-      map.on("style.load", () => { addMapLines(); drawRouteLine(); drawWalkingLine(); });
+      map.on("style.load", () => { addMapLines(); drawWalkingLine(); });
     }
 
     function addMapLines() {
       if (!map?.isStyleLoaded()) return;
-      for (const [id, paint] of [["route-line", {"line-color":"#0F4C81","line-width":4,"line-opacity":.85}],
-          ["walking-line", {"line-color":"#FF6B35","line-width":3,"line-dasharray":[2,2]}]]) {
+      // No route polyline: stops render as individual markers only.
+      // The sole line overlay is the dashed user-to-clicked-stop walk.
+      for (const [id, paint] of [["walking-line", {"line-color":"#FF6B35","line-width":3,"line-dasharray":[2,2]}]]) {
         if (!map.getSource(id)) map.addSource(id, { type:"geojson", data:{type:"Feature",geometry:{type:"LineString",coordinates:[]}} });
         if (!map.getLayer(id)) map.addLayer({ id, type:"line", source:id, paint });
       }
     }
     function setLine(id, coords) { addMapLines(); map?.getSource(id)?.setData({type:"Feature",geometry:{type:"LineString",coordinates:coords}}); }
-    function drawRouteLine() { if (map) setLine("route-line", currentStops().map(s => [s.lng, s.lat])); }
     function drawWalkingLine() {
       if (map) setLine("walking-line", userLocation && selectedStop ? [[userLocation.lng,userLocation.lat],[selectedStop.lng,selectedStop.lat]] : []);
     }
