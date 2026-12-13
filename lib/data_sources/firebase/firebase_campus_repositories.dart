@@ -11,6 +11,7 @@ import 'package:ringbak/features/map/domain/university_config_repository.dart';
 import 'package:ringbak/features/notifications/domain/announcement.dart';
 import 'package:ringbak/features/notifications/domain/announcement_repository.dart';
 import 'package:ringbak/features/timetable/domain/timetable.dart';
+import 'package:ringbak/features/timetable/domain/timetable_logic.dart';
 import 'package:ringbak/features/timetable/domain/timetable_repository.dart';
 
 /// Read-only access to the RTDB route nodes. The database URL comes
@@ -144,6 +145,11 @@ class FirebaseStopRepository implements StopRepository {
   }
 }
 
+/// `/timetables/{uniId}` from RTDB, resolved against the seed per day
+/// by [TimetableLogic.resolveTimetables]: directional live data wins,
+/// but an old generic live weekday list never overrides the official
+/// directional seed. The generic list is used only when the seed is
+/// unavailable, which reads as empty here instead of throwing.
 class FirebaseTimetableRepository implements TimetableRepository {
   FirebaseTimetableRepository({FirebaseDatabase? database})
       : _nodes = _RingNodes(database),
@@ -152,18 +158,28 @@ class FirebaseTimetableRepository implements TimetableRepository {
   final _RingNodes _nodes;
   final MockTimetableRepository _fallback;
 
+  Future<List<Timetable>> _seedOrEmpty(String uniId) async {
+    try {
+      return await _fallback.getTimetables(uniId);
+    } catch (_) {
+      return const <Timetable>[];
+    }
+  }
+
   @override
   Future<List<Timetable>> getTimetables(String uniId) async {
-    final live = await _nodes.timetablesOnce(uniId);
-    return live.isNotEmpty ? live : await _fallback.getTimetables(uniId);
+    return TimetableLogic.resolveTimetables(
+      live: await _nodes.timetablesOnce(uniId),
+      seed: await _seedOrEmpty(uniId),
+    );
   }
 
   @override
   Stream<List<Timetable>> watchTimetables(String uniId) async* {
-    final seed = await _fallback.getTimetables(uniId);
+    final seed = await _seedOrEmpty(uniId);
     yield seed;
     await for (final live in _nodes.timetableStream(uniId)) {
-      yield live.isNotEmpty ? live : seed;
+      yield TimetableLogic.resolveTimetables(live: live, seed: seed);
     }
   }
 }

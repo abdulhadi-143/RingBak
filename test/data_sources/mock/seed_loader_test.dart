@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ringbak/data_sources/mock/seed_loader.dart';
 import 'package:ringbak/features/map/domain/campus_route.dart';
 import 'package:ringbak/features/map/presentation/polyline_decoder.dart';
+import 'package:ringbak/features/timetable/domain/timetable.dart';
 import 'package:ringbak/features/tracking/domain/ring_telemetry.dart';
 
 void main() {
@@ -37,8 +38,30 @@ void main() {
       );
       expect(outbound.first.localizedName('tr'), 'KYK Kız Yurdu');
       expect(outbound.last.localizedName('tr'), 'Üniversite Kapısı');
-      expect(bundle.timetables, hasLength(1));
-      expect(bundle.timetables.single.departureTimes.first, '07:30');
+      // Official directional weekday only: `weekend: []` is dropped,
+      // peak blocks carry no invented departures, and the dateless
+      // exam-period service stays out of the normal tables.
+      expect(bundle.timetables, hasLength(2));
+      expect(bundle.timetables.map((t) => t.direction), [
+        RingDirections.dormsToCampus,
+        RingDirections.campusToDorms,
+      ]);
+      expect(
+        bundle.timetables.every((t) => t.dayType == DayType.weekday),
+        isTrue,
+      );
+      expect(bundle.timetables.first.origin, 'Yurtlar Bölgesi');
+      expect(bundle.timetables.first.departureTimes, hasLength(18));
+      expect(bundle.timetables.first.departureTimes.first, '10:30');
+      expect(bundle.timetables.first.departureTimes.last, '16:15');
+      expect(bundle.timetables.last.origin, 'Kampüs Girişi');
+      expect(bundle.timetables.last.departureTimes, hasLength(18));
+      expect(bundle.timetables.last.departureTimes.first, '10:15');
+      expect(bundle.timetables.last.departureTimes.last, '16:00');
+      expect(bundle.timetables.first.frequencyBlocks, const [
+        FrequencyBlock(start: '07:45', end: '10:00', everyMinutes: 5),
+        FrequencyBlock(start: '16:15', end: '17:00', everyMinutes: 5),
+      ]);
     });
   });
 

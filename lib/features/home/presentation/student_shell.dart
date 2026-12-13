@@ -172,24 +172,52 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
     final configAsync = ref.watch(universityConfigProvider(uniId));
     final timetables = ref.watch(timetableListProvider(uniId)).valueOrNull;
 
-    // Home no-service line, straight from today's timetable data:
-    // a real next departure, "no more today", or the weekend
-    // no-service state. Null until the timetable loads, and weekday
-    // times are never presented as a weekend countdown.
+    // Home countdown line, straight from today's timetable data in
+    // the selected direction: a peak frequency block, the next exact
+    // departure, "no more today", or the weekend no-service state.
+    // Null until the timetable loads; weekday times are never
+    // presented as a weekend countdown, and dateless exam-period
+    // service is never promised here.
     String? noServiceDetail;
     if (timetables != null) {
       final now = DateTime.now();
       final dayType = TimetableLogic.defaultDayTypeForDate(now);
-      final trips = TimetableLogic.tripsForDay(timetables, dayType);
-      if (trips.isEmpty) {
+      final table = TimetableLogic.tableForDay(
+        timetables,
+        dayType,
+        direction: _direction,
+      );
+      if (table == null) {
         noServiceDetail = dayType == DayType.weekend
             ? l10n.noWeekendServiceTitle
             : l10n.noDeparturesListedTitle;
       } else {
-        final nextIdx = TimetableLogic.findNextTripIndex(trips, now);
-        noServiceDetail = nextIdx == null
-            ? l10n.noMoreTripsToday
-            : '${l10n.nextScheduledTrip}: ${trips[nextIdx].departureTime}';
+        final next = TimetableLogic.nextService(table, now);
+        final origin = table.origin;
+        if (next == null) {
+          noServiceDetail = l10n.noMoreTripsToday;
+        } else {
+          final block = next.block;
+          noServiceDetail = switch (next.kind) {
+            NextServiceKind.frequencyBlock => block == null
+                ? l10n.noMoreTripsToday
+                : l10n.frequencyServiceNow(
+                    block.start,
+                    block.end,
+                    block.everyMinutes,
+                  ),
+            NextServiceKind.frequencyBlockStart => block == null
+                ? l10n.noMoreTripsToday
+                : l10n.nextFrequencyService(
+                    block.start,
+                    block.end,
+                    block.everyMinutes,
+                  ),
+            NextServiceKind.exactDeparture =>
+              '${l10n.nextScheduledTrip}: ${next.time}'
+                  '${origin == null ? '' : ' ($origin)'}',
+          };
+        }
       }
     }
     final routes = ref.watch(campusRoutesProvider(uniId)).valueOrNull ??

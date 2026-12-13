@@ -533,8 +533,8 @@
         <div class="card">
           <span class="badge" style="margin-bottom:8px">2026–2027 Eğitim Öğretim Dönemi</span>
           <h2 style="margin-bottom:6px" data-i18n="timetableTitle">Kampüs İçi Ring Saatleri</h2>
-          <p class="muted" data-i18n="peakInfo">
-            <strong>07:45 – 10:00</strong> ve <strong>16:15 – 17:00</strong> arası <strong>5 dakikada bir</strong> ring seferi yapılır. Resmi tatillerde ring hizmeti yoktur. <span id="timetable-service-note"></span>
+          <p class="muted">
+            <span id="timetable-peak-info"></span> <span id="timetable-service-note"></span>
           </p>
         </div>
 
@@ -547,9 +547,9 @@
         </div>
 
         <div class="card">
-          <p class="muted" style="font-size:12px" data-i18n="examNote">
-            • Vize & Final haftalarında KYK Kız Yurdu ↔ Kütüphane arası <strong>17:00 – 24:00</strong> (30 dk'da bir).<br/>
-            • Özel Güvenlik 7/24: <strong>0324 361 01 15</strong>
+          <p class="muted" style="font-size:12px">
+            <span id="timetable-exam-note"></span>
+            <span style="display:block">• Özel Güvenlik 7/24: <strong>0324 361 01 15</strong></span>
           </p>
         </div>
       </div>
@@ -711,19 +711,6 @@
     const MERSIN_LNG_LAT = [34.5258, 36.7861];
     const CAMPUS_BOUNDS = [[34.5140, 36.7780], [34.5380, 36.7960]];
     const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("ringbak_live") : null;
-
-    const SCHEDULE_BY_DIR = {
-      campus_to_dorms: [
-        "10:15", "10:30", "11:00", "11:30", "12:00", "12:10",
-        "12:20", "12:30", "12:40", "12:50", "13:00", "13:30",
-        "14:00", "14:30", "15:00", "15:20", "15:40", "16:00"
-      ],
-      dorms_to_campus: [
-        "10:30", "10:45", "11:15", "11:45", "12:15", "12:25",
-        "12:35", "12:45", "12:55", "13:05", "13:15", "13:45",
-        "14:15", "14:45", "15:15", "15:35", "15:55", "16:15"
-      ]
-    };
 
     // Finalized 11-stop route: loaded from RTDB, with seed/mersin.json fallback.
     let routeData = null;
@@ -887,11 +874,20 @@
       const stops = routeData?.directions?.[dir]?.stops;
       return Array.isArray(stops) ? [...stops].sort((a,b) => a.order - b.order) : [];
     }
-    // Timetable data is { weekday, weekend }. Each day is either one generic
-    // "HH:MM" list (the current seed) or { dorms_to_campus, campus_to_dorms }
-    // if directional times are added later. RTDB can return lists as objects
-    // and drops empty arrays, so a missing weekend means no weekend times.
-    // No departure times are invented here: empty data is stated as no service.
+    // Timetable data is { weekday, weekend }. A day is one of:
+    //   * the official directional shape: { source, frequencyBlocks:
+    //     [{ start, end, everyMinutes }], departures: { <direction>:
+    //     { origin, times } }, examPeriod, notes } — frequency blocks
+    //     carry no invented exact departures, and examPeriod is labelled
+    //     separately (the PDF gives no calendar dates), so it never
+    //     enters the normal countdown;
+    //   * old directional lists: { dorms_to_campus: [...],
+    //     campus_to_dorms: [...] };
+    //   * an old generic "HH:MM" list shared by both directions.
+    // RTDB can return lists as index-keyed objects and drops empty
+    // arrays, so a missing weekend means no weekend times. No departure
+    // times are invented here: empty data is stated as no service.
+    const TIMETABLE_DIRECTIONS = ["dorms_to_campus", "campus_to_dorms"];
     function istanbulNowParts(now = new Date()) {
       const parts = new Intl.DateTimeFormat("en-US", {
         timeZone: "Europe/Istanbul", weekday: "short",
@@ -904,29 +900,126 @@
       };
     }
     const timeToMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-    function departureTimes(raw, dir) {
-      const source = raw && !Array.isArray(raw) && typeof raw === "object" && dir in raw ? raw[dir] : raw;
-      const values = Array.isArray(source) ? source
-        : source && typeof source === "object" ? Object.values(source) : [];
-      return [...new Set(values.filter(t =>
-        typeof t === "string" && /^\d{1,2}:\d{2}$/.test(t) &&
-        Number(t.split(":")[0]) <= 23 && Number(t.split(":")[1]) <= 59
-      ))].sort((a, b) => timeToMin(a) - timeToMin(b));
+    function isTimetableTime(value, allowEndOfDay = false) {
+      if (typeof value !== "string" || !/^\d{1,2}:\d{2}$/.test(value)) return false;
+      const [h, m] = value.split(":").map(Number);
+      return m <= 59 && (h <= 23 || (allowEndOfDay && h === 24 && m === 0));
+    }
+    // A list, or the index-keyed object RTDB turns a list into.
+    function timetableList(raw) {
+      if (Array.isArray(raw)) return raw;
+      if (!raw || typeof raw !== "object") return [];
+      const keys = Object.keys(raw);
+      if (!keys.length || keys.some(k => !/^\d+$/.test(k))) return [];
+      return keys.sort((a, b) => Number(a) - Number(b)).map(k => raw[k]);
+    }
+    function validDepartureTimes(raw) {
+      return [...new Set(timetableList(raw).filter(t => isTimetableTime(t)))]
+        .sort((a, b) => timeToMin(a) - timeToMin(b));
+    }
+    function parseFrequencyBlocks(raw) {
+      const blocks = [];
+      for (const item of timetableList(raw)) {
+        if (!item || typeof item !== "object") continue;
+        const { start, end, everyMinutes } = item;
+        if (!isTimetableTime(start) || !isTimetableTime(end, true)) continue;
+        if (!Number.isInteger(everyMinutes) || everyMinutes <= 0) continue;
+        if (timeToMin(end) <= timeToMin(start)) continue;
+        if (!blocks.some(b => b.start === start && b.end === end && b.everyMinutes === everyMinutes)) {
+          blocks.push({ start, end, everyMinutes });
+        }
+      }
+      return blocks.sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+    }
+    // { <direction>: { origin, times } } for the directional shapes,
+    // null for a generic list or unusable data.
+    function directionalEntries(raw) {
+      if (!raw || Array.isArray(raw) || typeof raw !== "object") return null;
+      const departures = raw.departures && typeof raw.departures === "object" && !Array.isArray(raw.departures)
+        ? raw.departures : null;
+      const source = departures || raw;
+      const entries = {};
+      for (const dir of TIMETABLE_DIRECTIONS) {
+        if (!(dir in source)) continue;
+        const value = source[dir];
+        const isEntry = value && typeof value === "object" && !Array.isArray(value) && "times" in value;
+        const origin = isEntry && typeof value.origin === "string" && value.origin.trim()
+          ? value.origin.trim() : null;
+        entries[dir] = { origin, times: validDepartureTimes(isEntry ? value.times : value) };
+      }
+      return Object.keys(entries).length ? entries : null;
+    }
+    function hasDirectionalService(raw) {
+      const entries = directionalEntries(raw);
+      if (!entries) return false;
+      return parseFrequencyBlocks(raw.frequencyBlocks).length > 0 ||
+        Object.values(entries).some(entry => entry.times.length > 0);
+    }
+    function hasDayService(raw) {
+      return hasDirectionalService(raw) || validDepartureTimes(raw).length > 0;
+    }
+    function normalizeTimetableDay(raw, dir) {
+      const entries = directionalEntries(raw);
+      if (entries) {
+        // A direction the directional data does not list has no service;
+        // the other direction's times and the day's blocks are not borrowed.
+        const entry = entries[dir];
+        return entry
+          ? { times: entry.times, frequencyBlocks: parseFrequencyBlocks(raw.frequencyBlocks), origin: entry.origin, directional: true }
+          : { times: [], frequencyBlocks: [], origin: null, directional: true };
+      }
+      return { times: validDepartureTimes(raw), frequencyBlocks: [], origin: null, directional: false };
+    }
+    // Precedence, per day: directional live RTDB wins. An old generic
+    // live weekday list never overrides the official directional seed —
+    // it is used only when the seed is unavailable or unusable. A live
+    // weekend (or a generic live weekday over a generic seed) still
+    // wins, and the seed fills days the live node does not carry.
+    function mergeTimetableData(live, seed) {
+      if (!live && !seed) return null;
+      const merged = { ...(seed || {}), ...(live || {}) };
+      for (const dayType of ["weekday", "weekend"]) {
+        const liveDay = live?.[dayType];
+        const seedDay = seed?.[dayType];
+        let chosen;
+        if (hasDirectionalService(liveDay)) chosen = liveDay;
+        else if (dayType === "weekday" && hasDirectionalService(seedDay)) chosen = seedDay;
+        else if (hasDayService(liveDay)) chosen = liveDay;
+        else chosen = seedDay ?? liveDay;
+        if (chosen == null) delete merged[dayType];
+        else merged[dayType] = chosen;
+      }
+      return merged;
+    }
+    // The next thing a student can actually catch: a frequency block
+    // they are inside (ends inclusive — 10:00 and 17:00 are departures,
+    // not cut-offs), else the earlier of the next exact departure and
+    // the next block start, exact first on a tie (the 16:15 Yurtlar
+    // departure is also the afternoon block start). Null after the last
+    // service; exam-period service is never a candidate.
+    function nextTimetableService({ times, frequencyBlocks, nowMin }) {
+      const active = frequencyBlocks.find(b =>
+        timeToMin(b.start) <= nowMin && nowMin <= timeToMin(b.end));
+      if (active) return { kind: "frequency", time: active.start, block: active };
+      const candidates = [];
+      const exact = times.find(t => timeToMin(t) >= nowMin);
+      if (exact) candidates.push({ kind: "exact", time: exact, block: null });
+      const block = frequencyBlocks.find(b => timeToMin(b.start) > nowMin);
+      if (block) candidates.push({ kind: "blockStart", time: block.start, block });
+      candidates.sort((a, b) =>
+        timeToMin(a.time) - timeToMin(b.time) || (a.kind === "exact" ? -1 : 1));
+      return candidates[0] || null;
     }
     function timetableForToday(dir = studentDir, now = new Date()) {
       const { dayType, nowMin } = istanbulNowParts(now);
       if (!timetableData) {
-        return { dayType, nowMin, times: [], status: timetableLoadError ? "error" : "loading" };
+        return { dayType, nowMin, times: [], frequencyBlocks: [], origin: null, status: timetableLoadError ? "error" : "loading" };
       }
-      const raw = timetableData[dayType];
-      let times = departureTimes(raw, dir);
-      // The pre-existing directional list above is a weekday-only fallback for
-      // a timetable with no weekday key at all. An explicit [] means no
-      // service, and the weekend never falls back to weekday times.
-      if (!times.length && dayType === "weekday" && raw == null) {
-        times = departureTimes(SCHEDULE_BY_DIR[dir], dir);
-      }
-      return { dayType, nowMin, times, status: times.length ? "ok" : "no-service" };
+      const day = normalizeTimetableDay(timetableData[dayType], dir);
+      return {
+        dayType, nowMin, ...day,
+        status: day.times.length || day.frequencyBlocks.length ? "ok" : "no-service"
+      };
     }
     function timetableMessage(tt) {
       if (tt.status === "loading") return lang === "tr" ? "Sefer saatleri yükleniyor…" : "Loading timetable…";
@@ -937,22 +1030,19 @@
       return "";
     }
     async function loadRouteData() {
+      let liveTimetable = null;
       let seed = null;
-      const loadSeed = async () => seed ??= await (await fetch("./seed/mersin.json")).json();
       try { routeData = (await get(routeRef)).val(); } catch (_) {}
-      try { timetableData = (await get(timetableRef)).val(); } catch (_) {}
+      try { liveTimetable = (await get(timetableRef)).val(); } catch (_) {}
       try {
-        if (!routeData?.directions?.dorms_to_campus?.stops?.length || !routeData?.directions?.campus_to_dorms?.stops?.length) {
-          routeData = (await loadSeed()).routes.mersin_ciftlikkoy;
-        }
-        if (!timetableData?.weekday) {
-          // Keep any weekend times RTDB already has; seed only fills the gaps.
-          const seedTimetable = (await loadSeed()).timetables.mersin_ciftlikkoy;
-          timetableData = { ...seedTimetable, ...(timetableData || {}), weekday: seedTimetable.weekday };
-        }
-      } catch (_) {
-        if (!timetableData) timetableLoadError = true;
+        const response = await fetch("./seed/mersin.json");
+        if (response.ok) seed = await response.json();
+      } catch (_) {}
+      if (!routeData?.directions?.dorms_to_campus?.stops?.length || !routeData?.directions?.campus_to_dorms?.stops?.length) {
+        routeData = seed?.routes?.mersin_ciftlikkoy || routeData;
       }
+      timetableData = mergeTimetableData(liveTimetable, seed?.timetables?.mersin_ciftlikkoy || null);
+      if (!timetableData) timetableLoadError = true;
       renderStops(); renderTimetable(); updateCountdownBanner();
       if (map) { renderStopMarkers(); }
     }
@@ -1023,28 +1113,28 @@
         el.textContent = timetableMessage(tt);
         return;
       }
-      const nowMin = tt.nowMin;
-
-      // The 5-minute peak and the exam-week note below are the pre-existing
-      // weekday timetable text; they never override weekend times from data.
-      if (tt.dayType === "weekday" && ((nowMin >= 465 && nowMin <= 600) || (nowMin >= 975 && nowMin <= 1020))) {
-        el.textContent = lang === "tr" ? "⚡ Yoğun Saat: Her 5 dakikada bir Ring" : "⚡ Peak Hours: Ring every 5 minutes";
+      const next = nextTimetableService(tt);
+      if (!next) { // exam-period service has no dates, so it is never promised here
+        el.textContent = lang === "tr" ? "Bugünkü son sefer geçti." : "The last departure today has passed.";
         return;
       }
-
-      for (const t of tt.times) {
-        const tMin = timeToMin(t);
-        if (tMin >= nowMin) {
-          el.textContent = lang === "tr"
-            ? `🕒 Sonraki kalkış: ${t} (${tMin - nowMin} dk kaldı)`
-            : `🕒 Next departure: ${t} (in ${tMin - nowMin} min)`;
-          return;
-        }
+      if (next.kind === "frequency") {
+        el.textContent = lang === "tr"
+          ? `⚡ Yoğun Saat: ${next.block.start}–${next.block.end} arası her ${next.block.everyMinutes} dakikada bir Ring`
+          : `⚡ Peak Hours: Ring every ${next.block.everyMinutes} minutes (${next.block.start}–${next.block.end})`;
+        return;
       }
-
-      el.textContent = tt.dayType === "weekday" && nowMin > 1020
-        ? (lang === "tr" ? "📚 Vize/Final dönemi ise 17:00–24:00 (30 dk'da bir KYK ↔ Kütüphane)" : "📚 Exam weeks: 17:00–24:00 (every 30 min)")
-        : (lang === "tr" ? "Bugünkü son sefer geçti." : "The last departure today has passed.");
+      const inMinutes = timeToMin(next.time) - tt.nowMin;
+      if (next.kind === "blockStart") {
+        el.textContent = lang === "tr"
+          ? `🕒 Sonraki hizmet: ${next.block.start}–${next.block.end}, her ${next.block.everyMinutes} dakikada bir (${inMinutes} dk kaldı)`
+          : `🕒 Next service: ${next.block.start}–${next.block.end}, every ${next.block.everyMinutes} minutes (in ${inMinutes} min)`;
+        return;
+      }
+      const from = tt.origin ? ` (${tt.origin})` : "";
+      el.textContent = lang === "tr"
+        ? `🕒 Sonraki kalkış: ${next.time}${from} (${inMinutes} dk kaldı)`
+        : `🕒 Next departure: ${next.time}${from} (in ${inMinutes} min)`;
     }
 
     window.toggleQrCode = () => {
@@ -1108,21 +1198,40 @@
       document.getElementById("timetable-service-note").textContent = tt.dayType === "weekend"
         ? (lang === "tr" ? "Bugün hafta sonu." : "Today is the weekend.")
         : (lang === "tr" ? "Bugün hafta içi." : "Today is a weekday.");
+      document.getElementById("timetable-peak-info").textContent = tt.frequencyBlocks.length
+        ? (lang === "tr"
+            ? `${tt.frequencyBlocks.map(b => `${b.start}–${b.end} (${b.everyMinutes} dakikada bir)`).join(" ve ")} ring seferi yapılır.`
+            : `Ring service ${tt.frequencyBlocks.map(b => `${b.start}–${b.end} (every ${b.everyMinutes} minutes)`).join(" and ")}.`)
+        : "";
+      // Exam-period service stays a labelled note, never a countdown:
+      // the official PDF gives no calendar dates for it.
+      const exam = timetableData?.weekday?.examPeriod;
+      document.getElementById("timetable-exam-note").textContent =
+        exam && isTimetableTime(exam.start) && isTimetableTime(exam.end, true)
+          ? (lang === "tr"
+              ? `• ${exam.label}: ${exam.applies} ${exam.route} arası ${exam.start}–${exam.end} (${exam.everyMinutes} dk'da bir).`
+              : `• Exam period (midterms and finals): ${exam.route}, ${exam.start}–${exam.end} (every ${exam.everyMinutes} minutes).`)
+          : "";
       if (tt.status !== "ok") { // never a blank list: loading, error, or no service today
         container.innerHTML = `<div class="list-item"><span>${escapeHtml(timetableMessage(tt))}</span></div>`;
         return;
       }
 
-      let highlighted = false;
-      const rows = tt.times.map((timeStr) => {
-        let cls = "list-item";
-        if (!highlighted && timeToMin(timeStr) >= tt.nowMin) {
-          cls += " next-trip";
-          highlighted = true;
-        }
-        return `<div class="${cls}"><span>${escapeHtml(header.textContent)}</span><strong>${escapeHtml(timeStr)}</strong></div>`;
+      const next = nextTimetableService(tt);
+      const items = [
+        ...tt.frequencyBlocks.map(block => ({ minutes: timeToMin(block.start), order: 0, block })),
+        ...tt.times.map(time => ({ minutes: timeToMin(time), order: 1, time }))
+      ].sort((a, b) => a.minutes - b.minutes || a.order - b.order);
+      const rows = items.map((item) => {
+        const isNext = item.block
+          ? next?.block === item.block
+          : next?.kind === "exact" && next.time === item.time;
+        const cls = isNext ? "list-item next-trip" : "list-item";
+        return item.block
+          ? `<div class="${cls}"><span>${lang === "tr" ? "Yoğun saat" : "Peak hours"}</span><strong>${escapeHtml(item.block.start)}–${escapeHtml(item.block.end)} · ${lang === "tr" ? `her ${item.block.everyMinutes} dk'da bir` : `every ${item.block.everyMinutes} min`}</strong></div>`
+          : `<div class="${cls}"><span>${escapeHtml(tt.origin || header.textContent)}</span><strong>${escapeHtml(item.time)}</strong></div>`;
       });
-      if (!highlighted) {
+      if (!next) {
         rows.push(`<div class="list-item"><span>${lang === "tr" ? "Bugünkü son sefer geçti." : "The last departure today has passed."}</span></div>`);
       }
       container.innerHTML = rows.join("");

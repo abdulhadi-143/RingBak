@@ -128,4 +128,49 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('directional weekday shows peak blocks and one direction '
+      'at a time', (tester) async {
+    const blocks = [
+      FrequencyBlock(start: '07:45', end: '10:00', everyMinutes: 5),
+      FrequencyBlock(start: '16:15', end: '17:00', everyMinutes: 5),
+    ];
+    await pumpScreen(
+      tester,
+      tables: const [
+        Timetable(
+          id: 'mersin_weekday_dorms',
+          routeId: 'mersin',
+          dayType: DayType.weekday,
+          departureTimes: ['10:30'],
+          direction: 'dorms_to_campus',
+          origin: 'Yurtlar Bölgesi',
+          frequencyBlocks: blocks,
+        ),
+        Timetable(
+          id: 'mersin_weekday_campus',
+          routeId: 'mersin',
+          dayType: DayType.weekday,
+          departureTimes: ['10:15'],
+          direction: 'campus_to_dorms',
+          origin: 'Kampüs Girişi',
+          frequencyBlocks: blocks,
+        ),
+      ],
+      clock: DateTime(2026, 12, 14, 10, 1), // a Monday
+    );
+
+    expect(find.text('07:45–10:00 · Every 5 minutes'), findsOneWidget);
+    expect(find.text('16:15–17:00 · Every 5 minutes'), findsOneWidget);
+    expect(find.text('Departures from Yurtlar Bölgesi'), findsOneWidget);
+    expect(find.text('10:30'), findsOneWidget);
+    expect(find.text('10:15'), findsNothing);
+
+    await tester.tap(find.text('Campus → Dorms'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Departures from Kampüs Girişi'), findsOneWidget);
+    expect(find.text('10:15'), findsOneWidget);
+    expect(find.text('10:30'), findsNothing);
+  });
 }
