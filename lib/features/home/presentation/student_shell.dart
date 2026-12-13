@@ -1,17 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:ringbak/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ringbak/core/constants/app_constants.dart';
 import 'package:ringbak/core/di/providers.dart';
 import 'package:ringbak/core/router/app_router.dart';
+import 'package:ringbak/features/map/domain/campus_route.dart';
+import 'package:ringbak/features/map/domain/campus_stop.dart';
+import 'package:ringbak/features/map/domain/geo_point.dart';
 import 'package:ringbak/features/map/presentation/campus_map_view.dart';
 import 'package:ringbak/features/profile/presentation/profile_screen.dart';
 import 'package:ringbak/features/settings/presentation/settings_screen.dart';
 import 'package:ringbak/features/timetable/presentation/timetable_screen.dart';
+import 'package:ringbak/features/tracking/data/user_location_service.dart';
 import 'package:ringbak/features/tracking/domain/eta_engine.dart';
-import 'package:ringbak/features/tracking/domain/recommendation_engine.dart';
+import 'package:ringbak/features/tracking/domain/live_fix.dart';
+import 'package:ringbak/features/tracking/domain/ring_telemetry.dart';
 import 'package:ringbak/features/tracking/presentation/bus_sheet.dart';
+import 'package:ringbak/features/tracking/presentation/stop_sheet.dart';
+import 'package:ringbak/l10n/app_localizations.dart';
 
 /// Navigation shell for the Student role (Home, Timetable, Profile, Settings).
 class StudentShell extends ConsumerWidget {
@@ -79,17 +87,93 @@ class StudentShell extends ConsumerWidget {
   }
 }
 
-class _StudentHomeBody extends ConsumerWidget {
+class _StudentHomeBody extends ConsumerStatefulWidget {
   const _StudentHomeBody();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_StudentHomeBody> createState() => _StudentHomeBodyState();
+}
+
+class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
+  String _direction = RingDirections.dormsToCampus;
+  String? _selectedStopId;
+  GeoPoint? _userLocation;
+  bool _locationLoading = false;
+  Timer? _clock;
+  int _nowMs = DateTime.now().millisecondsSinceEpoch;
+
+  @override
+  void dispose() {
+    _clock?.cancel();
+    super.dispose();
+  }
+
+  /// One-second tick only while a shuttle is known, so the stale
+  /// label keeps counting after the last live update arrives.
+  void _syncClock(bool hasBuses) {
+    if (!hasBuses) {
+      _clock?.cancel();
+      _clock = null;
+      return;
+    }
+    _nowMs = DateTime.now().millisecondsSinceEpoch;
+    _clock ??= Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) {
+        setState(() => _nowMs = DateTime.now().millisecondsSinceEpoch);
+      }
+    });
+  }
+
+  void _selectStop(CampusStop stop) {
+    setState(() => _selectedStopId = stop.id);
+    if (_userLocation == null) unawaited(_loadLocation());
+  }
+
+  Future<void> _loadLocation() async {
+    if (_locationLoading) return;
+    setState(() => _locationLoading = true);
+    final position = await const UserLocationService().currentPosition();
+    if (!mounted) return;
+    setState(() {
+      _locationLoading = false;
+      _userLocation = position ?? _userLocation;
+    });
+  }
+
+  EtaResult? _etaToLastStop(
+    LiveFix? fix,
+    List<GeoPoint> polyline,
+    int staleThresholdSeconds,
+  ) {
+    if (fix == null || polyline.length < 2) return null;
+    final speedMps = RingTelemetry.effectiveSpeedKmh(fix) / 3.6;
+    final bus = EtaEngine.snapToRoute(
+      GeoPoint(lat: fix.lat, lng: fix.lng),
+      polyline,
+    );
+    return EtaEngine.computeEta(
+      fix: fix.copyWith(speedMps: speedMps),
+      nowUtc: DateTime.fromMillisecondsSinceEpoch(_nowMs, isUtc: true),
+      busProgressMeters: bus.progressMeters,
+      targetStopProgressMeters: bus.totalLengthMeters,
+      totalRouteMeters: bus.totalLengthMeters,
+      previousSmoothedSpeedMps: speedMps,
+      staleAfter: Duration(seconds: staleThresholdSeconds),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final uniId = ref.watch(authStateProvider).valueOrNull?.uniId ??
         AppConstants.defaultUniversityId;
     final configAsync = ref.watch(universityConfigProvider(uniId));
-    final routesAsync = ref.watch(campusRoutesProvider(uniId));
-    final stopsAsync = ref.watch(campusStopsProvider(uniId));
-    final busesAsync = ref.watch(activeBusesProvider(uniId));
+    final routes = ref.watch(campusRoutesProvider(uniId)).valueOrNull ??
+        const <CampusRoute>[];
+    final allStops = ref.watch(campusStopsProvider(uniId)).valueOrNull ??
+        const <CampusStop>[];
+    final buses = ref.watch(activeBusesProvider(uniId)).valueOrNull ??
+        const <String, LiveFix>{};
+    _syncClock(buses.isNotEmpty);
 
     return configAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -98,47 +182,111 @@ class _StudentHomeBody extends ConsumerWidget {
         if (config == null) {
           return const Center(child: CircularProgressIndicator());
         }
-        final buses = busesAsync.valueOrNull ?? const {};
-        final activeFix = buses.isNotEmpty ? buses.values.first : null;
-        final eta = activeFix == null
-            ? null
-            : EtaEngine.computeEta(
-                fix: activeFix,
-                nowUtc: DateTime.now().toUtc(),
-                busProgressMeters: 0,
-                targetStopProgressMeters: 400,
-                totalRouteMeters: 1200,
-                previousSmoothedSpeedMps: activeFix.speedMps,
-              );
-        final rec = eta == null
-            ? null
-            : RecommendationEngine.evaluate(
-                ringEtaMinutes: eta.etaMinutes,
-                ringRideMinutes: 5,
-                walkingMinutes: 9,
-                publicTransportEnabled: config.isFeatureEnabled(
-                  'publicTransportComparison',
-                ),
-              );
+        final route = RingTelemetry.routeForDirection(routes, _direction);
+        final direction = route?.direction ?? _direction;
+        final stops = RingTelemetry.stopsForRoute(allStops, route);
+        final staleSeconds = route?.staleThresholdSeconds ?? 180;
+        final fixes = buses.values.toList()
+          ..sort((a, b) => a.busId.compareTo(b.busId));
+        final activeFix = RingTelemetry.shuttleForDirection(fixes, direction);
+        final selected = stops
+            .where((s) => s.id == _selectedStopId && s.location != null)
+            .firstOrNull;
+        final polyline = [
+          for (final stop in stops)
+            if (stop.location != null) stop.location!,
+        ];
+        final language = Localizations.localeOf(context).languageCode;
 
         return Column(
           children: [
+            if (routes.length > 1)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 2),
+                child: SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final item in routes)
+                      ButtonSegment(
+                        value: item.direction,
+                        label: Text(item.localizedName(language)),
+                      ),
+                  ],
+                  selected: {direction},
+                  onSelectionChanged: (selection) {
+                    setState(() {
+                      _direction = selection.first;
+                      _selectedStopId = null;
+                    });
+                  },
+                ),
+              ),
             Expanded(
               child: CampusMapView(
                 config: config,
-                routes: routesAsync.valueOrNull ?? const [],
-                stops: stopsAsync.valueOrNull ?? const [],
+                routes: route == null ? const [] : [route],
+                stops: stops,
+                liveFixes: fixes,
+                selectedStop: selected,
+                userLocation: _userLocation,
+                onStopTap: _selectStop,
               ),
             ),
-            StudentTrackingSheet(
-              activeFix: activeFix,
-              eta: eta,
-              recommendation: rec,
-              onTrackRing: () {},
-              onOpenTimetable: () => context.go(AppRoutes.studentTimetable),
-              onNavigate: () {},
-              onOpenAlerts: () {},
-            ),
+            if (stops.isNotEmpty)
+              SizedBox(
+                height: 52,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  itemCount: stops.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final stop = stops[index];
+                    final order = stop.order;
+                    final name = stop.localizedName(language);
+                    return Center(
+                      child: ChoiceChip(
+                        label: Text(order == null ? name : '$order. $name'),
+                        selected: stop.id == _selectedStopId,
+                        onSelected: (_) => _selectStop(stop),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            if (selected != null)
+              StopSheet(
+                stop: selected,
+                status: RingTelemetry.approachingStatus(
+                  shuttle: RingTelemetry.shuttleForDirection(
+                    fixes,
+                    direction,
+                    stop: selected.location,
+                  ),
+                  stop: selected.location!,
+                  staleThresholdSeconds: staleSeconds,
+                  nowMs: _nowMs,
+                ),
+                walk: _userLocation == null
+                    ? null
+                    : RingTelemetry.walkToStop(
+                        user: _userLocation!,
+                        stop: selected.location!,
+                      ),
+                locationLoading: _locationLoading,
+                onGetLocation: () => unawaited(_loadLocation()),
+                onClose: () => setState(() => _selectedStopId = null),
+              )
+            else
+              StudentTrackingSheet(
+                activeFix: activeFix,
+                eta: _etaToLastStop(activeFix, polyline, staleSeconds),
+                recommendation: null,
+                onTrackRing: () {},
+                onOpenTimetable: () => context.go(AppRoutes.studentTimetable),
+                onNavigate: () => unawaited(_loadLocation()),
+                onOpenAlerts: () {},
+              ),
           ],
         );
       },

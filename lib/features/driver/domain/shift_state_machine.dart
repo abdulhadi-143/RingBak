@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ringbak/features/driver/domain/queue_repository.dart';
+import 'package:ringbak/features/map/domain/campus_route.dart';
 import 'package:ringbak/features/map/domain/geo_point.dart';
 import 'package:ringbak/features/tracking/domain/live_fix.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,6 +24,7 @@ class ShiftState {
     this.recordRouteEnabled = false,
     this.recordedPoints = const <GeoPoint>[],
     this.hasRecoverableShift = false,
+    this.direction = RingDirections.dormsToCampus,
   });
 
   final ShiftStatus status;
@@ -37,6 +39,7 @@ class ShiftState {
   final bool recordRouteEnabled;
   final List<GeoPoint> recordedPoints;
   final bool hasRecoverableShift;
+  final String direction;
 
   bool get canStart =>
       status == ShiftStatus.idle || status == ShiftStatus.finished;
@@ -58,6 +61,7 @@ class ShiftState {
     bool? recordRouteEnabled,
     List<GeoPoint>? recordedPoints,
     bool? hasRecoverableShift,
+    String? direction,
   }) {
     return ShiftState(
       status: status ?? this.status,
@@ -72,6 +76,7 @@ class ShiftState {
       recordRouteEnabled: recordRouteEnabled ?? this.recordRouteEnabled,
       recordedPoints: recordedPoints ?? this.recordedPoints,
       hasRecoverableShift: hasRecoverableShift ?? this.hasRecoverableShift,
+      direction: direction ?? this.direction,
     );
   }
 }
@@ -116,7 +121,10 @@ class ShiftController extends StateNotifier<ShiftState> {
         state = state.copyWith(
           shiftId: shiftId,
           busId: busId,
-          startedAt: DateTime.fromMillisecondsSinceEpoch(startedAtMs, isUtc: true),
+          startedAt: DateTime.fromMillisecondsSinceEpoch(
+            startedAtMs,
+            isUtc: true,
+          ),
           hasRecoverableShift: true,
         );
       }
@@ -198,6 +206,10 @@ class ShiftController extends StateNotifier<ShiftState> {
     );
   }
 
+  void setDirection(String direction) {
+    state = state.copyWith(direction: direction);
+  }
+
   void setRecordRouteEnabled(bool enabled) {
     state = state.copyWith(recordRouteEnabled: enabled);
   }
@@ -209,7 +221,10 @@ class ShiftController extends StateNotifier<ShiftState> {
     }
   }
 
-  Future<void> handleIncomingFix(LiveFix fix) async {
+  Future<void> handleIncomingFix(LiveFix incoming) async {
+    final fix = incoming.direction == null
+        ? incoming.copyWith(direction: state.direction)
+        : incoming;
     final nextPoints = state.recordRouteEnabled
         ? [...state.recordedPoints, GeoPoint(lat: fix.lat, lng: fix.lng)]
         : state.recordedPoints;

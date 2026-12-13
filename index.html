@@ -1085,7 +1085,7 @@
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
       map.on("load", () => {
         map.fitBounds(CAMPUS_BOUNDS, { padding: 28, duration: 0 });
-        addMapLines(); renderStopMarkers(); drawRouteLine();
+        addMapLines(); renderStopMarkers(); drawRouteLine(); drawWalkingLine();
       });
       map.on("style.load", () => { addMapLines(); drawRouteLine(); drawWalkingLine(); });
     }
@@ -1130,6 +1130,9 @@
     function updateBusOnStudentMap(fix) {
       if (!fix || typeof fix.lat !== "number" || typeof fix.lng !== "number" || typeof fix.ts !== "number") return;
       latestFix = fix;
+      // Keep approach status in sync for local driver/simulator and BroadcastChannel
+      // fixes too, before (or without) the RTDB echo. Future ts: age clamps to 0 below.
+      liveShuttles[fix.id || "bus_pilot_01"] = { id: fix.id || "bus_pilot_01", ...fix };
       const sameDir = (fix.direction || "dorms_to_campus") === studentDir;
       const stale = (Date.now() - fix.ts) > (routeData?.staleThresholdSeconds || 180) * 1000;
       const age = Math.max(0, Math.floor((Date.now() - fix.ts) / 1000));
@@ -1159,6 +1162,16 @@
         .map(([id,b]) => [id, { id, ...b }]));
       latestFix = pickShuttle(studentDir);
       if (latestFix) updateBusOnStudentMap(latestFix);
+      else { // Node(s) removed: only now is "no Ring" true; a stale node shows its age above.
+        busMarker?.remove(); busMarker = null;
+        document.getElementById("live-status-chip").innerHTML =
+          `<span class="pulse-dot" style="color:var(--warning)"></span><span>${copy[lang].waitingForDriver}</span>`;
+        const badge = document.getElementById("bus-badge");
+        badge.className = "badge"; badge.textContent = copy[lang].noActiveRing;
+        document.getElementById("student-headline").textContent = copy[lang].campusRingTitle;
+        document.getElementById("student-subline").textContent = copy[lang].campusRingSub;
+        updateSelectedStopApproach();
+      }
     });
 
     if (channel) channel.onmessage = (e) => updateBusOnStudentMap(e.data);
@@ -1223,10 +1236,20 @@
       toastTimer = setTimeout(() => { el.classList.remove("show"); }, 2600);
     }
 
+    // GPS, plainly: this repo has NO Capacitor project (no capacitor.config, android/
+    // or ios/, and no @capacitor/geolocation dependency), so nothing native is bundled
+    // or tested here. This is a runtime-only hook: if this PWA is later wrapped in a
+    // Capacitor iOS/Android shell that installs/registers @capacitor/geolocation, the
+    // plugin appears as window.Capacitor.Plugins.Geolocation and is used (with its
+    // checkPermissions/requestPermissions flow). In a normal browser window.Capacitor
+    // is absent or non-native, so navigator.geolocation below is what actually runs.
     async function getUserLocation() {
-      const cap = window.Capacitor?.Plugins?.Geolocation;
-      if (cap) {
-        const pos = await cap.getCurrentPosition({ enableHighAccuracy: true, timeout: 8000 });
+      const cap = window.Capacitor;
+      const geo = cap?.Plugins?.Geolocation;
+      if (geo && cap.isNativePlatform?.()) {
+        let perm = await geo.checkPermissions().catch(() => null);
+        if (perm && perm.location !== "granted") perm = await geo.requestPermissions().catch(() => perm);
+        const pos = await geo.getCurrentPosition({ enableHighAccuracy: true, timeout: 8000 });
         return { lat: pos.coords.latitude, lng: pos.coords.longitude };
       }
       return new Promise((resolve, reject) => {
@@ -1263,26 +1286,34 @@
       approachMarker?.remove(); approachMarker = null; drawWalkingLine();
     };
     window.selectStop = async (id) => {
-      selectedStop = currentStops().find(s => s.id === id);
-      if (!selectedStop) return;
-      document.getElementById("sheet-title").textContent = `${selectedStop.order}. ${selectedStop.name}`;
+      const stop = currentStops().find(s => s.id === id);
+      if (!stop) return;
+      selectedStop = stop;
+      document.getElementById("sheet-title").textContent = `${stop.order}. ${stop.name}`;
       document.getElementById("sheet-walk").textContent = lang === "tr" ? "Konum alınıyor…" : "Getting location…";
+      // Destination-only walking links work immediately; refined with origin once GPS lands.
+      document.getElementById("sheet-google").href = `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=walking`;
+      document.getElementById("sheet-apple").href = `https://maps.apple.com/?daddr=${stop.lat},${stop.lng}&dirflg=w`;
       document.getElementById("stop-sheet").classList.add("open");
       approachMarker?.remove();
-      const el = document.createElement("div"); el.className = "approach-ring";
-      approachMarker = new maplibregl.Marker({ element: el }).setLngLat([selectedStop.lng, selectedStop.lat]).addTo(map);
+      // Ring must be a CHILD of the marker element: MapLibre positions the marker via
+      // CSS transform, which the pulse animation's transform would otherwise override.
+      const el = document.createElement("div");
+      el.innerHTML = '<div class="approach-ring"></div>';
+      approachMarker = new maplibregl.Marker({ element: el }).setLngLat([stop.lng, stop.lat]).addTo(map);
       updateSelectedStopApproach();
       try {
-        userLocation = await getUserLocation(); showUserMarker(); drawWalkingLine();
-        const w = getWalkToStopInfo(userLocation.lat, userLocation.lng, selectedStop);
+        userLocation = await getUserLocation();
+        if (selectedStop?.id !== stop.id) return; // closed/switched while GPS was pending
+        showUserMarker(); drawWalkingLine();
+        const w = getWalkToStopInfo(userLocation.lat, userLocation.lng, stop);
         document.getElementById("sheet-walk").textContent = lang === "tr"
           ? `🚶 ${w.meters} m · yaklaşık ${w.walkMinutes} dk yürüme` : `🚶 ${w.meters} m · about ${w.walkMinutes} min walk`;
         document.getElementById("sheet-google").href = w.googleMapsUrl;
         document.getElementById("sheet-apple").href = w.appleMapsUrl;
       } catch (_) {
+        if (selectedStop?.id !== stop.id) return;
         document.getElementById("sheet-walk").textContent = lang === "tr" ? "Yürüme mesafesi için konum izni gerekli." : "Location permission is needed for walking distance.";
-        document.getElementById("sheet-google").href = `https://www.google.com/maps/dir/?api=1&destination=${selectedStop.lat},${selectedStop.lng}&travelmode=walking`;
-        document.getElementById("sheet-apple").href = `https://maps.apple.com/?daddr=${selectedStop.lat},${selectedStop.lng}&dirflg=w`;
       }
     };
 
@@ -1379,7 +1410,8 @@
     window.toggleSimulateRun = () => {
       const btn = document.getElementById("btn-simulate");
       if (simTimer) { clearInterval(simTimer); simTimer = null; btn.textContent = "▶ Simulate Run"; return; }
-      const stops = currentStops(driverDir);
+      const dir = driverDir; // captured: switching direction mid-run must not relabel fixes
+      const stops = currentStops(dir);
       if (stops.length < 2) return;
       let seg = 0, done = 0; // 24 km/h at 8x pilot speed, one live fix per second
       btn.textContent = "⏹ Stop Simulation";
@@ -1389,7 +1421,7 @@
         done += (24 * 1000 / 3600) * 8;
         const t = Math.min(1, total ? done / total : 1);
         publishFix({ lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t,
-          direction: driverDir, heading: bearingDeg(a.lat, a.lng, b.lat, b.lng),
+          direction: dir, heading: bearingDeg(a.lat, a.lng, b.lat, b.lng),
           speed: 24, accuracy: 8, ts: Date.now() });
         if (t >= 1) { seg += 1; done = 0; if (seg >= stops.length - 1) window.toggleSimulateRun(); }
       }, 1000);
@@ -1419,6 +1451,7 @@
       haptic(16);
       window.closeConfirmModal();
       stopLiveShare();
+      if (simTimer) window.toggleSimulateRun(); // never keep pushing fixes after sign-out
       localStorage.removeItem("ringbak_driver_active");
       try { await signOut(fbAuth); } catch (_) {}
       showScreen("screen-student");

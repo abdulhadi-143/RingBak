@@ -2,7 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:ringbak/features/tracking/domain/live_fix.dart';
 
-/// Live Firebase Realtime Database + Firestore batched history repository.
+/// Live RTDB + Firestore batched history repository. `watchActiveBuses`
+/// subscribes to every shuttle node under `/live/{uniId}`; a node
+/// without numeric lat/lng/ts is skipped, never fatal.
 class FirebaseLiveLocationRepository implements LiveLocationRepository {
   FirebaseLiveLocationRepository({
     FirebaseDatabase? database,
@@ -18,7 +20,7 @@ class FirebaseLiveLocationRepository implements LiveLocationRepository {
     return _db.ref('live/$uniId/$busId').onValue.map((event) {
       final raw = event.snapshot.value;
       if (raw is! Map) return null;
-      return LiveFix.fromJson(
+      return LiveFix.tryFromJson(
         Map<String, dynamic>.from(raw)..['uniId'] = uniId..['busId'] = busId,
       );
     });
@@ -31,14 +33,14 @@ class FirebaseLiveLocationRepository implements LiveLocationRepository {
       if (raw is! Map) return const <String, LiveFix>{};
       final result = <String, LiveFix>{};
       raw.forEach((key, value) {
-        if (value is Map) {
-          final busId = key.toString();
-          result[busId] = LiveFix.fromJson(
-            Map<String, dynamic>.from(value)
-              ..['uniId'] = uniId
-              ..['busId'] = busId,
-          );
-        }
+        if (value is! Map) return;
+        final busId = key.toString();
+        final fix = LiveFix.tryFromJson(
+          Map<String, dynamic>.from(value)
+            ..['uniId'] = uniId
+            ..['busId'] = busId,
+        );
+        if (fix != null) result[busId] = fix;
       });
       return result;
     });

@@ -1,15 +1,38 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:ringbak/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ringbak/core/constants/app_constants.dart';
 import 'package:ringbak/core/di/providers.dart';
 import 'package:ringbak/core/router/app_router.dart';
 import 'package:ringbak/core/theme/app_theme.dart';
+import 'package:ringbak/features/driver/domain/ring_simulator.dart';
 import 'package:ringbak/features/driver/domain/shift_state_machine.dart';
+import 'package:ringbak/features/map/domain/campus_route.dart';
+import 'package:ringbak/features/map/domain/campus_stop.dart';
+import 'package:ringbak/features/map/domain/geo_point.dart';
+import 'package:ringbak/features/tracking/domain/ring_telemetry.dart';
+import 'package:ringbak/l10n/app_localizations.dart';
 
-/// Single-screen Driver console with large shift controls, status metrics, and Record Route mode.
-class DriverScreen extends ConsumerWidget {
+/// Single-screen Driver console with large shift controls, status
+/// metrics, direction, Simulate Run, and Record Route mode.
+class DriverScreen extends ConsumerStatefulWidget {
   const DriverScreen({super.key});
+
+  @override
+  ConsumerState<DriverScreen> createState() => _DriverScreenState();
+}
+
+class _DriverScreenState extends ConsumerState<DriverScreen> {
+  RingSimulator? _simulator;
+  bool _simulating = false;
+
+  @override
+  void dispose() {
+    _simulator?.cancel();
+    super.dispose();
+  }
 
   String _formatDuration(Duration d) {
     final h = d.inHours;
@@ -18,12 +41,46 @@ class DriverScreen extends ConsumerWidget {
     return h > 0 ? '$h:$m:$s' : '$m:$s';
   }
 
+  Future<void> _simulate(
+    String uniId,
+    String direction,
+    List<GeoPoint> stops,
+  ) async {
+    final simulator = RingSimulator(ref.read(liveLocationRepositoryProvider));
+    _simulator = simulator;
+    setState(() => _simulating = true);
+    var message = AppLocalizations.of(context).simulationFinished;
+    try {
+      await simulator.run(uniId: uniId, direction: direction, stops: stops);
+    } catch (_) {
+      if (mounted) message = AppLocalizations.of(context).simulationFailed;
+    }
+    if (!mounted) return;
+    setState(() => _simulating = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final shift = ref.watch(shiftControllerProvider);
     final controller = ref.read(shiftControllerProvider.notifier);
+    final uniId = ref.watch(authStateProvider).valueOrNull?.uniId ??
+        AppConstants.defaultUniversityId;
+    final routes = ref.watch(campusRoutesProvider(uniId)).valueOrNull ??
+        const <CampusRoute>[];
+    final allStops = ref.watch(campusStopsProvider(uniId)).valueOrNull ??
+        const <CampusStop>[];
+    final route = RingTelemetry.routeForDirection(routes, shift.direction);
+    final direction = route?.direction ?? shift.direction;
+    final stopPoints = [
+      for (final stop in RingTelemetry.stopsForRoute(allStops, route))
+        if (stop.location != null) stop.location!,
+    ];
+    final language = Localizations.localeOf(context).languageCode;
 
     return Scaffold(
       appBar: AppBar(
@@ -190,6 +247,49 @@ class DriverScreen extends ConsumerWidget {
                       ),
                       value: shift.recordRouteEnabled,
                       onChanged: controller.setRecordRouteEnabled,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(l10n.ringDirection, style: theme.textTheme.bodyLarge),
+                    const SizedBox(height: 10),
+                    if (routes.length > 1)
+                      SegmentedButton<String>(
+                        showSelectedIcon: false,
+                        segments: [
+                          for (final item in routes)
+                            ButtonSegment(
+                              value: item.direction,
+                              label: Text(item.localizedName(language)),
+                            ),
+                        ],
+                        selected: {direction},
+                        onSelectionChanged: _simulating
+                            ? null
+                            : (selection) =>
+                                controller.setDirection(selection.first),
+                      ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: _simulating ||
+                              !shift.canStart ||
+                              stopPoints.length < 2
+                          ? null
+                          : () => unawaited(
+                                _simulate(uniId, direction, stopPoints),
+                              ),
+                      icon: const Icon(Icons.play_circle_rounded),
+                      label: Text(
+                        _simulating ? l10n.simulationRunning : l10n.simulateRun,
+                      ),
                     ),
                   ],
                 ),

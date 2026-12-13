@@ -29,6 +29,7 @@ class CampusStop {
     required this.type,
     this.location,
     this.order,
+    this.etaOffsetMin,
     this.accessibilityNotes,
   });
 
@@ -38,11 +39,15 @@ class CampusStop {
   final StopType type;
   final GeoPoint? location;
   final int? order;
+  final int? etaOffsetMin;
   final String? accessibilityNotes;
 
   bool get isPlaced => location != null;
 
   String localizedName(String languageCode) {
-    return names[languageCode] ?? names['tr'] ?? names.values.firstOrNull ?? id;
+    return names[languageCode] ??
+        names['tr'] ??
+        names.values.firstOrNull ??
+        id;
   }
 }

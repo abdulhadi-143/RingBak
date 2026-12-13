@@ -118,5 +118,20 @@
   "adminExportPdf": "Download PDF Report",
   "cancel": "Cancel",
   "confirm": "Confirm",
-  "save": "Save"
+  "save": "Save",
+  "lastDataSecondsAgo": "Last data {seconds}s ago",
+  "@lastDataSecondsAgo": { "placeholders": { "seconds": { "type": "int" } } },
+  "walkingSummary": "{meters} m · ~{minutes} min walk",
+  "@walkingSummary": { "placeholders": { "meters": { "type": "int" }, "minutes": { "type": "int" } } },
+  "locationLoading": "Getting your location...",
+  "locationUnavailable": "Location unavailable. Walking distance needs location permission.",
+  "getMyLocation": "Get my location",
+  "copyGoogleMapsLink": "Copy Google Maps link",
+  "copyAppleMapsLink": "Copy Apple Maps link",
+  "mapsLinkCopied": "Walking link copied",
+  "ringDirection": "Direction",
+  "simulateRun": "Simulate Run",
+  "simulationRunning": "Simulation running...",
+  "simulationFinished": "Simulation finished",
+  "simulationFailed": "Simulation could not be sent"
 }

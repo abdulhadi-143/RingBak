@@ -2,25 +2,29 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:ringbak/core/constants/app_constants.dart';
+import 'package:ringbak/data_sources/ring_data_parser.dart';
 import 'package:ringbak/features/map/domain/campus_route.dart';
 import 'package:ringbak/features/map/domain/campus_stop.dart';
 import 'package:ringbak/features/map/domain/geo_point.dart';
 import 'package:ringbak/features/map/domain/university_config.dart';
+import 'package:ringbak/features/timetable/domain/timetable.dart';
 
-/// Parsed bundle loaded from a campus seed JSON file (e.g. `seed/mersin.json`).
+/// Parsed bundle from a campus seed JSON file (e.g. `seed/mersin.json`).
 class SeedBundle {
   const SeedBundle({
     required this.university,
     required this.routes,
     required this.stops,
+    this.timetables = const <Timetable>[],
   });
 
   final UniversityConfig university;
   final List<CampusRoute> routes;
   final List<CampusStop> stops;
+  final List<Timetable> timetables;
 }
 
-/// Loads and validates campus seed JSON without inventing missing coordinates.
+/// Loads campus seed JSON without inventing missing coordinates.
 class SeedLoader {
   const SeedLoader({AssetBundle? bundle}) : _bundle = bundle;
 
@@ -76,9 +80,11 @@ class SeedLoader {
       return CampusStop(
         id: s['id'] as String,
         names: _parseStringMap(s['names']),
-        routeIds: (s['routeIds'] as List<dynamic>? ?? <dynamic>[]).cast<String>(),
+        routeIds:
+            (s['routeIds'] as List<dynamic>? ?? <dynamic>[]).cast<String>(),
         type: StopType.fromRaw(s['type'] as String?),
-        location: (lat != null && lng != null) ? GeoPoint(lat: lat, lng: lng) : null,
+        location:
+            (lat != null && lng != null) ? GeoPoint(lat: lat, lng: lng) : null,
         order: SurveyParsing.parseIntOrNull(s['order']),
         accessibilityNotes: SurveyParsing.parseStringOrNull(
           s['accessibilityNotes'],
@@ -89,75 +95,26 @@ class SeedLoader {
     return SeedBundle(university: university, routes: routes, stops: stops);
   }
 
-  /// Parses the finalized RTDB-shaped seed: routes keyed by id, each with
-  /// bidirectional 11-stop directions and surveyed coordinates.
+  /// Parses the RTDB-shaped seed through [RingDataParser], the same
+  /// code that reads the live `/routes` and `/timetables` nodes.
   SeedBundle _parseRtdbSeed(Map<String, dynamic> decoded) {
     final routesRaw = decoded['routes'] as Map<String, dynamic>;
     final entry = routesRaw.entries.first;
-    final route = entry.value as Map<String, dynamic>;
-    final directions =
-        route['directions'] as Map<String, dynamic>? ?? <String, dynamic>{};
-    final routes = <CampusRoute>[];
-    final stops = <CampusStop>[];
-    for (final dir in directions.entries) {
-      final data = dir.value as Map<String, dynamic>;
-      final routeId = '${entry.key}_${dir.key}';
-      routes.add(
-        CampusRoute(
-          id: routeId,
-          names: {'tr': (data['label'] as String?) ?? dir.key},
-          direction: dir.key,
-          active: true,
-        ),
-      );
-      for (final raw in (data['stops'] as List<dynamic>? ?? <dynamic>[])
-          .cast<Map<String, dynamic>>()) {
-        final lat = SurveyParsing.parseDoubleOrNull(raw['lat']);
-        final lng = SurveyParsing.parseDoubleOrNull(raw['lng']);
-        stops.add(
-          CampusStop(
-            id: raw['id'] as String,
-            names: {'tr': raw['name'] as String},
-            routeIds: [routeId],
-            type: StopType.stop,
-            location:
-                (lat != null && lng != null)
-                    ? GeoPoint(lat: lat, lng: lng)
-                    : null,
-            order: SurveyParsing.parseIntOrNull(raw['order']),
-          ),
-        );
-      }
+    final parsed = RingDataParser.parseRoute(entry.key, entry.value);
+    if (parsed == null) {
+      throw FormatException('Seed route ${entry.key} has no usable stops');
     }
-    final placed = stops.where((s) => s.location != null).toList();
-    double avg(double Function(CampusStop) f) =>
-        placed.map(f).reduce((a, b) => a + b) / placed.length;
-    double extreme(double Function(CampusStop) f, bool max) => placed
-        .map(f)
-        .reduce((a, b) => max ? (a > b ? a : b) : (a < b ? a : b));
+    final timetablesRaw = decoded['timetables'];
     return SeedBundle(
-      university: UniversityConfig(
-        id: entry.key,
-        names: {'tr': (route['name'] as String?) ?? entry.key},
-        languages: const ['tr', 'en'],
-        timezone: 'Europe/Istanbul',
-        defaultCenter: placed.isEmpty
-            ? null
-            : GeoPoint(
-                lat: avg((s) => s.location!.lat),
-                lng: avg((s) => s.location!.lng),
-              ),
-        campusBounds: placed.isEmpty
-            ? null
-            : CampusBounds(
-                north: extreme((s) => s.location!.lat, true),
-                south: extreme((s) => s.location!.lat, false),
-                east: extreme((s) => s.location!.lng, true),
-                west: extreme((s) => s.location!.lng, false),
-              ),
+      university: parsed.config,
+      routes: parsed.routes,
+      stops: parsed.stops,
+      timetables: RingDataParser.parseTimetables(
+        entry.key,
+        timetablesRaw is Map<String, dynamic>
+            ? timetablesRaw[entry.key]
+            : null,
       ),
-      routes: routes,
-      stops: stops,
     );
   }
 

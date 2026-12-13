@@ -69,7 +69,10 @@ class StudentTrackingSheet extends StatelessWidget {
                 ),
                 OutlinedButton.icon(
                   onPressed: onOpenAlerts,
-                  icon: const Icon(Icons.notifications_active_rounded, size: 18),
+                  icon: const Icon(
+                    Icons.notifications_active_rounded,
+                    size: 18,
+                  ),
                   label: Text(l10n.btnAlerts),
                 ),
               ],
@@ -162,7 +165,11 @@ class _ActiveBusHeader extends StatelessWidget {
             if (eta != null)
               Text(
                 isStale
-                    ? l10n.lastSeenAgo('${eta!.fixAge.inSeconds}s')
+                    ? l10n.lastDataSecondsAgo(
+                        eta!.fixAge.inSeconds < 0
+                            ? 0
+                            : eta!.fixAge.inSeconds,
+                      )
                     : l10n.etaMinutes(eta!.etaMinutes),
                 style: theme.textTheme.headlineSmall?.copyWith(
                   color: isStale

@@ -82,7 +82,7 @@ final timetableRepositoryProvider = Provider<TimetableRepository>((ref) {
   if (AppConstants.useFirebaseBackend) {
     return FirebaseTimetableRepository();
   }
-  return MockTimetableRepository();
+  return MockTimetableRepository(ref.watch(seedLoaderProvider));
 });
 
 final announcementRepositoryProvider = Provider<AnnouncementRepository>((ref) {

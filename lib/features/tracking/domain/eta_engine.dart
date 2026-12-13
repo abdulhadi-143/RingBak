@@ -119,9 +119,10 @@ abstract final class EtaEngine {
     required double previousSmoothedSpeedMps,
     int intermediateStops = 0,
     int dwellSecondsPerStop = defaultDwellSecondsPerStop,
+    Duration staleAfter = staleThreshold,
   }) {
     final age = nowUtc.difference(fix.timestamp);
-    final isStale = age > staleThreshold;
+    final isStale = age > staleAfter;
     final gpsQuality = isStale
         ? GpsQuality.stale
         : (fix.accuracyMeters <= 20 ? GpsQuality.good : GpsQuality.weak);
