@@ -1,0 +1,31 @@
+# Dependencies and the generated web bundle (scripts/build-web.mjs)
+node_modules/
+dist/
+
+# Generated native projects: commit android/ and ios/ themselves once
+# `npx cap add` has run and the location permissions are added, but never
+# their build outputs, copied web assets, or local machine files.
+# (The templates also ship their own .gitignore; this covers the same ground
+# from here so nothing binary slips in before those exist.)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+android/capacitor-cordova-android-plugins/
+*.apk
+*.aab
+
+ios/App/build/
+ios/App/output/
+ios/App/Pods/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/DerivedData/
+ios/capacitor-cordova-ios-plugins/
+*.ipa
+xcuserdata/

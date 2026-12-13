@@ -58,7 +58,12 @@ void main() {
 
     test('unusable route data reads as null so seed can take over', () {
       expect(RingDataParser.parseRoute('x', null), isNull);
-      expect(RingDataParser.parseRoute('x', {'directions': {}}), isNull);
+      expect(
+        RingDataParser.parseRoute('x', <String, Object?>{
+          'directions': <String, Object?>{},
+        }),
+        isNull,
+      );
       expect(
         RingDataParser.parseRoute('x', {
           'directions': {

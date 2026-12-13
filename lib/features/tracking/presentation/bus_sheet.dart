@@ -16,6 +16,7 @@ class StudentTrackingSheet extends StatelessWidget {
     required this.onOpenTimetable,
     required this.onNavigate,
     required this.onOpenAlerts,
+    this.noServiceDetail,
   });
 
   final LiveFix? activeFix;
@@ -25,6 +26,11 @@ class StudentTrackingSheet extends StatelessWidget {
   final VoidCallback onOpenTimetable;
   final VoidCallback onNavigate;
   final VoidCallback onOpenAlerts;
+
+  /// Timetable-derived line under "no Ring in service" (next departure,
+  /// no more today, or no weekend service). Null while the timetable
+  /// has not loaded, so no dangling "next trip" label is shown.
+  final String? noServiceDetail;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +46,11 @@ class StudentTrackingSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (activeFix == null)
-              _NoServiceHeader(l10n: l10n, theme: theme)
+              _NoServiceHeader(
+                l10n: l10n,
+                theme: theme,
+                detail: noServiceDetail,
+              )
             else
               _ActiveBusHeader(
                 fix: activeFix!,
@@ -85,10 +95,15 @@ class StudentTrackingSheet extends StatelessWidget {
 }
 
 class _NoServiceHeader extends StatelessWidget {
-  const _NoServiceHeader({required this.l10n, required this.theme});
+  const _NoServiceHeader({
+    required this.l10n,
+    required this.theme,
+    required this.detail,
+  });
 
   final AppLocalizations l10n;
   final ThemeData theme;
+  final String? detail;
 
   @override
   Widget build(BuildContext context) {
@@ -112,12 +127,13 @@ class _NoServiceHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.noRingInService, style: theme.textTheme.titleLarge),
-              Text(
-                l10n.nextScheduledTrip,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              if (detail != null)
+                Text(
+                  detail!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
             ],
           ),
         ),

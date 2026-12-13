@@ -8,6 +8,7 @@ import 'package:ringbak/features/map/data/maplibre_offline_manager.dart';
 import 'package:ringbak/features/map/domain/campus_route.dart';
 import 'package:ringbak/features/map/domain/campus_stop.dart';
 import 'package:ringbak/features/map/domain/university_config.dart';
+import 'package:ringbak/features/timetable/domain/timetable.dart';
 import 'package:ringbak/features/tracking/domain/live_fix.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,6 +39,10 @@ void main() {
           .overrideWith((ref, id) => Stream.value(const <CampusStop>[])),
       activeBusesProvider
           .overrideWith((ref, id) => Stream.value(const <String, LiveFix>{})),
+      // Home reads today's timetable for its no-service line; keep the
+      // test off Firebase (useFirebaseBackend defaults to true).
+      timetableListProvider
+          .overrideWith((ref, id) => Stream.value(const <Timetable>[])),
     ];
   }
 

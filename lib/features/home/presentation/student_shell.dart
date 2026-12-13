@@ -12,6 +12,8 @@ import 'package:ringbak/features/map/domain/geo_point.dart';
 import 'package:ringbak/features/map/presentation/campus_map_view.dart';
 import 'package:ringbak/features/profile/presentation/profile_screen.dart';
 import 'package:ringbak/features/settings/presentation/settings_screen.dart';
+import 'package:ringbak/features/timetable/domain/timetable.dart';
+import 'package:ringbak/features/timetable/domain/timetable_logic.dart';
 import 'package:ringbak/features/timetable/presentation/timetable_screen.dart';
 import 'package:ringbak/features/tracking/data/user_location_service.dart';
 import 'package:ringbak/features/tracking/domain/eta_engine.dart';
@@ -164,9 +166,32 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final uniId = ref.watch(authStateProvider).valueOrNull?.uniId ??
         AppConstants.defaultUniversityId;
     final configAsync = ref.watch(universityConfigProvider(uniId));
+    final timetables = ref.watch(timetableListProvider(uniId)).valueOrNull;
+
+    // Home no-service line, straight from today's timetable data:
+    // a real next departure, "no more today", or the weekend
+    // no-service state. Null until the timetable loads, and weekday
+    // times are never presented as a weekend countdown.
+    String? noServiceDetail;
+    if (timetables != null) {
+      final now = DateTime.now();
+      final dayType = TimetableLogic.defaultDayTypeForDate(now);
+      final trips = TimetableLogic.tripsForDay(timetables, dayType);
+      if (trips.isEmpty) {
+        noServiceDetail = dayType == DayType.weekend
+            ? l10n.noWeekendServiceTitle
+            : l10n.noDeparturesListedTitle;
+      } else {
+        final nextIdx = TimetableLogic.findNextTripIndex(trips, now);
+        noServiceDetail = nextIdx == null
+            ? l10n.noMoreTripsToday
+            : '${l10n.nextScheduledTrip}: ${trips[nextIdx].departureTime}';
+      }
+    }
     final routes = ref.watch(campusRoutesProvider(uniId)).valueOrNull ??
         const <CampusRoute>[];
     final allStops = ref.watch(campusStopsProvider(uniId)).valueOrNull ??
@@ -286,6 +311,7 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
                 onOpenTimetable: () => context.go(AppRoutes.studentTimetable),
                 onNavigate: () => unawaited(_loadLocation()),
                 onOpenAlerts: () {},
+                noServiceDetail: noServiceDetail,
               ),
           ],
         );

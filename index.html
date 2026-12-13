@@ -534,7 +534,7 @@
           <span class="badge" style="margin-bottom:8px">2026–2027 Eğitim Öğretim Dönemi</span>
           <h2 style="margin-bottom:6px" data-i18n="timetableTitle">Kampüs İçi Ring Saatleri</h2>
           <p class="muted" data-i18n="peakInfo">
-            <strong>07:45 – 10:00</strong> ve <strong>16:15 – 17:00</strong> arası <strong>5 dakikada bir</strong> ring seferi yapılır. Hafta sonu ve resmi tatillerde ring hizmeti yoktur.
+            <strong>07:45 – 10:00</strong> ve <strong>16:15 – 17:00</strong> arası <strong>5 dakikada bir</strong> ring seferi yapılır. Resmi tatillerde ring hizmeti yoktur. <span id="timetable-service-note"></span>
           </p>
         </div>
 
@@ -727,7 +727,8 @@
 
     // Finalized 11-stop route: loaded from RTDB, with seed/mersin.json fallback.
     let routeData = null;
-    let timetableData = null;
+    let timetableData = null; // null until RTDB/seed load finishes
+    let timetableLoadError = false;
     let liveShuttles = {};
     let selectedStop = null;
     let userLocation = null;
@@ -846,7 +847,9 @@
     let shiftSeconds = 0;
     let fixCount = 0;
     let offlineQueue = [];
-    let geoWatchId = null;
+    let geoWatchId = null; // browser watchPosition id
+    let nativeGeoWatchId = null; // Capacitor Geolocation CallbackID (string)
+    let geoWatchToken = 0; // invalidates a watch still starting when sharing stops
     let qrRendered = false;
 
     function haversineMeters(lat1, lng1, lat2, lng2) {
@@ -884,18 +887,72 @@
       const stops = routeData?.directions?.[dir]?.stops;
       return Array.isArray(stops) ? [...stops].sort((a,b) => a.order - b.order) : [];
     }
-    function scheduleFor(dir) {
-      return timetableData?.weekday?.length ? timetableData.weekday : SCHEDULE_BY_DIR[dir];
+    // Timetable data is { weekday, weekend }. Each day is either one generic
+    // "HH:MM" list (the current seed) or { dorms_to_campus, campus_to_dorms }
+    // if directional times are added later. RTDB can return lists as objects
+    // and drops empty arrays, so a missing weekend means no weekend times.
+    // No departure times are invented here: empty data is stated as no service.
+    function istanbulNowParts(now = new Date()) {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Europe/Istanbul", weekday: "short",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(now);
+      const get = t => parts.find(p => p.type === t)?.value;
+      return {
+        dayType: ["Sat", "Sun"].includes(get("weekday")) ? "weekend" : "weekday",
+        nowMin: (Number(get("hour")) % 24) * 60 + Number(get("minute"))
+      };
+    }
+    const timeToMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+    function departureTimes(raw, dir) {
+      const source = raw && !Array.isArray(raw) && typeof raw === "object" && dir in raw ? raw[dir] : raw;
+      const values = Array.isArray(source) ? source
+        : source && typeof source === "object" ? Object.values(source) : [];
+      return [...new Set(values.filter(t =>
+        typeof t === "string" && /^\d{1,2}:\d{2}$/.test(t) &&
+        Number(t.split(":")[0]) <= 23 && Number(t.split(":")[1]) <= 59
+      ))].sort((a, b) => timeToMin(a) - timeToMin(b));
+    }
+    function timetableForToday(dir = studentDir, now = new Date()) {
+      const { dayType, nowMin } = istanbulNowParts(now);
+      if (!timetableData) {
+        return { dayType, nowMin, times: [], status: timetableLoadError ? "error" : "loading" };
+      }
+      const raw = timetableData[dayType];
+      let times = departureTimes(raw, dir);
+      // The pre-existing directional list above is a weekday-only fallback for
+      // a timetable with no weekday key at all. An explicit [] means no
+      // service, and the weekend never falls back to weekday times.
+      if (!times.length && dayType === "weekday" && raw == null) {
+        times = departureTimes(SCHEDULE_BY_DIR[dir], dir);
+      }
+      return { dayType, nowMin, times, status: times.length ? "ok" : "no-service" };
+    }
+    function timetableMessage(tt) {
+      if (tt.status === "loading") return lang === "tr" ? "Sefer saatleri yükleniyor…" : "Loading timetable…";
+      if (tt.status === "error") return lang === "tr" ? "Sefer saatleri yüklenemedi." : "Timetable could not be loaded.";
+      if (tt.status === "no-service") return tt.dayType === "weekend"
+        ? (lang === "tr" ? "Hafta sonu ring seferi yoktur." : "No weekend Ring service.")
+        : (lang === "tr" ? "Bugün için sefer saati bulunmuyor." : "No departures listed for today.");
+      return "";
     }
     async function loadRouteData() {
       let seed = null;
       const loadSeed = async () => seed ??= await (await fetch("./seed/mersin.json")).json();
       try { routeData = (await get(routeRef)).val(); } catch (_) {}
       try { timetableData = (await get(timetableRef)).val(); } catch (_) {}
-      if (!routeData?.directions?.dorms_to_campus?.stops?.length || !routeData?.directions?.campus_to_dorms?.stops?.length) {
-        routeData = (await loadSeed()).routes.mersin_ciftlikkoy;
+      try {
+        if (!routeData?.directions?.dorms_to_campus?.stops?.length || !routeData?.directions?.campus_to_dorms?.stops?.length) {
+          routeData = (await loadSeed()).routes.mersin_ciftlikkoy;
+        }
+        if (!timetableData?.weekday) {
+          // Keep any weekend times RTDB already has; seed only fills the gaps.
+          const seedTimetable = (await loadSeed()).timetables.mersin_ciftlikkoy;
+          timetableData = { ...seedTimetable, ...(timetableData || {}), weekday: seedTimetable.weekday };
+        }
+      } catch (_) {
+        if (!timetableData) timetableLoadError = true;
       }
-      if (!timetableData?.weekday) timetableData = (await loadSeed()).timetables.mersin_ciftlikkoy;
       renderStops(); renderTimetable(); updateCountdownBanner();
       if (map) { renderStopMarkers(); drawRouteLine(); }
     }
@@ -961,29 +1018,22 @@
 
     function updateCountdownBanner() {
       const el = document.getElementById("next-countdown-line");
-      const now = new Date();
-      const dayStr = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Istanbul", weekday: "short" }).format(now);
-      if (dayStr === "Sat" || dayStr === "Sun") {
-        el.textContent = lang === "tr" ? "Hafta sonu ring seferi yoktur." : "No weekend Ring service.";
+      const tt = timetableForToday(studentDir);
+      if (tt.status !== "ok") { // loading, load error, or no times today (e.g. weekend: [])
+        el.textContent = timetableMessage(tt);
         return;
       }
+      const nowMin = tt.nowMin;
 
-      const [hh, mm] = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/Istanbul",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-      }).format(now).split(":").map(Number);
-      const nowMin = hh * 60 + mm;
-
-      if ((nowMin >= 465 && nowMin <= 600) || (nowMin >= 975 && nowMin <= 1020)) {
+      // The 5-minute peak and the exam-week note below are the pre-existing
+      // weekday timetable text; they never override weekend times from data.
+      if (tt.dayType === "weekday" && ((nowMin >= 465 && nowMin <= 600) || (nowMin >= 975 && nowMin <= 1020))) {
         el.textContent = lang === "tr" ? "⚡ Yoğun Saat: Her 5 dakikada bir Ring" : "⚡ Peak Hours: Ring every 5 minutes";
         return;
       }
 
-      for (const t of scheduleFor(studentDir)) {
-        const [th, tm] = t.split(":").map(Number);
-        const tMin = th * 60 + tm;
+      for (const t of tt.times) {
+        const tMin = timeToMin(t);
         if (tMin >= nowMin) {
           el.textContent = lang === "tr"
             ? `🕒 Sonraki kalkış: ${t} (${tMin - nowMin} dk kaldı)`
@@ -992,9 +1042,9 @@
         }
       }
 
-      el.textContent = nowMin > 1020
+      el.textContent = tt.dayType === "weekday" && nowMin > 1020
         ? (lang === "tr" ? "📚 Vize/Final dönemi ise 17:00–24:00 (30 dk'da bir KYK ↔ Kütüphane)" : "📚 Exam weeks: 17:00–24:00 (every 30 min)")
-        : (lang === "tr" ? "İlk sefer 07:45'te başlar." : "First shuttle starts at 07:45.");
+        : (lang === "tr" ? "Bugünkü son sefer geçti." : "The last departure today has passed.");
     }
 
     window.toggleQrCode = () => {
@@ -1054,25 +1104,28 @@
         ? (lang === "tr" ? "YURTLAR → KAMPÜS" : "DORMS → CAMPUS")
         : (lang === "tr" ? "KAMPÜS → YURTLAR" : "CAMPUS → DORMS");
 
-      const nowParts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/Istanbul",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-      }).format(new Date()).split(":");
-      const nowMin = Number(nowParts[0]) * 60 + Number(nowParts[1]);
+      const tt = timetableForToday(studentDir);
+      document.getElementById("timetable-service-note").textContent = tt.dayType === "weekend"
+        ? (lang === "tr" ? "Bugün hafta sonu." : "Today is the weekend.")
+        : (lang === "tr" ? "Bugün hafta içi." : "Today is a weekday.");
+      if (tt.status !== "ok") { // never a blank list: loading, error, or no service today
+        container.innerHTML = `<div class="list-item"><span>${escapeHtml(timetableMessage(tt))}</span></div>`;
+        return;
+      }
 
       let highlighted = false;
-      container.innerHTML = scheduleFor(studentDir).map((timeStr) => {
-        const [h, m] = timeStr.split(":").map(Number);
-        const mins = h * 60 + m;
+      const rows = tt.times.map((timeStr) => {
         let cls = "list-item";
-        if (!highlighted && mins >= nowMin) {
+        if (!highlighted && timeToMin(timeStr) >= tt.nowMin) {
           cls += " next-trip";
           highlighted = true;
         }
-        return `<div class="${cls}"><span>${header.textContent}</span><strong>${timeStr}</strong></div>`;
-      }).join("");
+        return `<div class="${cls}"><span>${escapeHtml(header.textContent)}</span><strong>${escapeHtml(timeStr)}</strong></div>`;
+      });
+      if (!highlighted) {
+        rows.push(`<div class="list-item"><span>${lang === "tr" ? "Bugünkü son sefer geçti." : "The last departure today has passed."}</span></div>`);
+      }
+      container.innerHTML = rows.join("");
     }
 
     function initMaps() {
@@ -1236,19 +1289,33 @@
       toastTimer = setTimeout(() => { el.classList.remove("show"); }, 2600);
     }
 
-    // GPS, plainly: this repo has NO Capacitor project (no capacitor.config, android/
-    // or ios/, and no @capacitor/geolocation dependency), so nothing native is bundled
-    // or tested here. This is a runtime-only hook: if this PWA is later wrapped in a
-    // Capacitor iOS/Android shell that installs/registers @capacitor/geolocation, the
-    // plugin appears as window.Capacitor.Plugins.Geolocation and is used (with its
-    // checkPermissions/requestPermissions flow). In a normal browser window.Capacitor
-    // is absent or non-native, so navigator.geolocation below is what actually runs.
-    async function getUserLocation() {
+    // GPS: the capacitor/ shell installs @capacitor/geolocation, but this page
+    // has no bundler, so it cannot `import { Geolocation }`. The native bridge
+    // injects window.Capacitor and the plugin headers; Plugins.Geolocation is
+    // only populated by registerPlugin("Geolocation") -- the same call the
+    // @capacitor/geolocation package itself makes. In a normal browser
+    // window.Capacitor is absent, so navigator.geolocation is what runs.
+    function nativeGeolocation() {
       const cap = window.Capacitor;
-      const geo = cap?.Plugins?.Geolocation;
-      if (geo && cap.isNativePlatform?.()) {
-        let perm = await geo.checkPermissions().catch(() => null);
-        if (perm && perm.location !== "granted") perm = await geo.requestPermissions().catch(() => perm);
+      if (!cap?.isNativePlatform?.()) return null;
+      if (cap.isPluginAvailable && !cap.isPluginAvailable("Geolocation")) return null;
+      return cap.Plugins?.Geolocation || cap.registerPlugin?.("Geolocation") || null;
+    }
+    async function ensureNativeLocationPermission(geo) {
+      // checkPermissions throws if system location services are disabled.
+      // Approximate (coarseLocation) still counts: accuracy is reported per fix.
+      let perm = await geo.checkPermissions();
+      if (perm.location !== "granted" && perm.coarseLocation !== "granted") {
+        perm = await geo.requestPermissions({ permissions: ["location"] });
+      }
+      if (perm.location !== "granted" && perm.coarseLocation !== "granted") {
+        throw new Error("Location permission denied");
+      }
+    }
+    async function getUserLocation() {
+      const geo = nativeGeolocation();
+      if (geo) {
+        await ensureNativeLocationPermission(geo);
         const pos = await geo.getCurrentPosition({ enableHighAccuracy: true, timeout: 8000 });
         return { lat: pos.coords.latitude, lng: pos.coords.longitude };
       }
@@ -1342,55 +1409,85 @@
       }
     };
 
-    window.toggleLiveShare = () => {
+    window.toggleLiveShare = async () => {
       haptic(18);
       if (isSharing) {
         stopLiveShare();
         showToast(lang === "tr" ? "⏹ Konum paylaşımı durduruldu" : "⏹ Location sharing stopped");
       } else {
-        startLiveShare();
+        await startLiveShare();
         if (isSharing) showToast(lang === "tr" ? "📡 Canlı konum paylaşımı aktif" : "📡 Live location sharing active", "success");
       }
     };
 
-    function startLiveShare() {
+    async function startLiveShare() {
       const gpsErr = document.getElementById("gps-error");
-      if (!navigator.geolocation) {
+      const geo = nativeGeolocation();
+      if (!geo && !navigator.geolocation) {
         gpsErr.textContent = "GPS not supported in this browser.";
         gpsErr.style.display = "block";
         return;
       }
       gpsErr.style.display = "none";
+      const token = ++geoWatchToken;
       isSharing = true;
       anchorFix = null;
       smoothedBearing = null;
       updateShareUi();
 
+      const onPosition = (pos) => {
+        if (!pos || !isSharing || token !== geoWatchToken) return;
+        updateAutoDirection(pos.coords.latitude, pos.coords.longitude);
+        publishFix({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          speed: (pos.coords.speed || 0) * 3.6, // km/h
+          heading: pos.coords.heading || 0,
+          accuracy: pos.coords.accuracy || 10,
+          direction: driverDir,
+          ts: Date.now()
+        });
+      };
+      const onError = (err) => {
+        if (token !== geoWatchToken) return;
+        gpsErr.textContent = err?.message || String(err);
+        gpsErr.style.display = "block";
+      };
+
+      if (geo) {
+        // @capacitor/geolocation: watchPosition(options, (position, err) => ...)
+        // resolves to a string CallbackID for clearWatch({ id }). Foreground
+        // only -- the plugin does not provide background geolocation.
+        try {
+          await ensureNativeLocationPermission(geo);
+          if (token !== geoWatchToken || !isSharing) return; // stopped at the prompt
+          const id = await geo.watchPosition(
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 3000, interval: 3000, minimumUpdateInterval: 1000 },
+            (pos, err) => err ? onError(err) : onPosition(pos)
+          );
+          if (token !== geoWatchToken || !isSharing) { await geo.clearWatch({ id }).catch(() => {}); return; }
+          nativeGeoWatchId = id;
+        } catch (e) {
+          if (token === geoWatchToken) { onError(e); stopLiveShare(); }
+        }
+        return;
+      }
       geoWatchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          updateAutoDirection(pos.coords.latitude, pos.coords.longitude);
-          publishFix({
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            speed: (pos.coords.speed || 0) * 3.6, // km/h
-            heading: pos.coords.heading || 0,
-            accuracy: pos.coords.accuracy || 10,
-            direction: driverDir,
-            ts: Date.now()
-          });
-        },
-        (err) => {
-          gpsErr.textContent = err.message;
-          gpsErr.style.display = "block";
-        },
+        onPosition, onError,
         { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
       );
     }
 
     function stopLiveShare() {
+      geoWatchToken++; // a watch still starting must not go live after this
       isSharing = false;
       shiftSeconds = 0;
       document.getElementById("shift-timer").textContent = "00:00";
+      if (nativeGeoWatchId !== null) {
+        const id = nativeGeoWatchId;
+        nativeGeoWatchId = null;
+        nativeGeolocation()?.clearWatch({ id }).catch(() => {});
+      }
       if (geoWatchId !== null && navigator.geolocation) {
         navigator.geolocation.clearWatch(geoWatchId);
         geoWatchId = null;
@@ -1563,7 +1660,8 @@
       updateCountdownBanner();
     }
 
-    if ("serviceWorker" in navigator) {
+    // No service worker in the Capacitor shell: assets are bundled with the app.
+    if ("serviceWorker" in navigator && !window.Capacitor?.isNativePlatform?.()) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
     initMaps();

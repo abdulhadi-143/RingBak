@@ -30,6 +30,63 @@ void main() {
       );
     });
 
+    test('tripsForDay is empty for absent or empty weekend data', () {
+      const weekdayOnly = [
+        Timetable(
+          id: 'w',
+          routeId: 'mersin',
+          dayType: DayType.weekday,
+          departureTimes: ['07:30'],
+        ),
+      ];
+      // Parser drops `weekend: []`: no weekend table at all.
+      expect(TimetableLogic.tripsForDay(weekdayOnly, DayType.weekend), isEmpty);
+      // A weekend table that exists but carries no usable times.
+      expect(
+        TimetableLogic.tripsForDay(
+          const [
+            ...weekdayOnly,
+            Timetable(
+              id: 'we',
+              routeId: 'mersin',
+              dayType: DayType.weekend,
+              departureTimes: ['', '  '],
+            ),
+          ],
+          DayType.weekend,
+        ),
+        isEmpty,
+      );
+      expect(TimetableLogic.tripsForDay(const [], DayType.weekend), isEmpty);
+    });
+
+    test('tripsForDay returns weekend times once the data has them', () {
+      final trips = TimetableLogic.tripsForDay(
+        const [
+          Timetable(
+            id: 'we-empty',
+            routeId: 'mersin',
+            dayType: DayType.weekend,
+            departureTimes: [],
+          ),
+          Timetable(
+            id: 'we',
+            routeId: 'mersin',
+            dayType: DayType.weekend,
+            departureTimes: ['09:00', '11:00'],
+          ),
+          Timetable(
+            id: 'w',
+            routeId: 'mersin',
+            dayType: DayType.weekday,
+            departureTimes: ['07:30'],
+          ),
+        ],
+        DayType.weekend,
+      );
+      expect(trips.map((t) => t.departureTime), ['09:00', '11:00']);
+    });
+
     test('resolves weekday vs weekend day types', () {
       expect(
         TimetableLogic.defaultDayTypeForDate(DateTime(2026, 12, 4)), // Friday

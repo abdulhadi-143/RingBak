@@ -35,6 +35,27 @@ abstract final class TimetableLogic {
     return null;
   }
 
+  /// Departures listed for [dayType], straight from the data.
+  ///
+  /// Empty when no table for that day exists at all (the parser drops
+  /// an empty `weekend: []`) and also when a table exists but carries
+  /// no times, so callers show one honest no-service state instead of
+  /// a blank list. A later table with real times wins over an empty
+  /// earlier one, and another day's times are never borrowed.
+  static List<TripEntry> tripsForDay(
+    List<Timetable> tables,
+    DayType dayType,
+  ) {
+    for (final table in tables) {
+      if (table.dayType != dayType) continue;
+      final times =
+          table.departureTimes.where((t) => t.trim().isNotEmpty).toList();
+      if (times.isEmpty) continue;
+      return times.map((t) => TripEntry(departureTime: t)).toList();
+    }
+    return const <TripEntry>[];
+  }
+
   static DayType defaultDayTypeForDate(DateTime date) {
     if (date.weekday == DateTime.saturday || date.weekday == DateTime.sunday) {
       return DayType.weekend;

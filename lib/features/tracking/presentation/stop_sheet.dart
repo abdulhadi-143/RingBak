@@ -4,12 +4,25 @@ import 'package:ringbak/core/theme/app_theme.dart';
 import 'package:ringbak/features/map/domain/campus_stop.dart';
 import 'package:ringbak/features/tracking/domain/ring_telemetry.dart';
 import 'package:ringbak/l10n/app_localizations.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+/// Opens [url] outside the app; returns whether anything handled it.
+/// Injectable so widget tests never touch a real platform channel.
+typedef ExternalUrlLauncher = Future<bool> Function(Uri url);
+
+Future<bool> _launchExternal(Uri url) {
+  return launchUrl(url, mode: LaunchMode.externalApplication);
+}
 
 /// Stop card shown when a stop marker or list item is tapped: live
 /// approaching status plus walking distance and map links.
 ///
-/// There is no `url_launcher` in the app, so the Google / Apple Maps
-/// walking links are copied to the clipboard instead of opened.
+/// The Google / Apple Maps buttons open walking directions in the
+/// external maps app (or browser). If nothing can open the link, the
+/// same link is copied to the clipboard instead, so the tap is never
+/// a dead end. No `canLaunchUrl` pre-check: it needs per-scheme
+/// Android `<queries>` / iOS `LSApplicationQueriesSchemes` entries
+/// and can say no for https links that would in fact open.
 class StopSheet extends StatelessWidget {
   const StopSheet({
     super.key,
@@ -19,6 +32,7 @@ class StopSheet extends StatelessWidget {
     required this.locationLoading,
     required this.onGetLocation,
     required this.onClose,
+    this.launchExternalUrl = _launchExternal,
   });
 
   final CampusStop stop;
@@ -27,12 +41,27 @@ class StopSheet extends StatelessWidget {
   final bool locationLoading;
   final VoidCallback onGetLocation;
   final VoidCallback onClose;
+  final ExternalUrlLauncher launchExternalUrl;
 
-  Future<void> _copyLink(BuildContext context, String url) async {
+  Future<void> _openMaps(BuildContext context, String url) async {
+    final uri = Uri.tryParse(url);
+    var opened = false;
+    if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+      try {
+        opened = await launchExternalUrl(uri);
+      } on Object {
+        // PlatformException / MissingPluginException (no handler, no
+        // plugin on this platform): fall through to the copy below.
+        opened = false;
+      }
+    }
+    if (opened) return;
     await Clipboard.setData(ClipboardData(text: url));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).mapsLinkCopied)),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).mapsOpenFailedLinkCopied),
+      ),
     );
   }
 
@@ -115,14 +144,14 @@ class StopSheet extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: () => _copyLink(context, walkInfo.googleMapsUrl),
+                    onPressed: () => _openMaps(context, walkInfo.googleMapsUrl),
                     icon: const Icon(Icons.map_rounded, size: 18),
-                    label: Text(l10n.copyGoogleMapsLink),
+                    label: Text(l10n.openGoogleMaps),
                   ),
                   OutlinedButton.icon(
-                    onPressed: () => _copyLink(context, walkInfo.appleMapsUrl),
+                    onPressed: () => _openMaps(context, walkInfo.appleMapsUrl),
                     icon: const Icon(Icons.map_outlined, size: 18),
-                    label: Text(l10n.copyAppleMapsLink),
+                    label: Text(l10n.openAppleMaps),
                   ),
                 ],
               ),
