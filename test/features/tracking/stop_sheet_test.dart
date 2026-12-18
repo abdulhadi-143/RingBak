@@ -21,7 +21,7 @@ void main() {
   );
   const status = ApproachingRingStatus(
     state: ApproachingRingState.idle,
-    label: 'Bekleniyor',
+    label: 'Sonraki sefer',
     meters: null,
     etaMinutes: null,
     ringRadiusMeters: 60,
@@ -89,7 +89,7 @@ void main() {
       },
     );
 
-    await tester.tap(find.text('Open in Google Maps'));
+    await tester.tap(find.text('Directions · Google Maps'));
     await tester.pumpAndSettle();
 
     expect(launched, [Uri.parse(googleUrl)]);
@@ -114,7 +114,7 @@ void main() {
       },
     );
 
-    await tester.tap(find.text('Open in Apple Maps'));
+    await tester.tap(find.text('Directions · Apple Maps'));
     await tester.pumpAndSettle();
 
     expect(launched, [Uri.parse(appleUrl)]);
@@ -126,7 +126,7 @@ void main() {
     final platformCalls = capturePlatformCalls(tester);
     await pumpSheet(tester, launcher: (url) async => false);
 
-    await tester.tap(find.text('Open in Google Maps'));
+    await tester.tap(find.text('Directions · Google Maps'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -152,7 +152,7 @@ void main() {
           throw PlatformException(code: 'ACTIVITY_NOT_FOUND'),
     );
 
-    await tester.tap(find.text('Open in Apple Maps'));
+    await tester.tap(find.text('Directions · Apple Maps'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 

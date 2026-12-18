@@ -34,7 +34,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
             child: Text(l10n.cancel),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppTheme.dangerRed),
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.foreground(context)),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.confirm),
           ),
@@ -103,8 +103,8 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.dangerRed,
-                foregroundColor: Colors.white,
+                backgroundColor: AppTheme.foreground(context),
+                foregroundColor: Theme.of(context).colorScheme.surface,
               ),
               onPressed: _confirmEmergencyBroadcast,
               icon: const Icon(Icons.warning_rounded),
@@ -201,7 +201,7 @@ class _StopsEditorPanel extends StatelessWidget {
           return ListTile(
             leading: Icon(
               s.isPlaced ? Icons.location_on_rounded : Icons.edit_location_alt_rounded,
-              color: s.isPlaced ? AppTheme.successGreen : AppTheme.universityOrange,
+              color: s.isPlaced ? AppTheme.foreground(context) : AppTheme.foreground(context),
             ),
             title: Text(s.localizedName(Localizations.localeOf(context).languageCode)),
             subtitle: Text('${s.id} • $locText'),

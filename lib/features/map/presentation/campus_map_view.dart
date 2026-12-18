@@ -80,8 +80,14 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
     super.dispose();
   }
 
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  String get _inkHex => _isDark ? '#EEF2F5' : '#0F1419';
+  String get _paperHex => _isDark ? '#0B0E12' : '#FFFFFF';
+  String get _brandHex => _isDark ? '#2E7BC4' : '#0F4C81';
+  String get _signalHex => _isDark ? '#FF6B35' : '#FF5A1F';
+
   String _currentSignature() {
-    final buffer = StringBuffer();
+    final buffer = StringBuffer(_isDark ? 'dark;' : 'light;');
     for (final route in widget.routes) {
       buffer.write('${route.id};');
     }
@@ -146,10 +152,10 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
           CircleOptions(
             geometry: LatLng(selected.lat, selected.lng),
             circleRadius: 20,
-            circleColor: '#F47920',
-            circleOpacity: 0.18,
-            circleStrokeWidth: 2.5,
-            circleStrokeColor: '#F47920',
+            circleColor: _signalHex,
+            circleOpacity: 0.16,
+            circleStrokeWidth: 3,
+            circleStrokeColor: _signalHex,
           ),
         );
       }
@@ -161,9 +167,11 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
           CircleOptions(
             geometry: LatLng(loc.lat, loc.lng),
             circleRadius: 11,
-            circleColor: '#F47920',
+            circleColor: widget.selectedStop?.id == stop.id
+                ? _signalHex
+                : _brandHex,
             circleStrokeWidth: 2,
-            circleStrokeColor: '#FFFFFF',
+            circleStrokeColor: _paperHex,
           ),
         );
         _stopByCircleId[circle.id] = stop;
@@ -172,8 +180,8 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
             SymbolOptions(
               geometry: LatLng(loc.lat, loc.lng),
               textField: '${stop.order}',
-              textSize: 12,
-              textColor: '#FFFFFF',
+              textSize: 11,
+              textColor: _paperHex,
             ),
           );
           _stopBySymbolId[symbol.id] = stop;
@@ -185,9 +193,9 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
           CircleOptions(
             geometry: LatLng(user.lat, user.lng),
             circleRadius: 8,
-            circleColor: '#2563EB',
-            circleStrokeWidth: 2.5,
-            circleStrokeColor: '#FFFFFF',
+            circleColor: _paperHex,
+            circleStrokeWidth: 3,
+            circleStrokeColor: _inkHex,
           ),
         );
       }
@@ -196,20 +204,35 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
         await controller.addCircle(
           CircleOptions(
             geometry: LatLng(fix.lat, fix.lng),
-            circleRadius: 10,
-            circleColor: '#182958',
-            circleStrokeWidth: 2.5,
-            circleStrokeColor: '#FFFFFF',
+            circleRadius: 12,
+            circleColor: _inkHex,
+            circleStrokeWidth: 2,
+            circleStrokeColor: _paperHex,
           ),
         );
         await controller.addSymbol(
           SymbolOptions(
             geometry: LatLng(fix.lat, fix.lng),
-            textField: 'R',
-            textSize: 12,
-            textColor: '#FFFFFF',
+            textField: 'R1',
+            textSize: 10,
+            textColor: _paperHex,
           ),
         );
+        // Live dot: signal only while telemetry is fresh.
+        final ageSeconds = DateTime.now()
+                .difference(fix.timestamp)
+                .inSeconds;
+        if (ageSeconds >= 0 && ageSeconds <= 180) {
+          await controller.addCircle(
+            CircleOptions(
+              geometry: LatLng(fix.lat, fix.lng),
+              circleRadius: 4,
+              circleColor: _signalHex,
+              circleStrokeWidth: 1.5,
+              circleStrokeColor: _paperHex,
+            ),
+          );
+        }
       }
       _syncPulseTimer();
     } catch (_) {
@@ -233,7 +256,7 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
       await controller.addLine(
         LineOptions(
           geometry: [LatLng(from.lat, from.lng), LatLng(to.lat, to.lng)],
-          lineColor: '#2563EB',
+          lineColor: _brandHex,
           lineWidth: 3.5,
           lineOpacity: 0.9,
         ),
@@ -412,22 +435,22 @@ class _SurveyPendingPlaceholder extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.map_outlined,
                     size: 40,
-                    color: AppTheme.universityOrange,
+                    color: AppTheme.foreground(context),
                   ),
                   const SizedBox(height: 12),
                   Text(
                     universityName,
-                    style: theme.textTheme.titleLarge,
+                    style: theme.textTheme.displaySmall,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     l10n.mapSurveyPendingTitle,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: AppTheme.universityOrange,
+                      color: AppTheme.foreground(context),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -465,19 +488,19 @@ class _OfflineBanner extends StatelessWidget {
     final theme = Theme.of(context);
 
     final (label, color) = switch (state.status) {
-      OfflineMapStatus.ready => (l10n.offlineMapReady, AppTheme.successGreen),
+      OfflineMapStatus.ready => (l10n.offlineMapReady, AppTheme.foreground(context)),
       OfflineMapStatus.downloading => (
           l10n.offlineMapDownloading,
-          AppTheme.universityNavy,
+          AppTheme.foreground(context),
         ),
-      OfflineMapStatus.error => (l10n.offlineMapError, AppTheme.dangerRed),
+      OfflineMapStatus.error => (l10n.offlineMapError, AppTheme.foreground(context)),
       OfflineMapStatus.notDownloaded => (
           l10n.offlineMapNeedsDownload,
-          AppTheme.universityOrange,
+          AppTheme.foreground(context),
         ),
       OfflineMapStatus.unavailablePendingSurvey => (
           l10n.mapSurveyPendingTitle,
-          AppTheme.warningAmber,
+          AppTheme.foreground(context),
         ),
     };
 
@@ -528,11 +551,17 @@ class _MapControlButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton.small(
-      heroTag: null,
-      tooltip: tooltip,
-      onPressed: onPressed,
-      child: Icon(icon),
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surface,
+      shape: CircleBorder(
+        side: BorderSide(color: theme.colorScheme.outline),
+      ),
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        icon: Icon(icon, size: 18),
+      ),
     );
   }
 }

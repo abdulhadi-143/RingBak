@@ -25,8 +25,8 @@ class ProfileScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          l10n.favoriteStops,
-          style: Theme.of(context).textTheme.titleLarge,
+          l10n.favoriteStops.toUpperCase(),
+          style: Theme.of(context).textTheme.displaySmall,
         ),
         const SizedBox(height: 8),
         if (favorites.isEmpty)

@@ -89,26 +89,20 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                             width: 44,
                             height: 44,
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  AppTheme.universityNavy,
-                                  AppTheme.universityOrange,
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(14),
+                              color: AppTheme.foreground(context),
+                              borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.directions_bus_rounded,
-                              color: Colors.white,
+                              color: theme.colorScheme.surface,
                             ),
                           ),
                           const SizedBox(width: 12),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(l10n.appName, style: theme.textTheme.titleLarge),
+                              Text(l10n.appName.toUpperCase(),
+                                  style: theme.textTheme.titleLarge),
                               Text(
                                 l10n.appTagline,
                                 style: theme.textTheme.labelSmall?.copyWith(
@@ -146,13 +140,13 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.universityOrange.withValues(alpha: 0.14),
+                            color: AppTheme.foreground(context).withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             l10n.demoModeBadge,
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: AppTheme.universityOrange,
+                              color: AppTheme.foreground(context),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -173,7 +167,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                   _RoleCard(
                     key: const ValueKey('role_card_student'),
                     icon: Icons.school_rounded,
-                    accentColor: AppTheme.universityNavy,
+                    accentColor: AppTheme.foreground(context),
                     title: l10n.roleStudentTitle,
                     subtitle: l10n.roleStudentSubtitle,
                     enabled: !_isBusy,
@@ -183,7 +177,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                   _RoleCard(
                     key: const ValueKey('role_card_driver'),
                     icon: Icons.drive_eta_rounded,
-                    accentColor: AppTheme.universityOrange,
+                    accentColor: AppTheme.foreground(context),
                     title: l10n.roleDriverTitle,
                     subtitle: l10n.roleDriverSubtitle,
                     enabled: !_isBusy,
@@ -225,7 +219,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                               Text(
                                 _errorText!,
                                 style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: AppTheme.dangerRed,
+                                  color: AppTheme.foreground(context),
                                 ),
                               ),
                             ],

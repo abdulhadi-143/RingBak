@@ -104,7 +104,7 @@ class _DriverScreenState extends ConsumerState<DriverScreen> {
           children: [
             if (shift.hasRecoverableShift)
               Card(
-                color: AppTheme.warningAmber.withValues(alpha: 0.14),
+                color: AppTheme.foreground(context).withValues(alpha: 0.14),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -187,8 +187,8 @@ class _DriverScreenState extends ConsumerState<DriverScreen> {
                         Expanded(
                           child: FilledButton.icon(
                             style: FilledButton.styleFrom(
-                              backgroundColor: AppTheme.dangerRed,
-                              foregroundColor: Colors.white,
+                              backgroundColor: AppTheme.foreground(context),
+                              foregroundColor: Theme.of(context).colorScheme.surface,
                             ),
                             onPressed:
                                 shift.canFinish ? controller.finishShift : null,
@@ -213,7 +213,7 @@ class _DriverScreenState extends ConsumerState<DriverScreen> {
                       value: '${shift.sentCount} fix',
                       icon: Icons.gps_fixed_rounded,
                       color: shift.status == ShiftStatus.active
-                          ? AppTheme.successGreen
+                          ? AppTheme.foreground(context)
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                     const Divider(),
@@ -226,8 +226,8 @@ class _DriverScreenState extends ConsumerState<DriverScreen> {
                           ? Icons.wifi_rounded
                           : Icons.wifi_off_rounded,
                       color: shift.isOnline
-                          ? AppTheme.successGreen
-                          : AppTheme.warningAmber,
+                          ? AppTheme.foreground(context)
+                          : AppTheme.foreground(context),
                     ),
                     const Divider(),
                     _StatusRow(
@@ -235,7 +235,7 @@ class _DriverScreenState extends ConsumerState<DriverScreen> {
                       value: '${shift.queuedCount}',
                       icon: Icons.cloud_upload_rounded,
                       color: shift.queuedCount > 0
-                          ? AppTheme.universityOrange
+                          ? AppTheme.foreground(context)
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                     const Divider(),

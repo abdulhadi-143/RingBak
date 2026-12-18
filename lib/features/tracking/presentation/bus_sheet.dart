@@ -113,12 +113,12 @@ class _NoServiceHeader extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: AppTheme.warningAmber.withValues(alpha: 0.14),
+            color: AppTheme.foreground(context).withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.directions_bus_outlined,
-            color: AppTheme.warningAmber,
+            color: theme.colorScheme.onSurface,
           ),
         ),
         const SizedBox(width: 12),
@@ -126,7 +126,8 @@ class _NoServiceHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.noRingInService, style: theme.textTheme.titleLarge),
+              Text(l10n.noRingInService.toUpperCase(),
+                  style: theme.textTheme.displaySmall),
               if (detail != null)
                 Text(
                   detail!,
@@ -190,7 +191,7 @@ class _ActiveBusHeader extends StatelessWidget {
                 style: theme.textTheme.headlineSmall?.copyWith(
                   color: isStale
                       ? theme.colorScheme.onSurfaceVariant
-                      : AppTheme.universityOrange,
+                      : theme.colorScheme.onSurface,
                 ),
               ),
           ],
@@ -221,19 +222,19 @@ class _RecommendationChip extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final (color, icon, title, body) = switch (rec.type) {
       RecommendationType.wait => (
-          AppTheme.successGreen,
+          AppTheme.foreground(context),
           Icons.hourglass_bottom_rounded,
           l10n.recWaitTitle,
           l10n.recWaitBody(rec.waitMinutes),
         ),
       RecommendationType.walk => (
-          AppTheme.warningAmber,
+          AppTheme.foreground(context),
           Icons.directions_walk_rounded,
           l10n.recWalkTitle,
           l10n.recWalkBody,
         ),
       RecommendationType.publicTransport => (
-          AppTheme.dangerRed,
+          AppTheme.foreground(context),
           Icons.commute_rounded,
           l10n.recPublicTitle,
           l10n.recPublicBody,

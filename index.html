@@ -4,48 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RingBak — Mersin Üniversitesi Çiftlikköy</title>
-  <meta name="theme-color" content="#182958" />
+  <meta name="theme-color" content="#F4F1EA" />
+  <meta property="og:title" content="RingBak — Mersin Üniversitesi Çiftlikköy" />
+  <meta property="og:description" content="Canlı ring takibi: 11 durak, canlı konum ve sefer saatleri." />
+  <meta property="og:image" content="images/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=2" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=2" />
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
+    /* Editorial transit system (pack): warm paper, cobalt brand,
+       transit-orange ONLY for live telemetry / approaching ring. */
     :root {
-      --navy: #182958;
-      --orange: #F47920;
-      --orange-soft: rgba(244, 121, 32, 0.14);
-      --success: #16A34A;
-      --success-soft: rgba(22, 163, 74, 0.14);
-      --warning: #F59E0B;
-      --warning-soft: rgba(245, 158, 11, 0.14);
-      --danger: #DC2626;
-      --danger-soft: rgba(220, 38, 38, 0.14);
-
-      --bg: #FFFFFF;
-      --surface: #F8FAFC;
-      --card: #FFFFFF;
-      --border: #E2E8F0;
-      --text: #0F172A;
-      --muted: #64748B;
-      --shadow: 0 12px 32px rgba(24, 41, 88, 0.08);
-      --radius: 20px;
+      --paper: #F4F1EA; --ink: #0F1419; --brand: #0F4C81; --signal: #FF5A1F;
+      --bg: #F4F1EA; --surface: #FFFFFF; --card: #FFFFFF;
+      --border: rgba(15, 20, 25, 0.14); --text: #0F1419;
+      --muted: rgba(15, 20, 25, 0.60); --shadow: none; --radius: 14px;
+      --glass: rgba(255,255,255,0.78);
     }
 
     [data-theme="dark"] {
-      --bg: #0B0F14;
-      --surface: #131922;
-      --card: #131922;
-      --border: #1F2937;
-      --text: #F8FAFC;
-      --muted: #94A3B8;
-      --shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      --paper: #EEF2F5; --ink: #0B0E12; --brand: #2E7BC4; --signal: #FF6B35;
+      --bg: #0B0E12; --surface: #131820; --card: #131820;
+      --border: rgba(238, 242, 245, 0.16); --text: #EEF2F5;
+      --muted: rgba(238, 242, 245, 0.60); --shadow: none;
+      --glass: rgba(19,24,32,0.78);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -83,15 +74,16 @@
       width: 42px;
       height: 42px;
       border-radius: 13px;
-      background: linear-gradient(135deg, var(--navy), var(--orange));
-      color: #fff;
+      background: var(--brand);
+      color: #FFFFFF;
+      border-radius: 12px;
       display: grid;
       place-items: center;
-      box-shadow: 0 6px 16px rgba(24, 41, 88, 0.25);
     }
 
-    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.4px; }
-    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .brand-title, .card h2, .screen h2, .sheet-eta, .back-plane, .hero-title, .stop-num, .stop-eta { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: -0.05em; text-transform: uppercase; }
+    .brand-sub { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 
     .controls { display: flex; align-items: center; gap: 6px; }
 
@@ -99,7 +91,7 @@
       display: inline-flex;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 999px;
       padding: 2px;
     }
 
@@ -115,13 +107,12 @@
       cursor: pointer;
     }
 
-    .pill-btn.active { background: var(--navy); color: #fff; }
-    [data-theme="dark"] .pill-btn.active { background: var(--orange); color: #111827; }
+    .pill-btn.active { background: var(--brand); color: #FFFFFF; }
 
     .icon-btn {
       height: 34px;
       padding: 0 10px;
-      border-radius: 11px;
+      border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -138,50 +129,68 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 13px;
+      padding: 8px 2px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
     }
 
     .dir-switcher {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--surface);
-      padding: 5px;
-      border-radius: 16px;
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 999px;
       border: 1px solid var(--border);
+      position: relative;
+      z-index: 20;
+      margin: 0 10px -24px;
     }
+    /* Driver console switcher sits in-flow, not over a map. */
+    .card .dir-switcher { margin: 0 0 14px; }
 
     .dir-btn {
       border: none;
-      border-radius: 12px;
-      padding: 10px 8px;
+      border-radius: 999px;
+      padding: 11px 8px;
       font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 800;
       cursor: pointer;
       background: transparent;
       color: var(--muted);
       transition: all 0.2s ease;
     }
 
-    .dir-btn.active {
-      background: var(--navy);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(24, 41, 88, 0.22);
-    }
-    [data-theme="dark"] .dir-btn.active { background: var(--orange); color: #111827; }
+    .dir-btn.active { background: var(--brand); color: #FFFFFF; }
 
+    /* THREE PLANES: back display type / middle map / top pills+sheet */
+    .map-stage { position: relative; padding-top: 34px; }
+    .back-plane {
+      position: absolute; top: -6px; left: -4px; right: 0; z-index: 0;
+      font-size: clamp(72px, 22vw, 118px); font-weight: 800;
+      letter-spacing: -0.06em; line-height: 0.85; text-transform: uppercase;
+      color: var(--text); opacity: 0.10; pointer-events: none;
+      white-space: nowrap; overflow: hidden; user-select: none;
+    }
+    .back-plane-sub {
+      position: absolute; top: 6px; right: 2px; z-index: 0;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--muted); pointer-events: none;
+    }
     .map-wrapper {
       position: relative;
-      height: 270px;
+      z-index: 1;
+      height: 330px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
       overflow: hidden;
-      box-shadow: var(--shadow);
       background: var(--surface);
     }
 
@@ -191,7 +200,7 @@
 
     .map-overlay-top {
       position: absolute;
-      top: 10px;
+      top: 36px;
       left: 10px;
       right: 10px;
       z-index: 10;
@@ -203,31 +212,36 @@
 
     .glass-chip {
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--navy);
+      padding: 6px 11px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--text);
       display: inline-flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
     }
 
-    [data-theme="dark"] .glass-chip {
-      background: rgba(19, 25, 34, 0.92);
-      color: #F8FAFC;
-    }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
+      padding: 18px 16px;
+    }
+    /* Extreme scale contrast: one huge title per view, tiny metadata. */
+    .card h2, .screen h2 {
+      font-size: clamp(38px, 11vw, 52px); font-weight: 800;
+      letter-spacing: -0.05em; line-height: 0.95; text-transform: uppercase;
+    }
+    .tiny-label {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--muted);
     }
 
     .badge {
@@ -236,14 +250,14 @@
       gap: 6px;
       padding: 5px 10px;
       border-radius: 999px;
-      background: var(--orange-soft);
-      color: var(--orange);
-      font-size: 12px;
-      font-weight: 700;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 800;
     }
-
-    .badge.success { background: var(--success-soft); color: var(--success); }
-    .badge.warning { background: var(--warning-soft); color: var(--warning); }
+    .badge.success, .badge.warning { color: var(--text); }
 
     .pulse-dot {
       width: 8px;
@@ -267,7 +281,7 @@
 
     .btn {
       border: none;
-      border-radius: 14px;
+      border-radius: 999px;
       padding: 13px 12px;
       font-family: inherit;
       font-size: 13px;
@@ -296,9 +310,9 @@
     .screen.active { animation: screenIn 0.22s cubic-bezier(.22,1,.36,1); }
 
     @keyframes liveSharePulse {
-      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
-      70% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(11, 13, 16, 0.35); }
+      70% { box-shadow: 0 0 0 14px rgba(11, 13, 16, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(11, 13, 16, 0); }
     }
     .btn.sharing-live {
       animation: liveSharePulse 1.6s infinite;
@@ -309,13 +323,11 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
-      background: #0F172A;
-      color: #FFFFFF;
+      background: var(--text); color: var(--bg);
       padding: 10px 16px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
       z-index: 9999;
       opacity: 0;
       pointer-events: none;
@@ -325,13 +337,13 @@
       border: 1px solid rgba(255,255,255,0.12);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .toast.success { background: #15803D; }
-    .toast.warning { background: #B45309; }
+    .toast.success { background: var(--text); }
+    .toast.warning { background: var(--text); }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(11, 15, 20, 0.62);
+      background: rgba(10, 10, 12, 0.62);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -349,25 +361,26 @@
       max-width: 360px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 22px;
+      border-radius: 4px;
       padding: 20px;
-      box-shadow: 0 24px 48px rgba(0,0,0,0.32);
+      
       animation: modalPop 0.2s cubic-bezier(.22,1,.36,1);
     }
-    .modal-card h3 { margin: 0 0 8px; font-size: 17px; }
+    .modal-card h3 { margin: 0 0 8px; font-size: 34px; font-weight: 800; letter-spacing: -0.04em; text-transform: uppercase; }
     .modal-card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.5; }
 
-    .btn.huge { padding: 17px 20px; font-size: 16px; width: 100%; }
-    .btn.primary { background: var(--navy); color: #fff; }
-    [data-theme="dark"] .btn.primary { background: var(--orange); color: #111827; }
-    .btn.success { background: var(--success); color: #fff; }
-    .btn.danger { background: var(--danger); color: #fff; }
-    .btn.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn.huge { padding: 17px 20px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; width: 100%; }
+    .btn.primary { background: var(--brand); color: #FFFFFF; }
+    /* Cobalt primary actions; orange is live/approaching only. */
+    .btn.signal { background: var(--brand); color: #FFFFFF; }
+    .btn.success { background: var(--brand); color: #FFFFFF; }
+    .btn.danger { background: transparent; color: var(--text); border: 1px solid var(--text); }
+    .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
 
     .input {
       width: 100%;
       padding: 11px 13px;
-      border-radius: 12px;
+      border-radius: 4px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -385,19 +398,20 @@
 
     .nav-item {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: transparent;
       color: var(--muted);
-      border-radius: 13px;
+      border-radius: 999px;
       padding: 10px 6px;
       font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 800;
       cursor: pointer;
       text-align: center;
     }
 
-    .nav-item.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-    [data-theme="dark"] .nav-item.active { background: var(--orange); color: #111827; border-color: var(--orange); }
+.nav-item.active { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
 
     .list-item {
       display: flex;
@@ -409,14 +423,14 @@
     }
     .list-item:last-child { border-bottom: none; }
     .list-item.next-trip {
-      background: var(--orange-soft);
+      background: var(--text); color: var(--bg);
       margin: 2px -8px;
       padding: 9px 8px;
       border-radius: 10px;
       border-bottom: none;
       font-weight: 700;
     }
-    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .muted { color: var(--muted); font-size: 11px; letter-spacing: 0.06em; line-height: 1.5; }
 
     .fav-btn {
       background: transparent;
@@ -430,7 +444,7 @@
       display: none;
       margin-top: 14px;
       padding: 16px;
-      border-radius: 16px;
+      border-radius: 4px;
       background: #FFFFFF;
       border: 1px solid var(--border);
       text-align: center;
@@ -450,19 +464,36 @@
       width: 100%;
       padding: 6px 0;
     }
-    .stop-marker{width:26px;height:26px;border-radius:50%;background:#0F4C81;border:2px solid #fff;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
-    .stop-row{cursor:pointer}
-    .approach-ring{width:54px;height:54px;border-radius:50%;border:3px solid #FF6B35;background:rgba(255,107,53,.16);animation:ringpulse 1.4s ease-out infinite;pointer-events:none}
+    .stop-marker{width:30px;height:30px;border-radius:50%;background:var(--brand) url('markers/stop-pin.svg') center/cover;border:2px solid #FFFFFF;box-shadow:0 1px 6px rgba(15,20,25,.35);display:grid;place-items:center;color:#FFFFFF;font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+    .stop-marker.selected{background:var(--signal) url('markers/stop-pin-selected.svg') center/cover}
+    .bus-marker-img{width:38px;height:38px;position:relative}
+    .user-dot-img{width:26px;height:26px}
+    .stop-row{cursor:pointer;display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:11px 2px}
+    .stop-num{font-size:17px;font-weight:700;color:var(--brand)}
+    .stop-name{font-size:14px;font-weight:600}
+    .stop-walk{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .stop-eta{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .hero{position:relative;overflow:hidden;padding:6px 2px 0}
+    .hero-watermark{position:absolute;top:-14px;right:-4px;font-family:'Space Grotesk',sans-serif;font-size:76px;font-weight:700;letter-spacing:-.04em;color:var(--brand);opacity:.10;line-height:1;pointer-events:none;user-select:none}
+    .hero-title{font-size:30px;font-weight:700;letter-spacing:-.03em;position:relative}
+    .durak-badge{display:inline-flex;border:1.5px solid var(--brand);color:var(--brand);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;letter-spacing:.14em}
+    .approach-ring{width:54px;height:54px;border-radius:50%;border:3px solid var(--signal);background:rgba(255,90,31,.16);animation:ringpulse 1.4s ease-out infinite;pointer-events:none}
     @keyframes ringpulse{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.25);opacity:.15}}
-    .stop-sheet{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:560px;margin:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:18px;box-shadow:0 16px 48px rgba(0,0,0,.3);display:none}
-    .stop-sheet.open{display:block}
+        /* Top plane: sharp sheet overlapping the map's bottom edge. */
+    .stop-sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:560px;margin:auto;background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);color:var(--text);border:1px solid var(--border);border-bottom:none;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(15,20,25,.18);padding:14px 18px calc(18px + env(safe-area-inset-bottom));display:none}
+    .stop-sheet.open{display:block;animation:sheetUp .28s cubic-bezier(.22,1,.36,1)}
+    @keyframes sheetUp{from{transform:translateY(48px);opacity:.4}to{transform:translateY(0);opacity:1}}
+    .sheet-eta{font-size:56px;font-weight:800;letter-spacing:-0.05em;line-height:.95;text-transform:uppercase}
+    .sheet-name{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+    .sheet-share{width:100%;margin-top:8px}
   </style>
 </head>
 <body data-theme="light">
   <main class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">🚌</div>
+        <div class="brand-mark" aria-hidden="true">R1</div>
         <div>
           <div class="brand-title">RingBak</div>
           <div class="brand-sub" data-i18n="tagline">Mersin Üniversitesi • Çiftlikköy</div>
@@ -487,44 +518,57 @@
         <div style="font-weight:600">🌤️ <span id="weather-text">--°C</span></div>
       </div>
 
+      <div class="hero">
+        <div class="hero-watermark" aria-hidden="true">RING 01</div>
+        <p class="tiny-label">Mersin Üniversitesi · Çiftlikköy</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <h1 class="hero-title" id="hero-dir-title">Yurttan → Kampüse</h1>
+          <span class="durak-badge">11 DURAK</span>
+        </div>
+      </div>
+
       <!-- TWO-WAY DIRECTION SELECTOR -->
       <div class="dir-switcher" role="group" aria-label="Direction">
         <button class="dir-btn active" id="dir-dorms-campus" onclick="setStudentDir('dorms_to_campus')" data-i18n="dirDormsToCampus">
-          🏠 Yurttan → 🎓 Kampüse
+          Yurttan → Kampüse
         </button>
         <button class="dir-btn" id="dir-campus-dorms" onclick="setStudentDir('campus_to_dorms')" data-i18n="dirCampusToDorms">
-          🎓 Kampüsten → 🏠 Yurda
+          Kampüsten → Yurda
         </button>
       </div>
 
-      <!-- REAL INTERACTIVE MERSİN ÇİFTLİKKÖY MAP -->
+      <!-- THREE PLANES: back type / OpenFreeMap / floating pills -->
+      <div class="map-stage">
+        <div class="back-plane" id="back-plane" aria-hidden="true">RING 01</div>
+        <div class="back-plane-sub" id="back-plane-sub" aria-hidden="true">YURTTAN → KAMPÜSE</div>
       <div class="map-wrapper">
         <div class="map-overlay-top">
           <span class="glass-chip" id="live-status-chip">
-            <span class="pulse-dot" style="color:var(--warning)"></span>
-            <span data-i18n="waitingForDriver">Ring sinyali bekleniyor</span>
+            <span class="pulse-dot" style="color:var(--muted)"></span>
+            <span data-i18n="waitingForDriver">Canlı sinyal yok</span>
           </span>
           <div style="display:flex;gap:6px">
-            <button class="glass-chip" onclick="focusBus()" data-i18n="focusBusBtn">🚌 Ring</button>
-            <button class="glass-chip" onclick="recenterCampus()" data-i18n="recenterBtn">🎯 Kampüs</button>
+            <button class="glass-chip" onclick="focusBus()" data-i18n="focusBusBtn">Ring</button>
+            <button class="glass-chip" onclick="recenterCampus()" data-i18n="recenterBtn">Kampüs</button>
           </div>
         </div>
         <div id="campus-map"></div>
+      </div>
       </div>
 
       <div class="card" id="student-tab-home">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <span class="badge" id="bus-badge" data-i18n="noActiveRing">Aktif Ring Yok</span>
-          <button class="icon-btn" onclick="speakStatus()" title="Voice ETA">🔊</button>
+          <button class="icon-btn" onclick="speakStatus()" title="Voice ETA">SES</button>
         </div>
         <h2 id="student-headline" data-i18n="campusRingTitle">Çiftlikköy Kampüs Ringi</h2>
-        <p class="muted" id="next-countdown-line" style="margin:6px 0 4px;font-weight:600;color:var(--orange)"></p>
+        <p class="tiny-label" id="next-countdown-line" style="margin:10px 0 4px;color:var(--text)"></p>
         <p class="muted" id="student-subline" style="margin:0 0 12px" data-i18n="campusRingSub">
           Seçtiğiniz yönde Ring hareket ettiğinde canlı konumu burada görünür.
         </p>
         <div class="btn-row">
-          <button class="btn primary" onclick="locateStudent()" data-i18n="btnMyLocation">📍 Konumumu Göster</button>
-          <button class="btn ghost" onclick="switchStudentTab('timetable')" data-i18n="btnTimetable">🕒 Sefer Saatleri</button>
+          <button class="btn primary" onclick="locateStudent()" data-i18n="btnMyLocation">Konumumu Göster</button>
+          <button class="btn ghost" onclick="switchStudentTab('timetable')" data-i18n="btnTimetable">Sefer Saatleri</button>
         </div>
       </div>
 
@@ -539,7 +583,7 @@
         </div>
 
         <div class="card">
-          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--orange);padding-bottom:8px;border-bottom:1px solid var(--border)">
+          <div class="tiny-label" style="display:flex;justify-content:space-between;color:var(--text);padding-bottom:8px;border-bottom:1px solid var(--border)">
             <span id="tt-header-dir">YURTLAR BÖLGESİ → KAMPÜS</span>
             <span data-i18n="nextTripCol">KALKIŞ</span>
           </div>
@@ -566,14 +610,14 @@
         <div class="card">
           <h2 style="margin-bottom:10px" data-i18n="quickHelpTitle">Kampüs Destek & Paylaş</h2>
           <div class="btn-tri">
-            <a class="btn danger" href="tel:+903243610115" data-i18n="btnSecurityCall">🛡️ Güvenlik</a>
-            <button class="btn primary" onclick="shareApp()" data-i18n="btnShareApp">📤 Paylaş</button>
-            <button class="btn ghost" onclick="toggleQrCode()" data-i18n="btnQrCode">📱 QR Kod</button>
+            <a class="btn danger" href="tel:+903243610115" data-i18n="btnSecurityCall">Güvenlik</a>
+            <button class="btn primary" onclick="shareApp()" data-i18n="btnShareApp">Paylaş</button>
+            <button class="btn ghost" onclick="toggleQrCode()" data-i18n="btnQrCode">QR Kod</button>
           </div>
           <p id="share-feedback" class="muted" style="margin-top:8px;display:none"></p>
           <div class="qr-box" id="qr-box">
             <div id="qr-canvas"></div>
-            <p style="font-size:12px;color:#0F172A;font-weight:600;margin-top:6px">https://hadihue.me/RingBak/</p>
+            <p style="font-size:11px;color:#0F1419;font-weight:700;letter-spacing:.08em;margin-top:6px">https://hadihue.me/RingBak/</p>
           </div>
         </div>
 
@@ -596,7 +640,7 @@
             <label class="muted" for="drv-pass" data-i18n="passwordLabel">Şifre</label>
             <input class="input" id="drv-pass" type="password" autocomplete="current-password" />
 
-            <p id="login-error" style="color:var(--danger);font-size:13px;margin-top:8px;display:none"></p>
+            <p id="login-error" style="color:var(--text);font-size:11px;font-weight:700;margin-top:8px;display:none"></p>
 
             <button class="btn primary" style="width:100%;margin-top:14px" onclick="submitDriverLogin()" data-i18n="btnLogin">Giriş Yap</button>
           </div>
@@ -613,12 +657,16 @@
 
     <!-- DRIVER CONSOLE (LIVE DRIVER MAP + AUTO-DIRECTION + ONE-TAP GPS SHARING) -->
     <section class="screen" id="screen-driver">
+      <div class="map-stage">
+        <div class="back-plane" aria-hidden="true">RING 01</div>
+        <div class="back-plane-sub" aria-hidden="true">SÜRÜCÜ · CANLI</div>
       <div class="map-wrapper driver-map">
         <div class="map-overlay-top">
-          <span class="glass-chip" id="driver-map-chip">📍 Sürücü Haritası</span>
-          <span class="glass-chip" id="auto-dir-chip">🔄 Oto-Yön Aktif</span>
+          <span class="glass-chip" id="driver-map-chip">Sürücü Haritası</span>
+          <span class="glass-chip" id="auto-dir-chip">Oto-Yön Aktif</span>
         </div>
         <div id="driver-map"></div>
+      </div>
       </div>
 
       <div class="card">
@@ -633,19 +681,19 @@
 
         <div class="dir-switcher" style="margin-bottom:14px" role="group" aria-label="Driver Direction">
           <button class="dir-btn active" id="drv-dir-dorms-campus" onclick="setDriverDir('dorms_to_campus')" data-i18n="dirDormsToCampus">
-            🏠 Yurttan → 🎓 Kampüse
+            Yurttan → Kampüse
           </button>
           <button class="dir-btn" id="drv-dir-campus-dorms" onclick="setDriverDir('campus_to_dorms')" data-i18n="dirCampusToDorms">
-            🎓 Kampüsten → 🏠 Yurda
+            Kampüsten → Yurda
           </button>
         </div>
 
         <button class="btn huge success" id="btn-share-toggle" onclick="toggleLiveShare()" data-i18n="btnStartShare">
-          📍 Canlı Konumu Paylaş
+          Canlı Konumu Paylaş
         </button>
 
         <button class="btn ghost" id="btn-simulate" style="width:100%;margin-top:10px" onclick="toggleSimulateRun()">▶ Simulate Run</button>
-        <p id="gps-error" style="color:var(--danger);font-size:13px;margin-top:10px;display:none"></p>
+        <p id="gps-error" style="color:var(--text);font-size:11px;font-weight:700;margin-top:10px;display:none"></p>
       </div>
 
       <div class="card">
@@ -660,15 +708,17 @@
 
   <div id="stop-sheet" class="stop-sheet" role="dialog" aria-labelledby="sheet-title">
     <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
-      <h3 id="sheet-title" style="margin:0"></h3>
+      <p class="tiny-label" id="sheet-kicker">DURAK --</p>
       <button class="icon-btn" onclick="closeStopSheet()" aria-label="Kapat">✕</button>
     </div>
-    <p id="sheet-approach" style="font-weight:700;color:var(--orange)"></p>
-    <p id="sheet-walk" class="muted"></p>
-    <div class="btn-row">
-      <a class="btn primary" id="sheet-google" target="_blank" rel="noopener">Google Maps</a>
-      <a class="btn ghost" id="sheet-apple" target="_blank" rel="noopener">Apple Maps</a>
+    <p class="sheet-eta" id="sheet-approach">-- DK</p>
+    <h3 class="sheet-name" id="sheet-title" style="margin:6px 0 0"></h3>
+    <p class="tiny-label" id="sheet-walk" style="margin-top:6px"></p>
+    <div class="sheet-actions">
+      <a class="btn signal" id="sheet-google" target="_blank" rel="noopener">Yol Tarifi · Google Maps</a>
+      <a class="btn signal" id="sheet-apple" target="_blank" rel="noopener">Yol Tarifi · Apple Maps</a>
     </div>
+    <button class="btn ghost sheet-share" id="sheet-share" onclick="shareStopDirections()">Paylaş / Diğer Harita Uygulaması</button>
   </div>
 
   <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
@@ -725,29 +775,29 @@
     const copy = {
       tr: {
         tagline: "Mersin Üniversitesi • Çiftlikköy",
-        dirDormsToCampus: "🏠 Yurttan → 🎓 Kampüse",
-        dirCampusToDorms: "🎓 Kampüsten → 🏠 Yurda",
-        waitingForDriver: "Ring sinyali bekleniyor",
+        dirDormsToCampus: "Yurttan → Kampüse",
+        dirCampusToDorms: "Kampüsten → Yurda",
+        waitingForDriver: "Canlı sinyal yok",
         liveActive: "Canlı Ring Aktif",
-        focusBusBtn: "🚌 Ring",
-        recenterBtn: "🎯 Kampüs",
+        focusBusBtn: "Ring",
+        recenterBtn: "Kampüs",
         noActiveRing: "Bu Yönde Aktif Ring Yok",
         noRingThisDir: "Bu Yönde Ring Yok",
-        sameDirBadge: "✅ Yönünüzde İlerliyor",
-        oppDirBadge: "🔄 Karşı Yönde İlerliyor",
+        sameDirBadge: "Yönünüzde ilerliyor",
+        oppDirBadge: "Karşı yönde ilerliyor",
         oppDirSub: "Bu Ring şu an karşı yönde gidiyor. Dönüş seferini bekleyebilirsiniz.",
         campusRingTitle: "Çiftlikköy Kampüs Ringi",
         campusRingSub: "Seçtiğiniz yönde Ring hareket ettiğinde canlı konumu burada görünür.",
-        btnMyLocation: "📍 Konumumu Göster",
-        btnTimetable: "🕒 Sefer Saatleri",
+        btnMyLocation: "Konumumu Göster",
+        btnTimetable: "Sefer Saatleri",
         timetableTitle: "Kampüs İçi Ring Saatleri",
         nextTripCol: "KALKIŞ",
         stopsTitle: "Çiftlikköy Durakları",
         stopsNote: "Sık kullandığınız durakları ⭐ ile favorilere ekleyin.",
         quickHelpTitle: "Kampüs Destek & Paylaş",
-        btnSecurityCall: "🛡️ Güvenlik",
-        btnShareApp: "📤 Paylaş",
-        btnQrCode: "📱 QR Kod",
+        btnSecurityCall: "Güvenlik",
+        btnShareApp: "Paylaş",
+        btnQrCode: "QR Kod",
         shareCopied: "Bağlantı kopyalandı!",
         privacyTitle: "Gizlilik & Hakkında",
         privacyNotice: "RingBak öğrenci konumunu sunucuya kaydetmez. Yalnızca aktif vardiyadaki aracın konumu paylaşılır.",
@@ -764,8 +814,8 @@
         shiftActive: "Canlı Konum Paylaşılıyor",
         driverConsoleTitle: "Canlı Konum Paylaşımı",
         driverConsoleSub: "Başlangıç yönünü seçin; dönüş yaptığınızda yön otomatik güncellenir.",
-        btnStartShare: "📍 Canlı Konumu Paylaş",
-        btnStopShare: "⏹ Paylaşımı Durdur",
+        btnStartShare: "Canlı Konumu Paylaş",
+        btnStopShare: "Paylaşımı Durdur",
         gpsCoordsLabel: "Mevcut Konum",
         gpsSentLabel: "Gönderilen Konum",
         queueLabel: "Çevrimdışı Kuyruk",
@@ -773,29 +823,29 @@
       },
       en: {
         tagline: "Mersin University • Çiftlikköy",
-        dirDormsToCampus: "🏠 Dorms → 🎓 Campus",
-        dirCampusToDorms: "🎓 Campus → 🏠 Dorms",
-        waitingForDriver: "Waiting for shuttle signal",
+        dirDormsToCampus: "Dorms → Campus",
+        dirCampusToDorms: "Campus → Dorms",
+        waitingForDriver: "No live signal",
         liveActive: "Live Ring Active",
-        focusBusBtn: "🚌 Ring",
-        recenterBtn: "🎯 Campus",
+        focusBusBtn: "Ring",
+        recenterBtn: "Campus",
         noActiveRing: "No Active Ring This Way",
         noRingThisDir: "No Ring This Way",
-        sameDirBadge: "✅ Heading Your Way",
-        oppDirBadge: "🔄 Opposite Direction",
+        sameDirBadge: "Heading your way",
+        oppDirBadge: "Opposite direction",
         oppDirSub: "This Ring is currently heading the opposite way. Wait for its return trip.",
         campusRingTitle: "Çiftlikköy Campus Ring",
         campusRingSub: "Live shuttle position appears here when a Ring is active in your direction.",
-        btnMyLocation: "📍 My Location",
-        btnTimetable: "🕒 Timetable",
+        btnMyLocation: "My Location",
+        btnTimetable: "Timetable",
         timetableTitle: "Campus Ring Timetable",
         nextTripCol: "DEPARTURE",
         stopsTitle: "Çiftlikköy Stops",
         stopsNote: "Tap ⭐ to save your favorite campus stops.",
         quickHelpTitle: "Campus Help & Share",
-        btnSecurityCall: "🛡️ Security",
-        btnShareApp: "📤 Share",
-        btnQrCode: "📱 QR Code",
+        btnSecurityCall: "Security",
+        btnShareApp: "Share",
+        btnQrCode: "QR Code",
         shareCopied: "Link copied!",
         privacyTitle: "Privacy & About",
         privacyNotice: "RingBak never stores student location. Only the active shuttle's location is shared during a shift.",
@@ -812,8 +862,8 @@
         shiftActive: "Sharing Live Location",
         driverConsoleTitle: "Live Location Sharing",
         driverConsoleSub: "Pick your starting direction; U-turns at route ends auto-flip direction.",
-        btnStartShare: "📍 Share Live Location",
-        btnStopShare: "⏹ Stop Sharing",
+        btnStartShare: "Share Live Location",
+        btnStopShare: "Stop Sharing",
         gpsCoordsLabel: "Current Position",
         gpsSentLabel: "Fixes Sent",
         queueLabel: "Offline Queue",
@@ -858,16 +908,16 @@
         appleMapsUrl: `https://maps.apple.com/?saddr=${userLat},${userLng}&daddr=${stop.lat},${stop.lng}&dirflg=w` };
     }
     function getApproachingRingStatus(shuttle, stop, staleThresholdSeconds = 180, nowMs = Date.now()) {
-      if (!shuttle) return { status: "idle", label: "Bekleniyor", meters: null, etaMinutes: null, ringRadiusMeters: 60, isStale: false };
+      if (!shuttle) return { status: "idle", label: "Sonraki sefer", meters: null, etaMinutes: null, ringRadiusMeters: 60, isStale: false, ageSeconds: 0 };
       const ageSeconds = Math.max(0, Math.floor((nowMs - shuttle.ts) / 1000));
       const isStale = (nowMs - shuttle.ts) > staleThresholdSeconds * 1000;
       const meters = Math.round(distanceMeters(shuttle.lat, shuttle.lng, stop.lat, stop.lng));
       const speedKmh = shuttle.speed && shuttle.speed > 4 ? shuttle.speed : 24;
       const etaMinutes = Math.max(1, Math.round(meters / (speedKmh * 1000 / 3600) / 60));
       const ringRadiusMeters = Math.max(35, Math.min(350, meters));
-      if (meters <= 35) return { status: isStale ? "stale" : "arrived", label: isStale ? `Durakta (Son veri ${ageSeconds} sn önce)` : "Durakta", meters, etaMinutes: 0, ringRadiusMeters: 35, isStale };
-      if (meters <= 400 || etaMinutes <= 2) return { status: isStale ? "stale" : "approaching", label: isStale ? `Yaklaşıyor · ~${etaMinutes} dk (Son veri ${ageSeconds} sn önce)` : `Yaklaşıyor · ~${etaMinutes} dk (${meters} m)`, meters, etaMinutes, ringRadiusMeters, isStale };
-      return { status: isStale ? "stale" : "en_route", label: isStale ? `~${etaMinutes} dk (Son veri ${ageSeconds} sn önce)` : `~${etaMinutes} dk (${meters} m)`, meters, etaMinutes, ringRadiusMeters, isStale };
+      if (meters <= 35) return { status: isStale ? "stale" : "arrived", label: isStale ? `Durakta (Son veri ${ageSeconds} sn önce)` : "Durakta", meters, etaMinutes: 0, ringRadiusMeters: 35, isStale, ageSeconds };
+      if (meters <= 400 || etaMinutes <= 2) return { status: isStale ? "stale" : "approaching", label: isStale ? `Yaklaşıyor · ~${etaMinutes} dk (Son veri ${ageSeconds} sn önce)` : `Yaklaşıyor · ~${etaMinutes} dk (${meters} m)`, meters, etaMinutes, ringRadiusMeters, isStale, ageSeconds };
+      return { status: isStale ? "stale" : "en_route", label: isStale ? `~${etaMinutes} dk (Son veri ${ageSeconds} sn önce)` : `~${etaMinutes} dk (${meters} m)`, meters, etaMinutes, ringRadiusMeters, isStale, ageSeconds };
     }
     const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     function currentStops(dir = studentDir) {
@@ -1080,7 +1130,7 @@
         driverDir = driverDir === "dorms_to_campus" ? "campus_to_dorms" : "dorms_to_campus";
         document.getElementById("drv-dir-dorms-campus").classList.toggle("active", driverDir === "dorms_to_campus");
         document.getElementById("drv-dir-campus-dorms").classList.toggle("active", driverDir === "campus_to_dorms");
-        showToast(lang === "tr" ? "🔄 Dönüş algılandı: Yön güncellendi" : "🔄 U-turn detected: Direction flipped", "warning");
+        showToast(lang === "tr" ? "Dönüş algılandı: Yön güncellendi" : "U-turn detected: Direction flipped", "warning");
       }
       smoothedBearing = nextBearing;
     }
@@ -1099,11 +1149,22 @@
 
     function renderStops() {
       const favs = getFavorites();
-      document.getElementById("stops-list").innerHTML = currentStops().map(s => `
+      const shuttle = pickShuttle(studentDir, true);
+      const tt = timetableForToday(studentDir);
+      const next = tt.status === "ok" ? nextTimetableService(tt) : null;
+      const nextLabel = next?.kind === "frequency" ? `${next.block.everyMinutes} dk'da bir`
+        : next ? next.time : (tt.dayType === "weekend" ? "Sefer yok" : "—");
+      document.getElementById("stops-list").innerHTML = currentStops().map(s => {
+        const walk = userLocation ? `${getWalkToStopInfo(userLocation.lat, userLocation.lng, s).meters} m` : "— m";
+        const eta = shuttle ? getApproachingRingStatus(shuttle, s, routeData?.staleThresholdSeconds || 180).label : nextLabel;
+        return `
         <div class="list-item stop-row" onclick="selectStop('${s.id}')">
-          <span><strong>${s.order}.</strong> ${escapeHtml(s.name)}</span>
-          <button class="fav-btn" onclick="event.stopPropagation();toggleFavStop('${s.id}')" aria-label="Favorite">${favs.includes(s.id) ? "⭐" : "☆"}</button>
-        </div>`).join("");
+          <span class="stop-num">${String(s.order).padStart(2, "0")}</span>
+          <span class="stop-name">${escapeHtml(s.name)}</span>
+          <span class="stop-walk">${walk}</span>
+          <span class="stop-eta">${escapeHtml(eta)}</span>
+          <button class="fav-btn" style="display:none" onclick="event.stopPropagation();toggleFavStop('${s.id}')" aria-label="Favorite">${favs.includes(s.id) ? "⭐" : "☆"}</button>
+        </div>`; }).join("");
     }
 
     function updateCountdownBanner() {
@@ -1120,21 +1181,21 @@
       }
       if (next.kind === "frequency") {
         el.textContent = lang === "tr"
-          ? `⚡ Yoğun Saat: ${next.block.start}–${next.block.end} arası her ${next.block.everyMinutes} dakikada bir Ring`
-          : `⚡ Peak Hours: Ring every ${next.block.everyMinutes} minutes (${next.block.start}–${next.block.end})`;
+          ? `Yoğun Saat: ${next.block.start}–${next.block.end} arası her ${next.block.everyMinutes} dakikada bir Ring`
+          : `Peak Hours: Ring every ${next.block.everyMinutes} minutes (${next.block.start}–${next.block.end})`;
         return;
       }
       const inMinutes = timeToMin(next.time) - tt.nowMin;
       if (next.kind === "blockStart") {
         el.textContent = lang === "tr"
-          ? `🕒 Sonraki hizmet: ${next.block.start}–${next.block.end}, her ${next.block.everyMinutes} dakikada bir (${inMinutes} dk kaldı)`
-          : `🕒 Next service: ${next.block.start}–${next.block.end}, every ${next.block.everyMinutes} minutes (in ${inMinutes} min)`;
+          ? `Sonraki hizmet: ${next.block.start}–${next.block.end}, her ${next.block.everyMinutes} dakikada bir (${inMinutes} dk kaldı)`
+          : `Next service: ${next.block.start}–${next.block.end}, every ${next.block.everyMinutes} minutes (in ${inMinutes} min)`;
         return;
       }
       const from = tt.origin ? ` (${tt.origin})` : "";
       el.textContent = lang === "tr"
-        ? `🕒 Sonraki kalkış: ${next.time}${from} (${inMinutes} dk kaldı)`
-        : `🕒 Next departure: ${next.time}${from} (in ${inMinutes} min)`;
+        ? `Sonraki kalkış: ${next.time}${from} (${inMinutes} dk kaldı)`
+        : `Next departure: ${next.time}${from} (in ${inMinutes} min)`;
     }
 
     window.toggleQrCode = () => {
@@ -1146,7 +1207,7 @@
           text: "https://hadihue.me/RingBak/",
           width: 170,
           height: 170,
-          colorDark: "#182958",
+          colorDark: "#0F1419",
           colorLight: "#ffffff"
         });
         qrRendered = true;
@@ -1169,6 +1230,10 @@
 
     window.setStudentDir = (dir) => {
       studentDir = dir;
+      document.getElementById("hero-dir-title").textContent =
+        dir === "dorms_to_campus" ? copy[lang].dirDormsToCampus : copy[lang].dirCampusToDorms;
+      document.getElementById("back-plane-sub").textContent =
+        dir === "dorms_to_campus" ? "YURTTAN → KAMPÜSE" : "KAMPÜSTEN → YURDA";
       document.getElementById("dir-dorms-campus").classList.toggle("active", dir === "dorms_to_campus");
       document.getElementById("dir-campus-dorms").classList.toggle("active", dir === "campus_to_dorms");
       window.closeStopSheet();
@@ -1256,7 +1321,7 @@
       if (!map?.isStyleLoaded()) return;
       // No route polyline: stops render as individual markers only.
       // The sole line overlay is the dashed user-to-clicked-stop walk.
-      for (const [id, paint] of [["walking-line", {"line-color":"#FF6B35","line-width":3,"line-dasharray":[2,2]}]]) {
+      for (const [id, paint] of [["walking-line", {"line-color":"#0F4C81","line-width":2.5,"line-dasharray":[2,2]}]]) {
         if (!map.getSource(id)) map.addSource(id, { type:"geojson", data:{type:"Feature",geometry:{type:"LineString",coordinates:[]}} });
         if (!map.getLayer(id)) map.addLayer({ id, type:"line", source:id, paint });
       }
@@ -1270,7 +1335,7 @@
       stopMarkers.forEach(m => m.remove()); stopMarkers = [];
       currentStops().forEach(s => {
         const el = document.createElement("div");
-        el.className = "stop-marker"; el.textContent = s.order; el.title = s.name;
+        el.className = "stop-marker" + (selectedStop?.id === s.id ? " selected" : ""); el.textContent = s.order; el.title = s.name;
         el.addEventListener("click", () => window.selectStop(s.id));
         stopMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([s.lng, s.lat]).addTo(map));
       });
@@ -1301,12 +1366,14 @@
       if (map) {
         if (!busMarker) {
           const el = document.createElement("div");
-          el.innerHTML = `<div style="width:32px;height:32px;border-radius:50%;background:#182958;border:3px solid #F47920;display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,0.35)">🚌</div>`;
+          el.innerHTML = `<div class="bus-marker-img"><img src="markers/bus-marker.svg" alt="" width="38" height="38" /><span class="bus-live-dot" style="position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--muted);border:2px solid #FFFFFF"></span></div>`;
           busMarker = new maplibregl.Marker({ element: el }).setLngLat([fix.lng, fix.lat]).addTo(map);
         } else busMarker.setLngLat([fix.lng, fix.lat]);
+        const dot = busMarker.getElement().querySelector(".bus-live-dot");
+        if (dot) dot.style.background = (!stale && sameDir) ? "var(--signal)" : "var(--muted)";
       }
       document.getElementById("live-status-chip").innerHTML =
-        `<span class="pulse-dot" style="color:var(--${stale || !sameDir ? "warning" : "success"})"></span><span>${stale ? `Son veri ${age} sn önce` : sameDir ? copy[lang].liveActive : copy[lang].oppDirBadge}</span>`;
+        `<span class="pulse-dot" style="color:${!stale && sameDir ? "var(--signal)" : "var(--muted)"}"></span><span>${stale ? `Son veri ${age} sn önce` : sameDir ? copy[lang].liveActive : copy[lang].oppDirBadge}</span>`;
       const badge = document.getElementById("bus-badge");
       badge.className = "badge " + (stale || !sameDir ? "warning" : "success");
       badge.textContent = stale ? `Son veri ${age} sn önce` : sameDir ? copy[lang].sameDirBadge : copy[lang].oppDirBadge;
@@ -1315,7 +1382,7 @@
       document.getElementById("student-subline").textContent = stale
         ? `Son veri ${age} sn önce` : sameDir
         ? `${Math.round(fix.speed || 0)} km/h • ${new Date(fix.ts).toLocaleTimeString()}` : copy[lang].oppDirSub;
-      updateSelectedStopApproach();
+      updateSelectedStopApproach(); renderStops();
     }
 
     onValue(liveRouteRef, (snapshot) => {
@@ -1327,7 +1394,7 @@
       else { // Node(s) removed: only now is "no Ring" true; a stale node shows its age above.
         busMarker?.remove(); busMarker = null;
         document.getElementById("live-status-chip").innerHTML =
-          `<span class="pulse-dot" style="color:var(--warning)"></span><span>${copy[lang].waitingForDriver}</span>`;
+          `<span class="pulse-dot" style="color:var(--muted)"></span><span>${copy[lang].waitingForDriver}</span>`;
         const badge = document.getElementById("bus-badge");
         badge.className = "badge"; badge.textContent = copy[lang].noActiveRing;
         document.getElementById("student-headline").textContent = copy[lang].campusRingTitle;
@@ -1346,7 +1413,7 @@
         const coords = [fix.lng, fix.lat];
         if (!driverSelfMarker) {
           const el = document.createElement("div");
-          el.innerHTML = `<div style="width:28px;height:28px;border-radius:50%;background:#16A34A;border:3px solid #FFFFFF;display:grid;place-items:center;color:#fff;font-size:13px;box-shadow:0 4px 10px rgba(0,0,0,0.35)">🚌</div>`;
+          el.innerHTML = `<div style="width:28px;height:28px;border-radius:50%;background:var(--text);border:2px solid var(--bg);display:grid;place-items:center;color:var(--bg);font-size:10px;font-weight:800">R1</div>`;
           driverSelfMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(driverMap);
         } else {
           driverSelfMarker.setLngLat(coords);
@@ -1440,7 +1507,7 @@
       const coords = [userLocation.lng, userLocation.lat];
       if (!studentMarker) {
         const el = document.createElement("div");
-        el.style.cssText = "width:16px;height:16px;border-radius:50%;background:#2563EB;border:3px solid #FFFFFF;box-shadow:0 0 0 6px rgba(37,99,235,0.22)";
+        el.innerHTML = '<img class="user-dot-img" src="markers/user-dot.svg" alt="" />';
         studentMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
       } else studentMarker.setLngLat(coords);
     }
@@ -1451,26 +1518,79 @@
         map.flyTo({ center: [userLocation.lng, userLocation.lat], zoom: 16 });
       } catch (_) { showToast(lang === "tr" ? "Konum izni verilmedi" : "Location permission denied", "warning"); }
     };
+    function sheetDirectionLabel() {
+      return studentDir === "dorms_to_campus"
+        ? (lang === "tr" ? "YURTTAN → KAMPÜSE" : "DORMS → CAMPUS")
+        : (lang === "tr" ? "KAMPÜSTEN → YURDA" : "CAMPUS → DORMS");
+    }
     function updateSelectedStopApproach() {
       if (!selectedStop) return;
-      const st = getApproachingRingStatus(pickShuttle(studentDir, true), selectedStop, routeData?.staleThresholdSeconds || 180);
-      document.getElementById("sheet-approach").textContent = "🚌 " + st.label;
+      const shuttle = pickShuttle(studentDir, true);
+      const anyShuttle = pickShuttle(studentDir);
+      const opposite = !shuttle && anyShuttle && anyShuttle.direction !== studentDir;
+      const st = getApproachingRingStatus(shuttle, selectedStop, routeData?.staleThresholdSeconds || 180);
+      const etaEl = document.getElementById("sheet-approach");
+      const kicker = document.getElementById("sheet-kicker");
+      const order = String(selectedStop.order).padStart(2, "0");
+      if (shuttle) {
+        etaEl.textContent = st.label; // Durakta / Yaklaşıyor · ~X dk (Y m) / ~X dk (Y m), stale adds Son veri
+        etaEl.style.fontSize = st.etaMinutes === 0 ? "44px" : "30px";
+        kicker.textContent = `DURAK ${order} · ${sheetDirectionLabel()}`;
+        return;
+      }
+      const tt = timetableForToday(studentDir);
+      const next = tt.status === "ok" ? nextTimetableService(tt) : null;
+      const opp = opposite ? (lang === "tr" ? "Karşı Yönde İlerliyor · " : "Heading the opposite way · ") : "";
+      etaEl.style.fontSize = "30px";
+      if (next?.kind === "frequency") {
+        etaEl.textContent = `${opp}${lang === "tr" ? `Her ${next.block.everyMinutes} dk'da bir` : `Every ${next.block.everyMinutes} min`}`;
+      } else if (next) {
+        etaEl.textContent = `${opp}${lang === "tr" ? "Sonraki Ring" : "Next Ring"} ${next.time}`;
+      } else if (tt.status === "no-service" && tt.dayType === "weekend") {
+        etaEl.textContent = `${opp}${lang === "tr" ? "Sefer Yok · Hafta Sonu" : "No Service · Weekend"}`;
+      } else if (tt.status === "ok") {
+        etaEl.textContent = `${opp}${lang === "tr" ? "Bugünkü Son Sefer Geçti" : "Last Departure Passed"}`;
+      } else {
+        etaEl.textContent = `${opp}--:--`;
+      }
+      kicker.textContent = `DURAK ${order} · ${sheetDirectionLabel()}`;
     }
+    // iPhone / share-sheet fallback: system share of the walking link,
+    // else open Apple Maps (iOS) or copy the Google link.
+    window.shareStopDirections = async () => {
+      if (!selectedStop) return;
+      const apple = document.getElementById("sheet-apple").href;
+      const google = document.getElementById("sheet-google").href;
+      const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+      const url = isApple ? apple : google;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `RingBak · ${selectedStop.name}`, text: selectedStop.name, url });
+          return;
+        } catch (_) { /* user cancelled or share failed: fall through */ }
+      }
+      const opened = window.open(url, "_blank", "noopener");
+      if (!opened) {
+        try { await navigator.clipboard.writeText(url); showToast(lang === "tr" ? "Bağlantı kopyalandı" : "Link copied"); } catch (_) {}
+      }
+    };
     window.closeStopSheet = () => {
       selectedStop = null;
       document.getElementById("stop-sheet")?.classList.remove("open");
+      if (map) renderStopMarkers();
       approachMarker?.remove(); approachMarker = null; drawWalkingLine();
     };
     window.selectStop = async (id) => {
       const stop = currentStops().find(s => s.id === id);
       if (!stop) return;
       selectedStop = stop;
-      document.getElementById("sheet-title").textContent = `${stop.order}. ${stop.name}`;
-      document.getElementById("sheet-walk").textContent = lang === "tr" ? "Konum alınıyor…" : "Getting location…";
+      document.getElementById("sheet-title").textContent = stop.name;
+      document.getElementById("sheet-walk").textContent = lang === "tr" ? "YÜRÜME · KONUM ALINIYOR" : "WALKING · LOCATING";
       // Destination-only walking links work immediately; refined with origin once GPS lands.
       document.getElementById("sheet-google").href = `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=walking`;
       document.getElementById("sheet-apple").href = `https://maps.apple.com/?daddr=${stop.lat},${stop.lng}&dirflg=w`;
       document.getElementById("stop-sheet").classList.add("open");
+      renderStopMarkers();
       approachMarker?.remove();
       // Ring must be a CHILD of the marker element: MapLibre positions the marker via
       // CSS transform, which the pulse animation's transform would otherwise override.
@@ -1484,12 +1604,12 @@
         showUserMarker(); drawWalkingLine();
         const w = getWalkToStopInfo(userLocation.lat, userLocation.lng, stop);
         document.getElementById("sheet-walk").textContent = lang === "tr"
-          ? `🚶 ${w.meters} m · yaklaşık ${w.walkMinutes} dk yürüme` : `🚶 ${w.meters} m · about ${w.walkMinutes} min walk`;
+          ? `YÜRÜME · ${w.meters} M · ~${w.walkMinutes} DK` : `WALKING · ${w.meters} M · ~${w.walkMinutes} MIN`;
         document.getElementById("sheet-google").href = w.googleMapsUrl;
         document.getElementById("sheet-apple").href = w.appleMapsUrl;
       } catch (_) {
         if (selectedStop?.id !== stop.id) return;
-        document.getElementById("sheet-walk").textContent = lang === "tr" ? "Yürüme mesafesi için konum izni gerekli." : "Location permission is needed for walking distance.";
+        document.getElementById("sheet-walk").textContent = lang === "tr" ? "YÜRÜME · KONUM İZNİ GEREKLİ" : "WALKING · LOCATION PERMISSION NEEDED";
       }
     };
 
@@ -1522,10 +1642,10 @@
       haptic(18);
       if (isSharing) {
         stopLiveShare();
-        showToast(lang === "tr" ? "⏹ Konum paylaşımı durduruldu" : "⏹ Location sharing stopped");
+        showToast(lang === "tr" ? "Konum paylaşımı durduruldu" : "Location sharing stopped");
       } else {
         await startLiveShare();
-        if (isSharing) showToast(lang === "tr" ? "📡 Canlı konum paylaşımı aktif" : "📡 Live location sharing active", "success");
+        if (isSharing) showToast(lang === "tr" ? "Canlı konum paylaşımı aktif" : "Live location sharing active", "success");
       }
     };
 
@@ -1663,7 +1783,7 @@
       showScreen("screen-student");
       window.switchStudentTab("home");
       setTimeout(() => map.resize(), 120);
-      showToast(lang === "tr" ? "👋 Sürücü çıkışı yapıldı" : "👋 Signed out");
+      showToast(lang === "tr" ? "Sürücü çıkışı yapıldı" : "Signed out");
     };
 
     onAuthStateChanged(fbAuth, (user) => {
@@ -1712,6 +1832,7 @@
       updateCountdownBanner();
       updateClock();
       updateShareUi();
+      updateSelectedStopApproach();
       if (latestFix) updateBusOnStudentMap(latestFix);
     };
 
@@ -1767,6 +1888,7 @@
       document.getElementById("greeting-text").textContent = g;
       document.getElementById("mersin-clock").textContent = ` • ${time}`;
       updateCountdownBanner();
+      updateSelectedStopApproach();
     }
 
     // No service worker in the Capacitor shell: assets are bundled with the app.

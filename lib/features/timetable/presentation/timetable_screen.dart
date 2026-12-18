@@ -43,7 +43,15 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     final now = widget.clockOverride ?? DateTime.now();
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(
+            l10n.navTimetable.toUpperCase(),
+            style: Theme.of(context).textTheme.displaySmall,
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: SegmentedButton<DayType>(
@@ -69,14 +77,14 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Card(
-              color: AppTheme.warningAmber.withValues(alpha: 0.14),
+              color: AppTheme.foreground(context).withValues(alpha: 0.14),
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.event_busy_rounded,
-                      color: AppTheme.warningAmber,
+                      color: AppTheme.foreground(context),
                     ),
                     const SizedBox(width: 10),
                     Expanded(child: Text(l10n.holidayOverrideBanner)),
@@ -179,7 +187,7 @@ class _TimetableDay extends StatelessWidget {
     Card card({required bool isNext, required Widget child}) {
       return Card(
         color: isNext
-            ? AppTheme.universityOrange.withValues(alpha: 0.12)
+            ? AppTheme.foreground(context).withValues(alpha: 0.08)
             : null,
         child: child,
       );
@@ -229,7 +237,7 @@ class _TimetableDay extends StatelessWidget {
                 leading: Icon(
                   Icons.bolt_rounded,
                   color: next?.block == block
-                      ? AppTheme.universityOrange
+                      ? AppTheme.foreground(context)
                       : null,
                 ),
                 title: Text(
@@ -255,7 +263,7 @@ class _TimetableDay extends StatelessWidget {
                   Icons.schedule_rounded,
                   color: next?.kind == NextServiceKind.exactDeparture &&
                           next?.time == entry.departureTime
-                      ? AppTheme.universityOrange
+                      ? AppTheme.foreground(context)
                       : null,
                 ),
                 title: Text(entry.departureTime),

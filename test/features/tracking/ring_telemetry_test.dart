@@ -41,7 +41,7 @@ void main() {
         nowMs: nowMs,
       );
       expect(status.state, ApproachingRingState.idle);
-      expect(status.label, 'Bekleniyor');
+      expect(status.label, 'Sonraki sefer');
       expect(status.ringRadiusMeters, 60);
     });
 

@@ -85,7 +85,7 @@ abstract final class RingTelemetry {
     if (shuttle == null) {
       return const ApproachingRingStatus(
         state: ApproachingRingState.idle,
-        label: 'Bekleniyor',
+        label: 'Sonraki sefer',
         meters: null,
         etaMinutes: null,
         ringRadiusMeters: 60,

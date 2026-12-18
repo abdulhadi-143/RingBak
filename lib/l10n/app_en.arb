@@ -40,7 +40,13 @@
   "mapSurveyPendingTitle": "Field survey pending (TODO(survey))",
   "mapSurveyPendingBody": "The map will activate automatically once campus bounds and stop coordinates are added via the Admin Stop Editor or Record Route mode.",
   "stopsLoadedCount": "{count} stop candidates loaded",
-  "@stopsLoadedCount": { "placeholders": { "count": { "type": "int" } } },
+  "@stopsLoadedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "greetingMorning": "Good morning",
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
@@ -48,12 +54,30 @@
   "noRingInService": "No Ring in service",
   "nextScheduledTrip": "Next scheduled trip",
   "lastSeenAgo": "Last seen {time} ago",
-  "@lastSeenAgo": { "placeholders": { "time": { "type": "String" } } },
+  "@lastSeenAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "etaMinutes": "{minutes} min",
-  "@etaMinutes": { "placeholders": { "minutes": { "type": "int" } } },
+  "@etaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "recWaitTitle": "Wait",
   "recWaitBody": "Shuttle arrives in {minutes} min.",
-  "@recWaitBody": { "placeholders": { "minutes": { "type": "int" } } },
+  "@recWaitBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "recWalkTitle": "Walk",
   "recWalkBody": "Walking is faster than waiting for the shuttle.",
   "recPublicTitle": "Take public transport",
@@ -63,7 +87,13 @@
   "btnNavigate": "Navigate",
   "btnAlerts": "Alerts",
   "busSpeed": "Speed: {speed} km/h",
-  "@busSpeed": { "placeholders": { "speed": { "type": "int" } } },
+  "@busSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "int"
+      }
+    }
+  },
   "gpsQualityGood": "GPS Good",
   "gpsQualityWeak": "GPS Weak",
   "gpsQualityStale": "Signal Stale",
@@ -79,7 +109,13 @@
   "offlineQueueLabel": "Queued Fixes",
   "recordRouteMode": "Record Route Mode",
   "recordRoutePoints": "{count} points captured",
-  "@recordRoutePoints": { "placeholders": { "count": { "type": "int" } } },
+  "@recordRoutePoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dayWeekday": "Weekday",
   "dayWeekend": "Weekend",
   "dayHoliday": "Holiday",
@@ -97,13 +133,55 @@
   "frequencyBlocksTitle": "Peak hours",
   "exactDeparturesTitle": "Departures",
   "departuresFrom": "Departures from {origin}",
-  "@departuresFrom": { "placeholders": { "origin": { "type": "String" } } },
+  "@departuresFrom": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
   "frequencyBlockSummary": "{start}–{end} · Every {minutes} minutes",
-  "@frequencyBlockSummary": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" }, "minutes": { "type": "int" } } },
+  "@frequencyBlockSummary": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "frequencyServiceNow": "Peak hours: {start}–{end}, Ring every {minutes} minutes",
-  "@frequencyServiceNow": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" }, "minutes": { "type": "int" } } },
+  "@frequencyServiceNow": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "nextFrequencyService": "Next service: {start}–{end}, every {minutes} minutes",
-  "@nextFrequencyService": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" }, "minutes": { "type": "int" } } },
+  "@nextFrequencyService": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "favoriteStops": "Favorite Stops",
   "recentTrips": "Recent Trips",
   "noFavoritesYet": "No favorite stops added yet.",
@@ -136,18 +214,56 @@
   "confirm": "Confirm",
   "save": "Save",
   "lastDataSecondsAgo": "Last data {seconds}s ago",
-  "@lastDataSecondsAgo": { "placeholders": { "seconds": { "type": "int" } } },
+  "@lastDataSecondsAgo": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "walkingSummary": "{meters} m · ~{minutes} min walk",
-  "@walkingSummary": { "placeholders": { "meters": { "type": "int" }, "minutes": { "type": "int" } } },
+  "@walkingSummary": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "locationLoading": "Getting your location...",
   "locationUnavailable": "Location unavailable. Walking distance needs location permission.",
   "getMyLocation": "Get my location",
-  "openGoogleMaps": "Open in Google Maps",
-  "openAppleMaps": "Open in Apple Maps",
+  "openGoogleMaps": "Directions · Google Maps",
+  "openAppleMaps": "Directions · Apple Maps",
   "mapsOpenFailedLinkCopied": "Could not open Maps - walking link copied",
   "ringDirection": "Direction",
   "simulateRun": "Simulate Run",
   "simulationRunning": "Simulation running...",
   "simulationFinished": "Simulation finished",
-  "simulationFailed": "Simulation could not be sent"
+  "simulationFailed": "Simulation could not be sent",
+  "shareDirections": "Share / Open in Maps",
+  "directionsLinkCopied": "Directions link copied",
+  "atStopHeadline": "AT STOP",
+  "noServiceHeadline": "NO SERVICE",
+  "stopKicker": "STOP {order}",
+  "@stopKicker": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "walkingKicker": "WALKING · {meters} M · ~{minutes} MIN",
+  "@walkingKicker": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

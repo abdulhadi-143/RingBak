@@ -52,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('© OpenStreetMap katkıda bulunanlar'), findsOneWidget);
-    expect(find.text('Saha ölçümü bekleniyor (TODO(survey))'), findsOneWidget);
+    expect(find.text('Saha ölçümü gerekli (TODO(survey))'), findsOneWidget);
     expect(find.text('1 durak adayı yüklendi'), findsOneWidget);
   });
 }

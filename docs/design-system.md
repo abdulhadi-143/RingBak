@@ -1,26 +1,21 @@
-# RingBak Design System (Phase 1 Foundation)
+# RingBak Design System — Editorial Transit (pack, 18 Dec 2026)
 
-## Colors (Mersin University Corporate Identity)
-Per the official Mersin University Corporate Identity Guide (*Kurumsal Kimlik Kullanım Kılavuzu*):
-- **Primary Navy (Akdeniz Laciverti):** `#182958` (Pantone 281 C, RGB `24, 39, 80`)
-- **Accent Orange (Akdeniz Güneşi Turuncusu):** `#F47920` (Pantone 158 C, RGB `243, 110, 33`)
-- **Success:** `#16A34A` (`AppTheme.successGreen`)
-- **Warning:** `#F59E0B` (`AppTheme.warningAmber`)
-- **Danger:** `#DC2626` (`AppTheme.dangerRed`)
-- **Light Background:** `#FFFFFF` | **Light Surface:** `#F8FAFC` | **Light Border:** `#E2E8F0`
-- **Dark Background:** `#0B0F14` | **Dark Surface:** `#131922` | **Dark Border:** `#1F2937`
+Supersedes the ink/paper one-signal system from earlier 18 Dec.
 
-## Typography (`Inter`, 6-step scale)
-| Token | Size | Weight | Usage |
-|---|---|---|---|
-| `displaySmall` | 32 px | 700 | Screen hero titles |
-| `headlineSmall` | 24 px | 700 | Section headers |
-| `titleLarge` | 20 px | 600 | Card & app bar titles |
-| `bodyLarge` | 16 px | 500 | Primary body & subtitles |
-| `bodyMedium` | 14 px | 400 | Secondary descriptions |
-| `labelSmall` | 12 px | 500 | Badges & metadata |
-
-## Shape & Elevation
-- **Card radius:** `20.0 px` with subtle 1 px border (`lightBorder` / `darkBorder`).
-- **Primary buttons:** Minimum height `52 px`, `14 px` radius.
-- **Accessibility:** Supports system text scaling up to 200% and `prefers-reduced-motion`.
+- Light: bg #F4F1EA, cards #FFFFFF, ink #0F1419, cobalt brand #0F4C81,
+  transit-orange #FF5A1F strictly for live telemetry + approaching ring.
+- Dark: bg #0B0E12, cards #131820, brand #2E7BC4, accent #FF6B35.
+- Type: Space Grotesk (display/headings/numbers) + Inter (body/labels).
+  Web loads both from Google Fonts; Flutter uses the family names with
+  system fallback until font assets are bundled.
+- Hero: oversized "RING 01" watermark behind direction title, pulsing
+  live telemetry dot, bordered "11 DURAK" badge.
+- Stops: hairline tabular rows (number, name, walking m, ETA/next),
+  11 numbered cobalt pins (orange when selected), no connecting lines;
+  dashed walking line only user -> tapped stop.
+- Assets: icons/ (favicon.svg, apple-touch-icon, PWA icons),
+  images/og-preview.png, markers/ (stop-pin, stop-pin-selected,
+  bus-marker, user-dot). PNGs are placed locally; upload via GitHub web
+  UI (connector corrupts binaries).
+- Sheet: frosted glass, Durakta / Yaklaşıyor · ~X dk (Y m) / ~X dk (Y m);
+  opposite direction shows "Karşı Yönde İlerliyor" + next scheduled Ring.

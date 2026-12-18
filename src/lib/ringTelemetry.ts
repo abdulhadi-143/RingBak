@@ -51,7 +51,7 @@ export function getApproachingRingStatus(
   if (!shuttle) {
     return {
       status: "idle" as const,
-      label: "Bekleniyor",
+      label: "Sonraki sefer",
       meters: null,
       etaMinutes: null,
       ringRadiusMeters: 60,

@@ -60,6 +60,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Text(
+          l10n.navSettings.toUpperCase(),
+          style: Theme.of(context).textTheme.displaySmall,
+        ),
+        const SizedBox(height: 16),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -235,7 +240,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         const SizedBox(height: 8),
                         Text(
                           _loginError!,
-                          style: const TextStyle(color: AppTheme.dangerRed),
+                          style: TextStyle(color: AppTheme.foreground(context)),
                         ),
                       ],
                       const SizedBox(height: 12),

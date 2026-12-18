@@ -37,10 +37,16 @@
   "mapRecenter": "Konuma ortala",
   "mapZoomIn": "Yakınlaştır",
   "mapZoomOut": "Uzaklaştır",
-  "mapSurveyPendingTitle": "Saha ölçümü bekleniyor (TODO(survey))",
+  "mapSurveyPendingTitle": "Saha ölçümü gerekli (TODO(survey))",
   "mapSurveyPendingBody": "Kampüs sınırları ve durak koordinatları Yönetici Durak Editörü veya Rota Kayıt modu ile eklendiğinde harita otomatik açılacak.",
   "stopsLoadedCount": "{count} durak adayı yüklendi",
-  "@stopsLoadedCount": { "placeholders": { "count": { "type": "int" } } },
+  "@stopsLoadedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "greetingMorning": "Günaydın",
   "greetingAfternoon": "İyi günler",
   "greetingEvening": "İyi akşamlar",
@@ -48,12 +54,30 @@
   "noRingInService": "Şu anda aktif Ring yok",
   "nextScheduledTrip": "Sonraki planlı sefer",
   "lastSeenAgo": "Son görülme: {time}",
-  "@lastSeenAgo": { "placeholders": { "time": { "type": "String" } } },
+  "@lastSeenAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "etaMinutes": "{minutes} dk",
-  "@etaMinutes": { "placeholders": { "minutes": { "type": "int" } } },
+  "@etaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "recWaitTitle": "Bekle",
   "recWaitBody": "Ring {minutes} dakika içinde geliyor.",
-  "@recWaitBody": { "placeholders": { "minutes": { "type": "int" } } },
+  "@recWaitBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "recWalkTitle": "Yürü",
   "recWalkBody": "Yürümek Ring beklemekten daha hızlı.",
   "recPublicTitle": "Toplu Taşıma",
@@ -63,7 +87,13 @@
   "btnNavigate": "Yol Tarifi",
   "btnAlerts": "Duyurular",
   "busSpeed": "Hız: {speed} km/s",
-  "@busSpeed": { "placeholders": { "speed": { "type": "int" } } },
+  "@busSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "int"
+      }
+    }
+  },
   "gpsQualityGood": "GPS İyi",
   "gpsQualityWeak": "GPS Zayıf",
   "gpsQualityStale": "Konum Eski",
@@ -79,7 +109,13 @@
   "offlineQueueLabel": "Kuyruktaki Konum",
   "recordRouteMode": "Rota Kayıt Modu",
   "recordRoutePoints": "{count} nokta kaydedildi",
-  "@recordRoutePoints": { "placeholders": { "count": { "type": "int" } } },
+  "@recordRoutePoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dayWeekday": "Hafta İçi",
   "dayWeekend": "Hafta Sonu",
   "dayHoliday": "Resmi Tatil",
@@ -97,13 +133,55 @@
   "frequencyBlocksTitle": "Yoğun saatler",
   "exactDeparturesTitle": "Kalkış saatleri",
   "departuresFrom": "Kalkış: {origin}",
-  "@departuresFrom": { "placeholders": { "origin": { "type": "String" } } },
+  "@departuresFrom": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
   "frequencyBlockSummary": "{start}–{end} · Her {minutes} dakikada bir",
-  "@frequencyBlockSummary": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" }, "minutes": { "type": "int" } } },
+  "@frequencyBlockSummary": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "frequencyServiceNow": "Yoğun saat: {start}–{end}, her {minutes} dakikada bir Ring",
-  "@frequencyServiceNow": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" }, "minutes": { "type": "int" } } },
+  "@frequencyServiceNow": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "nextFrequencyService": "Sonraki hizmet: {start}–{end}, her {minutes} dakikada bir",
-  "@nextFrequencyService": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" }, "minutes": { "type": "int" } } },
+  "@nextFrequencyService": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "favoriteStops": "Favori Duraklar",
   "recentTrips": "Son Yolculuklar",
   "noFavoritesYet": "Henüz favori durak eklenmedi.",
@@ -136,18 +214,56 @@
   "confirm": "Onayla",
   "save": "Kaydet",
   "lastDataSecondsAgo": "Son veri {seconds} sn önce",
-  "@lastDataSecondsAgo": { "placeholders": { "seconds": { "type": "int" } } },
+  "@lastDataSecondsAgo": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "walkingSummary": "{meters} m · ~{minutes} dk yürüme",
-  "@walkingSummary": { "placeholders": { "meters": { "type": "int" }, "minutes": { "type": "int" } } },
+  "@walkingSummary": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "locationLoading": "Konum alınıyor...",
   "locationUnavailable": "Konum alınamadı. Yürüme mesafesi için konum izni gerekli.",
   "getMyLocation": "Konumumu al",
-  "openGoogleMaps": "Google Maps'te aç",
-  "openAppleMaps": "Apple Maps'te aç",
+  "openGoogleMaps": "Yol Tarifi · Google Maps",
+  "openAppleMaps": "Yol Tarifi · Apple Maps",
   "mapsOpenFailedLinkCopied": "Harita açılamadı - yürüme bağlantısı kopyalandı",
   "ringDirection": "Yön",
   "simulateRun": "Simulate Run",
   "simulationRunning": "Simülasyon çalışıyor...",
   "simulationFinished": "Simülasyon tamamlandı",
-  "simulationFailed": "Simülasyon gönderilemedi"
+  "simulationFailed": "Simülasyon gönderilemedi",
+  "shareDirections": "Paylaş / Haritada Aç",
+  "directionsLinkCopied": "Yol tarifi bağlantısı kopyalandı",
+  "atStopHeadline": "DURAKTA",
+  "noServiceHeadline": "SEFER YOK",
+  "stopKicker": "DURAK {order}",
+  "@stopKicker": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "walkingKicker": "YÜRÜME · {meters} M · ~{minutes} DK",
+  "@walkingKicker": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

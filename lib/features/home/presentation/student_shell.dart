@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ringbak/core/constants/app_constants.dart';
 import 'package:ringbak/core/di/providers.dart';
 import 'package:ringbak/core/router/app_router.dart';
+import 'package:ringbak/core/theme/app_theme.dart';
 import 'package:ringbak/features/map/domain/campus_route.dart';
 import 'package:ringbak/features/map/domain/campus_stop.dart';
 import 'package:ringbak/features/map/domain/geo_point.dart';
@@ -48,7 +49,7 @@ class StudentShell extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(titles[initialIndex]),
+        title: Text(titles[initialIndex].toUpperCase()),
         actions: [
           IconButton(
             tooltip: l10n.signOut,
@@ -179,6 +180,7 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
     // presented as a weekend countdown, and dateless exam-period
     // service is never promised here.
     String? noServiceDetail;
+    String? fallbackHeadline;
     if (timetables != null) {
       final now = DateTime.now();
       final dayType = TimetableLogic.defaultDayTypeForDate(now);
@@ -188,6 +190,7 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
         direction: _direction,
       );
       if (table == null) {
+        fallbackHeadline = l10n.noServiceHeadline;
         noServiceDetail = dayType == DayType.weekend
             ? l10n.noWeekendServiceTitle
             : l10n.noDeparturesListedTitle;
@@ -195,8 +198,17 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
         final next = TimetableLogic.nextService(table, now);
         final origin = table.origin;
         if (next == null) {
+          fallbackHeadline = l10n.noServiceHeadline;
           noServiceDetail = l10n.noMoreTripsToday;
         } else {
+            fallbackHeadline = switch (next.kind) {
+              NextServiceKind.frequencyBlock => next.block == null
+                  ? l10n.noServiceHeadline
+                  : '${next.block!.everyMinutes} DK',
+              NextServiceKind.frequencyBlockStart =>
+                next.block?.start ?? l10n.noServiceHeadline,
+              NextServiceKind.exactDeparture => next.time ?? '--:--',
+            };
           final block = next.block;
           noServiceDetail = switch (next.kind) {
             NextServiceKind.frequencyBlock => block == null
@@ -251,96 +263,227 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
         ];
         final language = Localizations.localeOf(context).languageCode;
 
+        final theme = Theme.of(context);
+        const backWord = 'RING 01';
+        final liveAgeSeconds = activeFix == null
+            ? null
+            : ((_nowMs - activeFix.timestamp.millisecondsSinceEpoch) / 1000)
+                .floor();
+        final liveFresh = liveAgeSeconds != null &&
+            liveAgeSeconds >= 0 &&
+            liveAgeSeconds <= staleSeconds;
+
+        // THREE PLANES: oversized back type, inset map canvas,
+        // floating pill controls + overlapping bottom sheet.
         return Column(
           children: [
-            if (routes.length > 1)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 2),
-                child: SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final item in routes)
-                      ButtonSegment(
-                        value: item.direction,
-                        label: Text(item.localizedName(language)),
-                      ),
-                  ],
-                  selected: {direction},
-                  onSelectionChanged: (selection) {
-                    setState(() {
-                      _direction = selection.first;
-                      _selectedStopId = null;
-                    });
-                  },
-                ),
-              ),
             Expanded(
-              child: CampusMapView(
-                config: config,
-                routes: route == null ? const [] : [route],
-                stops: stops,
-                liveFixes: fixes,
-                selectedStop: selected,
-                userLocation: _userLocation,
-                onStopTap: _selectStop,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    top: -8,
+                    left: 6,
+                    right: 0,
+                    child: Text(
+                      backWord,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontSize: 96,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -5,
+                        height: 0.9,
+                        color: theme.colorScheme.onSurface
+                            .withValues(alpha: 0.10),
+                      ),
+                    ),
+                  ),
+                  const Positioned(
+                    top: 4,
+                    right: 12,
+                    child: Text(
+                      '11 DURAK · ÇİFTLİKKÖY',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 62,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: CampusMapView(
+                      config: config,
+                      routes: route == null ? const [] : [route],
+                      stops: stops,
+                      liveFixes: fixes,
+                      selectedStop: selected,
+                      userLocation: _userLocation,
+                      onStopTap: _selectStop,
+                    ),
+                  ),
+                  if (routes.length > 1)
+                    Positioned(
+                      top: 42,
+                      left: 12,
+                      right: 12,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surface,
+                          border:
+                              Border.all(color: theme.colorScheme.outline),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: SegmentedButton<String>(
+                          showSelectedIcon: false,
+                          segments: [
+                            for (final item in routes)
+                              ButtonSegment(
+                                value: item.direction,
+                                label: Text(
+                                  item
+                                      .localizedName(language)
+                                      .toUpperCase(),
+                                ),
+                              ),
+                          ],
+                          selected: {direction},
+                          onSelectionChanged: (selection) {
+                            setState(() {
+                              _direction = selection.first;
+                              _selectedStopId = null;
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                  Positioned(
+                    top: 104,
+                    left: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surface,
+                        border: Border.all(color: theme.colorScheme.outline),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              // Signal only while telemetry is fresh.
+                              color: liveFresh
+                                  ? AppTheme.signal
+                                  : theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(width: 7),
+                          Text(
+                            (liveFresh
+                                    ? (language == 'tr' ? 'CANLI' : 'LIVE')
+                                    : activeFix == null
+                                        ? l10n.noRingInService
+                                        : l10n.lastDataSecondsAgo(
+                                            liveAgeSeconds! < 0
+                                                ? 0
+                                                : liveAgeSeconds,
+                                          ))
+                                .toUpperCase(),
+                            style: theme.textTheme.labelSmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (stops.isNotEmpty)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 10,
+                      child: SizedBox(
+                        height: 40,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          itemCount: stops.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: 8),
+                          itemBuilder: (context, index) {
+                            final stop = stops[index];
+                            final order = stop.order;
+                            final name = stop.localizedName(language);
+                            return Center(
+                              child: ChoiceChip(
+                                label: Text(
+                                  (order == null ? name : '$order. $name')
+                                      .toUpperCase(),
+                                ),
+                                selected: stop.id == _selectedStopId,
+                                onSelected: (_) => _selectStop(stop),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (stops.isNotEmpty)
-              SizedBox(
-                height: 52,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  itemCount: stops.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final stop = stops[index];
-                    final order = stop.order;
-                    final name = stop.localizedName(language);
-                    return Center(
-                      child: ChoiceChip(
-                        label: Text(order == null ? name : '$order. $name'),
-                        selected: stop.id == _selectedStopId,
-                        onSelected: (_) => _selectStop(stop),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            if (selected != null)
-              StopSheet(
-                stop: selected,
-                status: RingTelemetry.approachingStatus(
-                  shuttle: RingTelemetry.shuttleForDirection(
-                    fixes,
-                    direction,
-                    stop: selected.location,
-                  ),
-                  stop: selected.location!,
-                  staleThresholdSeconds: staleSeconds,
-                  nowMs: _nowMs,
-                ),
-                walk: _userLocation == null
-                    ? null
-                    : RingTelemetry.walkToStop(
-                        user: _userLocation!,
+            // Top plane: sheet overlaps the map's bottom edge.
+            Transform.translate(
+              offset: const Offset(0, -14),
+              child: selected != null
+                  ? StopSheet(
+                      stop: selected,
+                      directionLabel: direction ==
+                              RingDirections.dormsToCampus
+                          ? l10n.directionDormsToCampus
+                          : l10n.directionCampusToDorms,
+                      fallbackHeadline: fallbackHeadline ?? '--:--',
+                      status: RingTelemetry.approachingStatus(
+                        shuttle: RingTelemetry.shuttleForDirection(
+                          fixes,
+                          direction,
+                          stop: selected.location,
+                        ),
                         stop: selected.location!,
+                        staleThresholdSeconds: staleSeconds,
+                        nowMs: _nowMs,
                       ),
-                locationLoading: _locationLoading,
-                onGetLocation: () => unawaited(_loadLocation()),
-                onClose: () => setState(() => _selectedStopId = null),
-              )
-            else
-              StudentTrackingSheet(
-                activeFix: activeFix,
-                eta: _etaToLastStop(activeFix, polyline, staleSeconds),
-                recommendation: null,
-                onTrackRing: () {},
-                onOpenTimetable: () => context.go(AppRoutes.studentTimetable),
-                onNavigate: () => unawaited(_loadLocation()),
-                onOpenAlerts: () {},
-                noServiceDetail: noServiceDetail,
-              ),
+                      walk: _userLocation == null
+                          ? null
+                          : RingTelemetry.walkToStop(
+                              user: _userLocation!,
+                              stop: selected.location!,
+                            ),
+                      locationLoading: _locationLoading,
+                      onGetLocation: () => unawaited(_loadLocation()),
+                      onClose: () => setState(() => _selectedStopId = null),
+                    )
+                  : StudentTrackingSheet(
+                      activeFix: activeFix,
+                      eta: _etaToLastStop(activeFix, polyline, staleSeconds),
+                      recommendation: null,
+                      onTrackRing: () {},
+                      onOpenTimetable: () =>
+                          context.go(AppRoutes.studentTimetable),
+                      onNavigate: () => unawaited(_loadLocation()),
+                      onOpenAlerts: () {},
+                      noServiceDetail: noServiceDetail,
+                    ),
+            ),
           ],
         );
       },

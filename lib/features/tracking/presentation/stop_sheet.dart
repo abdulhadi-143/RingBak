@@ -14,15 +14,23 @@ Future<bool> _launchExternal(Uri url) {
   return launchUrl(url, mode: LaunchMode.externalApplication);
 }
 
-/// Stop card shown when a stop marker or list item is tapped: live
-/// approaching status plus walking distance and map links.
+/// Editorial stop sheet (top plane): tiny tracked kicker, one huge
+/// ETA readout, tiny walking metadata, signal Yol Tarifi actions.
+///
+/// Headline logic: live ETA ("4 DK") or DURAKTA when a shuttle is
+/// heading this way; otherwise [fallbackHeadline] — the next
+/// scheduled departure time, a peak-frequency readout, or a stated
+/// no-service headline supplied by the shell from timetable data.
+/// Never a dead waiting state.
 ///
 /// The Google / Apple Maps buttons open walking directions in the
-/// external maps app (or browser). If nothing can open the link, the
-/// same link is copied to the clipboard instead, so the tap is never
-/// a dead end. No `canLaunchUrl` pre-check: it needs per-scheme
-/// Android `<queries>` / iOS `LSApplicationQueriesSchemes` entries
-/// and can say no for https links that would in fact open.
+/// external maps app (saddr/daddr for Apple, origin/destination for
+/// Google). If nothing can open the link it is copied instead, and
+/// the share/open fallback copies the Apple link for iPhone users
+/// to paste into the system share sheet or Maps. No `canLaunchUrl`
+/// pre-check: it needs per-scheme Android `<queries>` / iOS
+/// `LSApplicationQueriesSchemes` entries and can say no for https
+/// links that would in fact open.
 class StopSheet extends StatelessWidget {
   const StopSheet({
     super.key,
@@ -32,6 +40,8 @@ class StopSheet extends StatelessWidget {
     required this.locationLoading,
     required this.onGetLocation,
     required this.onClose,
+    this.directionLabel,
+    this.fallbackHeadline,
     this.launchExternalUrl = _launchExternal,
   });
 
@@ -41,6 +51,13 @@ class StopSheet extends StatelessWidget {
   final bool locationLoading;
   final VoidCallback onGetLocation;
   final VoidCallback onClose;
+
+  /// Active direction, e.g. "KAMPÜSTEN → YURDA" (tiny kicker).
+  final String? directionLabel;
+
+  /// Next scheduled service headline when no shuttle is heading
+  /// this way (opposite direction / none live), e.g. "16:15".
+  final String? fallbackHeadline;
   final ExternalUrlLauncher launchExternalUrl;
 
   Future<void> _openMaps(BuildContext context, String url) async {
@@ -65,6 +82,16 @@ class StopSheet extends StatelessWidget {
     );
   }
 
+  Future<void> _shareDirections(BuildContext context, String url) async {
+    await Clipboard.setData(ClipboardData(text: url));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).directionsLinkCopied),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -74,90 +101,128 @@ class StopSheet extends StatelessWidget {
     final name = stop.localizedName(
       Localizations.localeOf(context).languageCode,
     );
+    final eta = status.etaMinutes;
+    final headline = eta == null
+        ? (fallbackHeadline ?? l10n.noServiceHeadline)
+        : eta == 0
+            ? l10n.atStopHeadline
+            : '$eta DK';
+    final kickerParts = <String>[
+      if (order != null)
+        l10n.stopKicker(order.toString().padLeft(2, '0')),
+      if (directionLabel != null) directionLabel!.toUpperCase(),
+      if (status.isStale)
+        l10n.lastDataSecondsAgo(status.ageSeconds).toUpperCase(),
+    ];
 
-    return Card(
-      margin: const EdgeInsets.all(12),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border.all(color: theme.colorScheme.outline),
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+      ),
+      padding: const EdgeInsets.fromLTRB(18, 12, 10, 18),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  kickerParts.join(' · '),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                icon: const Icon(Icons.close_rounded, size: 18),
+                onPressed: onClose,
+              ),
+            ],
+          ),
+          Text(
+            headline,
+            style: theme.textTheme.displayMedium?.copyWith(
+              color: status.isStale
+                  ? theme.colorScheme.onSurfaceVariant
+                  : theme.colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(name.toUpperCase(), style: theme.textTheme.titleLarge),
+          const SizedBox(height: 6),
+          if (locationLoading)
+            Text(
+              l10n.locationLoading.toUpperCase(),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            )
+          else if (walkInfo == null) ...[
+            Text(
+              l10n.locationUnavailable,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: onGetLocation,
+                icon: const Icon(Icons.my_location_rounded, size: 16),
+                label: Text(l10n.getMyLocation.toUpperCase()),
+              ),
+            ),
+          ] else ...[
+            Text(
+              l10n.walkingKicker(walkInfo.meters, walkInfo.walkMinutes),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 14),
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    order == null ? name : '$order. $name',
-                    style: theme.textTheme.titleLarge,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.brandOf(context),
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () =>
+                        _openMaps(context, walkInfo.googleMapsUrl),
+                    child: Text(l10n.openGoogleMaps),
                   ),
-                ),
-                IconButton(
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: onClose,
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                Icon(
-                  Icons.directions_bus_rounded,
-                  size: 20,
-                  color: status.isStale
-                      ? theme.colorScheme.onSurfaceVariant
-                      : AppTheme.universityOrange,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(status.label, style: theme.textTheme.bodyLarge),
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.brandOf(context),
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () =>
+                        _openMaps(context, walkInfo.appleMapsUrl),
+                    child: Text(l10n.openAppleMaps),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            if (locationLoading)
-              Text(l10n.locationLoading, style: theme.textTheme.bodyMedium)
-            else if (walkInfo == null) ...[
-              Text(l10n.locationUnavailable, style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton.tonalIcon(
-                  onPressed: onGetLocation,
-                  icon: const Icon(Icons.my_location_rounded, size: 18),
-                  label: Text(l10n.getMyLocation),
-                ),
-              ),
-            ] else ...[
-              Row(
-                children: [
-                  const Icon(Icons.directions_walk_rounded, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    l10n.walkingSummary(walkInfo.meters, walkInfo.walkMinutes),
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: () => _openMaps(context, walkInfo.googleMapsUrl),
-                    icon: const Icon(Icons.map_rounded, size: 18),
-                    label: Text(l10n.openGoogleMaps),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => _openMaps(context, walkInfo.appleMapsUrl),
-                    icon: const Icon(Icons.map_outlined, size: 18),
-                    label: Text(l10n.openAppleMaps),
-                  ),
-                ],
-              ),
-            ],
+            OutlinedButton.icon(
+              onPressed: () =>
+                  _shareDirections(context, walkInfo.appleMapsUrl),
+              icon: const Icon(Icons.ios_share_rounded, size: 16),
+              label: Text(l10n.shareDirections),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
