@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RingBak — Mersin Üniversitesi Çiftlikköy</title>
-  <meta name="theme-color" content="#F4F1EA" />
+  <meta name="theme-color" content="#15295A" />
   <meta property="og:title" content="RingBak — Mersin Üniversitesi Çiftlikköy" />
   <meta property="og:description" content="Canlı ring takibi: 11 durak, canlı konum ve sefer saatleri." />
   <meta property="og:image" content="images/og-preview.png" />
@@ -24,7 +24,7 @@
     /* Editorial transit system (pack): warm paper, cobalt brand,
        transit-orange ONLY for live telemetry / approaching ring. */
     :root {
-      --paper: #F4F1EA; --ink: #0F1419; --brand: #0F4C81; --signal: #FF5A1F;
+      --paper: #F4F1EA; --ink: #0F1419; --brand: #15295A; --signal: #EE6C26; --live: #1EB854;
       --bg: #F4F1EA; --surface: #FFFFFF; --card: #FFFFFF;
       --border: rgba(15, 20, 25, 0.14); --text: #0F1419;
       --muted: rgba(15, 20, 25, 0.60); --shadow: none; --radius: 14px;
@@ -488,8 +488,32 @@
     .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
     .sheet-share{width:100%;margin-top:8px}
   </style>
-</head>
+<style>
+#splash{position:fixed;inset:0;z-index:200;background:#F4F1EA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .rings{position:relative;width:120px;height:120px;display:grid;place-items:center}
+#splash .rings:before,#splash .rings:after{content:"";position:absolute;border:2px solid #15295A;border-radius:50%;animation:pulse 1.8s infinite}
+#splash .rings:before{inset:0}#splash .rings:after{inset:18px;animation-delay:.35s;border-color:#EE6C26}
+@keyframes pulse{0%{transform:scale(.82);opacity:.9}100%{transform:scale(1.12);opacity:0}}
+#splash img{width:72px;height:72px}
+#splash h1{font-family:"Space Grotesk";color:#15295A;margin:0;animation:fadeUp .7s both}
+#splash p{margin:0;color:#0F1419aa;animation:fadeUp .7s .15s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+#splash .bar{width:150px;height:4px;background:#15295A22;border-radius:99px;overflow:hidden}
+#splash .bar i{display:block;height:100%;background:#EE6C26;animation:load 1.8s linear both}
+@keyframes load{from{width:0}to{width:100%}}
+#firsatlar{display:none;padding:16px 16px 110px;max-width:760px;margin:auto}
+#firsatlar.open{display:block}
+.venue-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0;cursor:pointer}
+.pill-row{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+.pill-row button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:8px 14px;white-space:nowrap}
+.pill-row button.active{background:#15295A;color:#fff}
+#venue-sheet{position:fixed;left:0;right:0;bottom:0;z-index:80;max-width:560px;margin:auto;background:var(--card);color:var(--text);border-radius:22px 22px 0 0;padding:20px;display:none;max-height:82vh;overflow:auto}
+#qr-count{height:5px;background:#EE6C26;transition:width 1s linear}
+</style></head>
 <body data-theme="light">
+<div id="splash"><div class="rings"><img src="icons/favicon.svg" alt="RingBak"></div><h1>RingBak</h1><p>Mersin Üniversitesi · Çiftlikköy</p><div class="bar"><i></i></div></div>
+<script>setTimeout(function(){document.getElementById('splash').classList.add('hide')},1800)</script>
   <main class="app-shell">
     <header class="topbar">
       <div class="brand">
@@ -651,6 +675,7 @@
         <button class="nav-item active" id="nav-home" onclick="switchStudentTab('home')" data-i18n="navHome">Harita</button>
         <button class="nav-item" id="nav-timetable" onclick="switchStudentTab('timetable')" data-i18n="navTimetable">Saatler</button>
         <button class="nav-item" id="nav-stops" onclick="switchStudentTab('stops')" data-i18n="navStops">Duraklar</button>
+        <button class="nav-item" id="nav-firsatlar" onclick="openFirsatlar()">Fırsatlar</button>
         <button class="nav-item" id="nav-settings" onclick="switchStudentTab('settings')" data-i18n="navSettings">Ayarlar</button>
       </nav>
     </section>
@@ -1904,5 +1929,60 @@
     loadWeather();
     setInterval(updateClock, 30000);
   </script>
-</body>
+<section id="firsatlar">
+<h1 style="font-family:'Space Grotesk'">Bugün nerede yiyoruz?</h1>
+<label><input type="checkbox" id="sample-mode" checked onchange="renderVenues()"> Örnek Mod</label>
+<div class="pill-row" id="venue-cats"></div>
+<div id="venue-map" style="height:260px;border-radius:16px;overflow:hidden"></div>
+<div id="venue-list"></div>
+<div class="venue-card"><h3>Kodum</h3><p id="student-id"></p><div id="qr-box"></div><div id="qr-count"></div><p>Her 30 saniyede değişir; ekran görüntüsü işe yaramaz</p></div>
+<div class="venue-card"><h3>Kartlarım</h3><div id="my-cards"></div></div>
+<button class="btn ghost" onclick="closeFirsatlar()">← Ring'e dön</button>
+</section>
+<div id="venue-sheet"></div>
+<script>
+var SAMPLE_VENUES={"kose_kahve": {"id": "kose_kahve", "name": "Köşe Kahve", "category": "kafe", "lat": 36.7868, "lng": 34.5352, "hours": "07:30 - 00:00", "isSample": true, "stampTarget": 5, "stampReward": "Bedava filtre kahve veya latte", "deals": [{"id": "deal_latte_50", "type": "flash", "badge": "%50", "title": "Latte yarı fiyat (Öğrenci)", "expiresAt": 1798675200000}], "menu": [{"name": "Latte", "category": "Sıcak içecekler", "price": 120, "studentPrice": 95}, {"name": "Americano", "category": "Sıcak içecekler", "price": 95, "studentPrice": 75}]}, "kampus_tost_evi": {"id": "kampus_tost_evi", "name": "Çiftlikköy Tost & Sandviç", "category": "fast_food", "lat": 36.781, "lng": 34.5322, "hours": "08:00 - 22:00", "isSample": true, "stampTarget": 4, "stampReward": "Bedava karışık tost + ayran", "deals": [{"id": "deal_tost_20", "type": "student", "badge": "%20", "title": "Öğrenci Menüde %20 İndirim", "expiresAt": 1798675200000}], "menu": [{"name": "Karışık Tost + Ayran", "category": "Menüler", "price": 140, "studentPrice": 112}, {"name": "Tavuklu Sandviç", "category": "Sandviçler", "price": 130, "studentPrice": 105}]}, "limonluk_tatli": {"id": "limonluk_tatli", "name": "Limonluk Waffle & Tatlı", "category": "tatli", "lat": 36.7861, "lng": 34.5361, "hours": "11:00 - 23:30", "isSample": true, "stampTarget": 5, "stampReward": "2. Waffle %50 indirimli", "deals": [{"id": "deal_waffle_15", "type": "student", "badge": "%15", "title": "Tüm tatlılarda %15 öğrenci indirimi", "expiresAt": 1798675200000}], "menu": [{"name": "Klasik Waffle", "category": "Tatlılar", "price": 180, "studentPrice": 153}, {"name": "Magnolia", "category": "Tatlılar", "price": 120, "studentPrice": 102}]}};
+var venues={},venueCat='all',venueMap=null;
+var studentId=localStorage.getItem('ringbak_student_id');
+if(!studentId){studentId='RB-'+Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem('ringbak_student_id',studentId);}
+function stamps(){try{return JSON.parse(localStorage.getItem('ringbak_stamps')||'{}')}catch(e){return {}}}
+function openFirsatlar(){document.getElementById('firsatlar').classList.add('open');document.getElementById('screen-student').style.display='none';loadVenues();startQR();renderCards();}
+function closeFirsatlar(){document.getElementById('firsatlar').classList.remove('open');document.getElementById('screen-student').style.display='';}
+function loadVenues(){
+ fetch('https://ringbak-default-rtdb.europe-west1.firebasedatabase.app/venues.json').then(function(r){return r.json()}).then(function(d){venues=d||{};renderVenues();}).catch(function(){venues={};renderVenues();});
+}
+function allVenues(){var v=Object.assign({},venues);if(document.getElementById('sample-mode').checked)Object.assign(v,SAMPLE_VENUES);return Object.values(v);}
+function renderVenues(){
+ var cats=[['all','Tümü'],['kafe','Kafe'],['fast_food','Fast food'],['tatli','Tatlı'],['restoran','Restoran']];
+ document.getElementById('venue-cats').innerHTML=cats.map(function(c){return '<button class="'+(venueCat===c[0]?'active':'')+'" onclick="venueCat=\''+c[0]+'\';renderVenues()">'+c[1]+'</button>'}).join('');
+ var list=allVenues().filter(function(v){return venueCat==='all'||v.category===venueCat});
+ var st=stamps();
+ document.getElementById('venue-list').innerHTML=list.map(function(v){
+  var deal=(v.deals&&v.deals[0])?v.deals[0].badge+' · '+v.deals[0].title:'';
+  return '<div class="venue-card" onclick="openVenue(\''+v.id+'\')"><strong>'+v.name+'</strong><p>'+deal+'</p><p>Damga: '+(st[v.id]||0)+'/'+(v.stampTarget||5)+' · '+(v.stampReward||'')+'</p></div>';
+ }).join('')||'<p>Henüz mekan yok.</p>';
+ if(window.maplibregl&&!venueMap){venueMap=new maplibregl.Map({container:'venue-map',style:'https://tiles.openfreemap.org/styles/liberty',center:[34.5358,36.7866],zoom:15});}
+ if(venueMap)list.forEach(function(v){new maplibregl.Marker({color:'#EE6C26'}).setLngLat([v.lng,v.lat]).setPopup(new maplibregl.Popup().setText(v.name)).addTo(venueMap);});
+}
+function openVenue(id){
+ var v=allVenues().find(function(x){return x.id===id});if(!v)return;var st=stamps();
+ var menu=(v.menu||[]).map(function(m){return '<p>'+m.name+': <s>'+m.price+'₺</s> <strong>'+m.studentPrice+'₺</strong></p>'}).join('');
+ var sheet=document.getElementById('venue-sheet');
+ sheet.innerHTML='<h2>'+v.name+'</h2><p>'+(v.hours||'')+'</p><h3>Menüyü Gör</h3>'+menu+'<h3>Damga Kartı</h3><p>'+(st[id]||0)+'/'+(v.stampTarget||5)+' · '+(v.stampReward||'')+'</p><p><a target="_blank" href="https://maps.apple.com/?daddr='+v.lat+','+v.lng+'&dirflg=w">Apple Maps</a> · <a target="_blank" href="https://www.google.com/maps/dir/?api=1&destination='+v.lat+','+v.lng+'&travelmode=walking">Google Maps</a></p><button class="btn primary" onclick="document.getElementById(\'venue-sheet\').style.display=\'none\';document.getElementById(\'qr-box\').scrollIntoView()">Kodumu Göster</button> <button class="btn ghost" onclick="addStamp(\''+id+'\')">Damga Ekle</button> <button class="btn ghost" onclick="document.getElementById(\'venue-sheet\').style.display=\'none\'">Kapat</button>';
+ sheet.style.display='block';
+}
+function addStamp(id){var st=stamps();st[id]=(st[id]||0)+1;localStorage.setItem('ringbak_stamps',JSON.stringify(st));
+ fetch('https://ringbak-default-rtdb.europe-west1.firebasedatabase.app/stamps/'+studentId+'.json',{method:'PUT',body:JSON.stringify(st)}).catch(function(){});
+ renderVenues();renderCards();openVenue(id);}
+function renderCards(){var st=stamps();document.getElementById('my-cards').innerHTML=allVenues().map(function(v){return '<p>'+v.name+': '+(st[v.id]||0)+'/'+(v.stampTarget||5)+' — '+(v.stampReward||'')+'</p>'}).join('');}
+var qrTimer=null;
+function startQR(){
+ document.getElementById('student-id').textContent='Öğrenci ID: '+studentId;
+ function draw(){var slot=Math.floor(Date.now()/30000);var left=30-Math.floor((Date.now()%30000)/1000);
+  document.getElementById('qr-box').innerHTML='';
+  if(window.QRCode)new QRCode(document.getElementById('qr-box'),{text:studentId+':'+slot,width:180,height:180});
+  document.getElementById('qr-count').style.width=(left/30*100)+'%';}
+ draw();if(qrTimer)clearInterval(qrTimer);qrTimer=setInterval(draw,1000);
+}
+</script></body>
 </html>

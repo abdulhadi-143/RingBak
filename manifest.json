@@ -1,17 +1,26 @@
 {
-  "id": "/RingBak/",
   "name": "RingBak — Mersin Üniversitesi Çiftlikköy",
   "short_name": "RingBak",
-  "description": "Mersin Üniversitesi Çiftlikköy Kampüsü Canlı Ring Takip",
-  "start_url": "/RingBak/",
-  "scope": "/RingBak/",
+  "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#F4F1EA",
-  "theme_color": "#0F4C81",
+  "theme_color": "#15295A",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
