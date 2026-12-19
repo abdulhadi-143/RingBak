@@ -102,7 +102,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(l10n.appName.toUpperCase(),
-                                  style: theme.textTheme.titleLarge),
+                                  style: theme.textTheme.titleLarge,),
                               Text(
                                 l10n.appTagline,
                                 style: theme.textTheme.labelSmall?.copyWith(
