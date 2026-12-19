@@ -127,7 +127,7 @@ class _NoServiceHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.noRingInService.toUpperCase(),
-                  style: theme.textTheme.displaySmall),
+                  style: theme.textTheme.displaySmall,),
               if (detail != null)
                 Text(
                   detail!,
