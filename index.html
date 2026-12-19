@@ -1984,5 +1984,11 @@ function startQR(){
   document.getElementById('qr-count').style.width=(left/30*100)+'%';}
  draw();if(qrTimer)clearInterval(qrTimer);qrTimer=setInterval(draw,1000);
 }
-</script></body>
+</script><script>
+(function(){function load(path){var b=path.replace('icons/','icons-b64/').replace('images/','images-b64/')+'.b64';
+fetch(b).then(function(r){return r.text()}).then(function(t){var bin=atob(t.replace(/\s/g,''));var by=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);var u=URL.createObjectURL(new Blob([by],{type:'image/png'}));
+document.querySelectorAll('link[href="'+path+'"],img[src="'+path+'"]').forEach(function(el){if(el.tagName==='LINK')el.href=u;else el.src=u;});}).catch(function(){});}
+['icons/apple-touch-icon.png','icons/favicon-32.png','icons/icon-512.png','images/og-preview.png'].forEach(load);})();
+</script>
+</body>
 </html>
