@@ -207,7 +207,7 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
                   : '${next.block!.everyMinutes} DK',
               NextServiceKind.frequencyBlockStart =>
                 next.block?.start ?? l10n.noServiceHeadline,
-              NextServiceKind.exactDeparture => next.time ?? '--:--',
+              NextServiceKind.exactDeparture => next.time,
             };
           final block = next.block;
           noServiceDetail = switch (next.kind) {
