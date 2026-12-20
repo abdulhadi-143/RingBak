@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ringbak/l10n/app_localizations.dart';
 import 'package:ringbak/core/theme/app_theme.dart';
+import 'package:ringbak/core/theme/ringbak_theme.dart';
 import 'package:ringbak/features/tracking/domain/eta_engine.dart';
 import 'package:ringbak/features/tracking/domain/live_fix.dart';
 import 'package:ringbak/features/tracking/domain/recommendation_engine.dart';
@@ -37,9 +38,10 @@ class StudentTrackingSheet extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    return Card(
-      margin: const EdgeInsets.all(12),
-      child: Padding(
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: RingBakGlassCard(
+        borderRadius: 28,
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -127,7 +129,7 @@ class _NoServiceHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.noRingInService.toUpperCase(),
-                  style: theme.textTheme.displaySmall,),
+                  style: theme.textTheme.displaySmall),
               if (detail != null)
                 Text(
                   detail!,
@@ -183,9 +185,7 @@ class _ActiveBusHeader extends StatelessWidget {
               Text(
                 isStale
                     ? l10n.lastDataSecondsAgo(
-                        eta!.fixAge.inSeconds < 0
-                            ? 0
-                            : eta!.fixAge.inSeconds,
+                        eta!.fixAge.inSeconds < 0 ? 0 : eta!.fixAge.inSeconds,
                       )
                     : l10n.etaMinutes(eta!.etaMinutes),
                 style: theme.textTheme.headlineSmall?.copyWith(

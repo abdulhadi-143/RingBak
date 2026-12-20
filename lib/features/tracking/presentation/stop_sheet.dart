@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ringbak/core/theme/app_theme.dart';
+import 'package:ringbak/core/theme/ringbak_theme.dart';
 import 'package:ringbak/features/map/domain/campus_stop.dart';
 import 'package:ringbak/features/tracking/domain/ring_telemetry.dart';
 import 'package:ringbak/l10n/app_localizations.dart';
@@ -108,121 +109,146 @@ class StopSheet extends StatelessWidget {
             ? l10n.atStopHeadline
             : '$eta DK';
     final kickerParts = <String>[
-      if (order != null)
-        l10n.stopKicker(order.toString().padLeft(2, '0')),
+      if (order != null) l10n.stopKicker(order.toString().padLeft(2, '0')),
       if (directionLabel != null) directionLabel!.toUpperCase(),
       if (status.isStale)
         l10n.lastDataSecondsAgo(status.ageSeconds).toUpperCase(),
     ];
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border.all(color: theme.colorScheme.outline),
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-      ),
-      padding: const EdgeInsets.fromLTRB(18, 12, 10, 18),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  kickerParts.join(' · '),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                icon: const Icon(Icons.close_rounded, size: 18),
-                onPressed: onClose,
-              ),
-            ],
-          ),
-          Text(
-            headline,
-            style: theme.textTheme.displayMedium?.copyWith(
-              color: status.isStale
-                  ? theme.colorScheme.onSurfaceVariant
-                  : theme.colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(name.toUpperCase(), style: theme.textTheme.titleLarge),
-          const SizedBox(height: 6),
-          if (locationLoading)
-            Text(
-              l10n.locationLoading.toUpperCase(),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            )
-          else if (walkInfo == null) ...[
-            Text(
-              l10n.locationUnavailable,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: onGetLocation,
-                icon: const Icon(Icons.my_location_rounded, size: 16),
-                label: Text(l10n.getMyLocation.toUpperCase()),
-              ),
-            ),
-          ] else ...[
-            Text(
-              l10n.walkingKicker(walkInfo.meters, walkInfo.walkMinutes),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 14),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: RingBakGlassCard(
+        borderRadius: 28,
+        padding: const EdgeInsets.fromLTRB(18, 12, 10, 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.brandOf(context),
-                      foregroundColor: Colors.white,
+                  child: Text(
+                    kickerParts.join(' · '),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
-                    onPressed: () =>
-                        _openMaps(context, walkInfo.googleMapsUrl),
-                    child: Text(l10n.openGoogleMaps),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.brandOf(context),
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () =>
-                        _openMaps(context, walkInfo.appleMapsUrl),
-                    child: Text(l10n.openAppleMaps),
+                Material(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip:
+                        MaterialLocalizations.of(context).closeButtonTooltip,
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                    onPressed: onClose,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () =>
-                  _shareDirections(context, walkInfo.appleMapsUrl),
-              icon: const Icon(Icons.ios_share_rounded, size: 16),
-              label: Text(l10n.shareDirections),
+            Text(
+              headline,
+              style: theme.textTheme.displayMedium?.copyWith(
+                color: status.isStale
+                    ? theme.colorScheme.onSurfaceVariant
+                    : theme.colorScheme.onSurface,
+              ),
             ),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: RingBakColors.liveGreen.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: RingBakColors.liveGreen,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  Flexible(child: Text(status.label)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(name.toUpperCase(), style: theme.textTheme.titleLarge),
+            const SizedBox(height: 6),
+            if (locationLoading)
+              Text(
+                l10n.locationLoading.toUpperCase(),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              )
+            else if (walkInfo == null) ...[
+              Text(
+                l10n.locationUnavailable,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: onGetLocation,
+                  icon: const Icon(Icons.my_location_rounded, size: 16),
+                  label: Text(l10n.getMyLocation.toUpperCase()),
+                ),
+              ),
+            ] else ...[
+              Text(
+                l10n.walkingKicker(walkInfo.meters, walkInfo.walkMinutes),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.brandOf(context),
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () =>
+                          _openMaps(context, walkInfo.appleMapsUrl),
+                      child: Text(l10n.openAppleMaps),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.brandOf(context),
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () =>
+                          _openMaps(context, walkInfo.googleMapsUrl),
+                      child: Text(l10n.openGoogleMaps),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () =>
+                    _shareDirections(context, walkInfo.appleMapsUrl),
+                icon: const Icon(Icons.ios_share_rounded, size: 16),
+                label: Text(l10n.shareDirections),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

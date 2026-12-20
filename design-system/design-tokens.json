@@ -1,0 +1,39 @@
+{
+  "brand": {
+    "navy": "#15295A",
+    "navyDarkMode": "#2E7BC4",
+    "orange": "#EE6C26",
+    "orangeDarkMode": "#FF7838",
+    "liveGreen": "#1EB854",
+    "liveGreenDarkMode": "#25D366"
+  },
+  "light": {
+    "canvas": "#F4F1EA",
+    "surface": "#FFFFFF",
+    "surfaceGlass": "rgba(255,255,255,0.86)",
+    "surfaceSoft": "#ECE8DF",
+    "ink": "#0F1419",
+    "inkMuted": "#5C6268",
+    "line": "rgba(15,20,25,0.10)"
+  },
+  "dark": {
+    "canvas": "#0B0E12",
+    "surface": "#131820",
+    "surfaceGlass": "rgba(19,24,32,0.86)",
+    "surfaceSoft": "#1D2430",
+    "ink": "#F4F1EA",
+    "inkMuted": "#98A2B0",
+    "line": "rgba(244,241,234,0.10)"
+  },
+  "typography": {
+    "display": "Space Grotesk (700/800, tight tracking -0.04em)",
+    "body": "Inter (400/500/600/700)"
+  },
+  "radii": {
+    "mapCard": 30,
+    "bottomSheet": 28,
+    "listCard": 24,
+    "button": 16,
+    "pill": 999
+  }
+}
