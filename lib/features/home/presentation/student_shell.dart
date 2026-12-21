@@ -130,6 +130,11 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                         },
                       ),
                       IconButton(
+                        tooltip: l10n.navSettings,
+                        icon: const Icon(Icons.settings_rounded),
+                        onPressed: () => context.go(AppRoutes.studentSettings),
+                      ),
+                      IconButton(
                         tooltip: l10n.signOut,
                         icon: const Icon(Icons.logout_rounded),
                         onPressed: () =>

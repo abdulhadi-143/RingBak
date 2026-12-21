@@ -34,7 +34,8 @@ void main() {
       detail: 'No weekend service in the current timetable',
     );
 
-    expect(find.text('No Ring in service'), findsOneWidget);
+    // v3 editorial headline is uppercased in the sheet.
+    expect(find.text('NO RING IN SERVICE'), findsOneWidget);
     expect(
       find.text('No weekend service in the current timetable'),
       findsOneWidget,
@@ -46,7 +47,7 @@ void main() {
       (tester) async {
     await pumpSheet(tester);
 
-    expect(find.text('No Ring in service'), findsOneWidget);
+    expect(find.text('NO RING IN SERVICE'), findsOneWidget);
     expect(find.text('Next scheduled trip'), findsNothing);
   });
 }

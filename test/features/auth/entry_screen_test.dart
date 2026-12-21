@@ -64,10 +64,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ana Sayfa'), findsWidgets);
-    expect(find.text('Saatler'), findsWidgets);
-    expect(find.text('Profil'), findsOneWidget);
-    expect(find.text('Ayarlar'), findsOneWidget);
+    // v3 shell: editorial top bar + floating Ring/Fırsatlar dock,
+    // straight into Student Home with no login wall.
+    expect(find.text('RingBak'), findsOneWidget);
+    expect(find.text('Yurttan → Kampüse'), findsOneWidget);
+    expect(find.text('Ring'), findsOneWidget);
+    expect(find.text('Fırsatlar'), findsOneWidget);
+    expect(find.byTooltip('Ayarlar'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('driver_username_field')),
+      findsNothing,
+    );
   });
 
   testWidgets('Driver Sign In is discreetly inside Settings', (tester) async {
@@ -87,10 +94,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Ayarlar'));
+    // v3: Settings is the gear in the editorial top bar.
+    await tester.tap(find.byTooltip('Ayarlar'));
     await tester.pumpAndSettle();
 
-    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    expect(find.text('AYARLAR'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('settings_driver_portal_tile')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('settings_driver_portal_tile')));
