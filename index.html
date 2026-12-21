@@ -1023,8 +1023,8 @@
     // Maps
     const map = L.map("map", { zoomControl: false }).setView([36.7865, 34.5295], 14);
     // Keyless tiles only: CARTO voyager (light) / dark_all (dark), OSM fallback on tileerror.
-    const tileLight = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-    const tileDark = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+    const tileLight = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png";
+    const tileDark = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png";
     const tileOsm = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
     function createKeylessTileLayer(mapInstance, dark) {
       const layer = L.tileLayer(dark ? tileDark : tileLight,
