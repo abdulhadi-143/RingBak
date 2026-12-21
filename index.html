@@ -2,1989 +2,1666 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>RingBak — Mersin Üniversitesi Çiftlikköy</title>
-  <meta name="theme-color" content="#15295A" />
-  <meta property="og:title" content="RingBak — Mersin Üniversitesi Çiftlikköy" />
-  <meta property="og:description" content="Canlı ring takibi: 11 durak, canlı konum ve sefer saatleri." />
-  <meta property="og:image" content="images/og-preview.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#15295A" />
+  <meta property="og:title" content="RingBak — Mersin Üniversitesi Çiftlikköy" />
+  <meta property="og:description" content="11 Durak · Canlı Konum · Sürücü Paneli · Öğrenci Fırsatları" />
+  <meta property="og:image" content="images/og-preview.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    /* Editorial transit system (pack): warm paper, cobalt brand,
-       transit-orange ONLY for live telemetry / approaching ring. */
     :root {
-      --paper: #F4F1EA; --ink: #0F1419; --brand: #15295A; --signal: #EE6C26; --live: #1EB854;
-      --bg: #F4F1EA; --surface: #FFFFFF; --card: #FFFFFF;
-      --border: rgba(15, 20, 25, 0.14); --text: #0F1419;
-      --muted: rgba(15, 20, 25, 0.60); --shadow: none; --radius: 14px;
-      --glass: rgba(255,255,255,0.78);
+      --bg: #F4F1EA;
+      --bg-mesh-1: rgba(21, 41, 90, 0.08);
+      --bg-mesh-2: rgba(238, 108, 38, 0.08);
+      --surface: rgba(255, 255, 255, 0.90);
+      --surface-solid: #FFFFFF;
+      --surface-soft: rgba(236, 232, 223, 0.78);
+      --ink: #0F1419;
+      --ink-muted: #5C6268;
+      --brand: #15295A;
+      --brand-soft: rgba(21, 41, 90, 0.10);
+      --accent: #EE6C26;
+      --accent-soft: rgba(238, 108, 38, 0.13);
+      --live: #1EB854;
+      --live-soft: rgba(30, 184, 84, 0.14);
+      --danger: #D93025;
+      --line: rgba(15, 20, 25, 0.10);
+      --glass-strong: rgba(255, 255, 255, 0.95);
+      --shadow-sm: 0 6px 20px rgba(15, 20, 25, 0.06);
+      --shadow-lg: 0 22px 54px rgba(15, 20, 25, 0.15);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
     }
 
-    [data-theme="dark"] {
-      --paper: #EEF2F5; --ink: #0B0E12; --brand: #2E7BC4; --signal: #FF6B35;
-      --bg: #0B0E12; --surface: #131820; --card: #131820;
-      --border: rgba(238, 242, 245, 0.16); --text: #EEF2F5;
-      --muted: rgba(238, 242, 245, 0.60); --shadow: none;
-      --glass: rgba(19,24,32,0.78);
+    body.dark {
+      --bg: #0B0E12;
+      --bg-mesh-1: rgba(46, 123, 196, 0.16);
+      --bg-mesh-2: rgba(238, 108, 38, 0.10);
+      --surface: rgba(19, 24, 32, 0.90);
+      --surface-solid: #131820;
+      --surface-soft: rgba(29, 36, 48, 0.86);
+      --ink: #F4F1EA;
+      --ink-muted: #98A2B0;
+      --brand: #2E7BC4;
+      --brand-soft: rgba(46, 123, 196, 0.18);
+      --accent: #FF7838;
+      --accent-soft: rgba(255, 120, 56, 0.16);
+      --live: #25D366;
+      --live-soft: rgba(37, 211, 102, 0.16);
+      --line: rgba(244, 241, 234, 0.11);
+      --glass-strong: rgba(19, 24, 32, 0.96);
+      --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-    body {
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 4%, var(--bg-mesh-1) 0%, transparent 44%),
+        radial-gradient(circle at 92% 16%, var(--bg-mesh-2) 0%, transparent 38%);
+      background-attachment: fixed;
+      color: var(--ink);
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      transition: background 0.25s ease, color 0.25s ease;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
+    /* Strictly single-column centered shell — prevents mobile side-column collapse */
     .app-shell {
       width: 100%;
-      max-width: 520px;
+      max-width: 440px;
+      margin: 0 auto;
       min-height: 100vh;
+      position: relative;
       display: flex;
       flex-direction: column;
-      padding: 14px 16px 18px;
-      gap: 12px;
+      padding-bottom: 124px;
+      overflow-x: hidden;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+    @media (max-width: 460px) {
+      .app-shell { border-left: none; border-right: none; }
     }
 
+    /* Animated Launch Splash */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #15295A;
+      background-image: radial-gradient(circle at 50% 42%, rgba(238, 108, 38, 0.22) 0%, #15295A 64%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #F4F1EA;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .splash-screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.04); }
+    .splash-radar { position: relative; width: 136px; height: 136px; display: grid; place-items: center; }
+    .splash-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(238, 108, 38, 0.5);
+      animation: splashPulse 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .splash-ring:nth-child(2) { animation-delay: 0.5s; border-color: rgba(30, 184, 84, 0.4); }
+    @keyframes splashPulse {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .splash-logo { width: 92px; height: 92px; border-radius: 22px; position: relative; z-index: 2; box-shadow: 0 20px 50px rgba(0,0,0,0.42); }
+    .splash-title { font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; margin-top: 20px; }
+    .splash-sub { font-size: 13px; color: rgba(244, 241, 234, 0.72); margin-top: 4px; }
+    .splash-bar { width: 144px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.16); margin-top: 26px; overflow: hidden; }
+    .splash-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #EE6C26, #1EB854); animation: loadBar 1.4s ease forwards; }
+    @keyframes loadBar { to { width: 100%; } }
+
+    /* OS-Style Phone Notification Toast (Driver Live & Destination Reached) */
+    .phone-notif-stack {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 420px;
+      z-index: 2500;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .phone-notif {
+      pointer-events: auto;
+      background: rgba(15, 20, 25, 0.95);
+      color: #F4F1EA;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 13px 15px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+      animation: notifSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .phone-notif.alert-dest { border-color: #EE6C26; box-shadow: 0 18px 46px rgba(238, 108, 38, 0.35); }
+    @keyframes notifSlideIn {
+      from { opacity: 0; transform: translateY(-20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pn-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: rgba(244,241,234,0.72); margin-bottom: 4px; }
+    .pn-app { display: flex; align-items: center; gap: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .pn-title { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 800; color: #FFFFFF; }
+    .pn-body { font-size: 12px; color: rgba(244, 241, 234, 0.85); margin-top: 3px; line-height: 1.38; }
+    .pn-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 11px; }
+    .pn-btn-yes {
+      background: #EE6C26;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pn-btn-no {
+      background: rgba(255, 255, 255, 0.12);
+      color: #F4F1EA;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Sticky Top Header Bar (Full Width — Never Sidebar) */
     .topbar {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      padding: 14px 16px 8px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, var(--bg) 78%, transparent 100%);
     }
+    .brand-mark { display: flex; align-items: center; gap: 9px; cursor: pointer; min-width: 0; }
+    .brand-logo-svg { width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0; box-shadow: 0 5px 14px rgba(21, 41, 90, 0.24); }
+    .brand-meta { display: flex; flex-direction: column; line-height: 1.12; min-width: 0; }
+    .brand-meta span:first-child { font-family: 'Space Grotesk', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: -0.03em; }
+    .brand-meta span:last-child { font-size: 10px; color: var(--ink-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
-
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: var(--brand);
-      color: #FFFFFF;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-    }
-
-    .brand-title, .card h2, .screen h2, .sheet-eta, .back-plane, .hero-title, .stop-num, .stop-eta { font-family: 'Space Grotesk', 'Inter', sans-serif; }
-    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: -0.05em; text-transform: uppercase; }
-    .brand-sub { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
-
-    .controls { display: flex; align-items: center; gap: 6px; }
-
-    .pill-group {
-      display: inline-flex;
+    .controls-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .driver-pill-btn {
+      border: 1px solid var(--line);
       background: var(--surface);
-      border: 1px solid var(--border);
+      color: var(--brand);
       border-radius: 999px;
-      padding: 2px;
-    }
-
-    .pill-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
+      padding: 6px 10px;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: 11px;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .pill-btn.active { background: var(--brand); color: #FFFFFF; }
-
-    .icon-btn {
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-family: inherit;
+    }
+    .driver-pill-btn.live { background: var(--live); color: #fff; border-color: var(--live); }
+    .pill-toggle { display: flex; background: var(--surface-soft); border-radius: 999px; padding: 2px; border: 1px solid var(--line); }
+    .pill-toggle button { border: none; background: transparent; color: var(--ink-muted); font-size: 10px; font-weight: 800; padding: 5px 8px; border-radius: 999px; cursor: pointer; }
+    .pill-toggle button.active { background: var(--ink); color: var(--bg); }
+    .icon-btn { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: grid; place-items: center; font-size: 13px; }
+
+    /* Editorial Hero Header */
+    .hero-editorial { position: relative; padding: 4px 16px 12px; overflow: hidden; width: 100%; }
+    .hero-watermark {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      font-size: 68px;
+      line-height: 0.85;
+      letter-spacing: -0.055em;
+      color: var(--brand);
+      opacity: 0.08;
+      user-select: none;
+      pointer-events: none;
+      position: absolute;
+      top: -6px;
+      left: 14px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .hero-content { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding-top: 12px; }
+    .hero-title { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.02; }
+    .hero-sub { display: inline-flex; align-items: center; gap: 7px; margin-top: 7px; font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 0 rgba(30, 184, 84, 0.7); animation: pulseGreen 1.8s infinite; flex-shrink: 0; }
+    .live-dot.orange { background: var(--accent); animation: pulseOrange 1.8s infinite; }
+    .live-dot.off { background: var(--ink-muted); animation: none; opacity: 0.5; }
+    @keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(30,184,84,0.65); } 70% { box-shadow: 0 0 0 8px rgba(30,184,84,0); } 100% { box-shadow: 0 0 0 0 rgba(30,184,84,0); } }
+    @keyframes pulseOrange { 0% { box-shadow: 0 0 0 0 rgba(238,108,38,0.65); } 70% { box-shadow: 0 0 0 8px rgba(238,108,38,0); } 100% { box-shadow: 0 0 0 0 rgba(238,108,38,0); } }
+    .stat-badge { border: 1.5px solid var(--ink); background: var(--surface); padding: 7px 12px; border-radius: 15px; text-align: right; flex-shrink: 0; }
+    .stat-badge .num { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 800; line-height: 1; }
+    .stat-badge .lbl { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Views */
+    .tab-view { display: none; width: 100%; animation: viewIn 0.22s ease; }
+    .tab-view.active { display: block; }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Direction Switcher */
+    .dir-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px 12px; }
+    .dir-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      border-radius: 16px;
+      padding: 12px 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .dir-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); box-shadow: 0 10px 24px rgba(21, 41, 90, 0.26); }
+
+    /* Opposite-Direction Info Banner (Shown when NO bus is going the selected direction) */
+    .dir-empty-banner {
+      margin: 0 16px 12px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(238, 108, 38, 0.28);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       font-size: 12px;
       font-weight: 600;
     }
-
-    .status-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 2px;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .dir-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      position: relative;
-      z-index: 20;
-      margin: 0 10px -24px;
-    }
-    /* Driver console switcher sits in-flow, not over a map. */
-    .card .dir-switcher { margin: 0 0 14px; }
-
-    .dir-btn {
+    .dir-empty-banner.show { display: flex; }
+    .dir-empty-banner button {
       border: none;
-      border-radius: 999px;
-      padding: 11px 8px;
-      font-family: inherit;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      font-weight: 800;
-      cursor: pointer;
-      background: transparent;
-      color: var(--muted);
-      transition: all 0.2s ease;
-    }
-
-    .dir-btn.active { background: var(--brand); color: #FFFFFF; }
-
-    /* THREE PLANES: back display type / middle map / top pills+sheet */
-    .map-stage { position: relative; padding-top: 34px; }
-    .back-plane {
-      position: absolute; top: -6px; left: -4px; right: 0; z-index: 0;
-      font-size: clamp(72px, 22vw, 118px); font-weight: 800;
-      letter-spacing: -0.06em; line-height: 0.85; text-transform: uppercase;
-      color: var(--text); opacity: 0.10; pointer-events: none;
-      white-space: nowrap; overflow: hidden; user-select: none;
-    }
-    .back-plane-sub {
-      position: absolute; top: 6px; right: 2px; z-index: 0;
-      font-size: 10px; font-weight: 800; letter-spacing: 0.22em;
-      text-transform: uppercase; color: var(--muted); pointer-events: none;
-    }
-    .map-wrapper {
-      position: relative;
-      z-index: 1;
-      height: 330px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      background: var(--surface);
-    }
-
-    .map-wrapper.driver-map { height: 210px; }
-
-    #campus-map, #driver-map { width: 100%; height: 100%; }
-
-    .map-overlay-top {
-      position: absolute;
-      top: 36px;
-      left: 10px;
-      right: 10px;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-      pointer-events: none;
-    }
-
-    .glass-chip {
-      pointer-events: auto;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--accent);
+      color: #fff;
       border-radius: 999px;
       padding: 6px 11px;
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+      font-size: 11px;
       font-weight: 800;
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 16px;
+    /* Map Card */
+    .map-card {
+      margin: 0 16px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      height: 310px;
     }
-    /* Extreme scale contrast: one huge title per view, tiny metadata. */
-    .card h2, .screen h2 {
-      font-size: clamp(38px, 11vw, 52px); font-weight: 800;
-      letter-spacing: -0.05em; line-height: 0.95; text-transform: uppercase;
-    }
-    .tiny-label {
-      font-size: 10px; font-weight: 800; letter-spacing: 0.18em;
-      text-transform: uppercase; color: var(--muted);
-    }
-
-    .badge {
+    #map, #venuesMap { width: 100%; height: 100%; z-index: 1; }
+    .map-overlay-top { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 500; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
+    .map-overlay-bottom { position: absolute; bottom: 10px; right: 10px; z-index: 500; pointer-events: none; }
+    .map-chip {
+      pointer-events: auto;
+      background: var(--glass-strong);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      font-weight: 800;
+      box-shadow: var(--shadow-sm);
     }
-    .badge.success, .badge.warning { color: var(--text); }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      animation: pulse 1.6s infinite;
-    }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
-      70% { box-shadow: 0 0 0 7px transparent; opacity: 0.7; }
-      100% { box-shadow: 0 0 0 0 transparent; opacity: 1; }
-    }
-
-    .screen { display: none; flex: 1; flex-direction: column; gap: 12px; }
-    .screen.active { display: flex; }
-
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-tri { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-
-    .btn {
+    .sim-btn {
+      background: var(--ink);
+      color: var(--bg);
       border: none;
       border-radius: 999px;
-      padding: 13px 12px;
-      font-family: inherit;
-      font-size: 13px;
+      padding: 7px 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-      transition: transform 0.14s cubic-bezier(.22,1,.36,1), box-shadow 0.2s ease, background 0.2s ease, opacity 0.15s ease;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
+      gap: 5px;
+      pointer-events: auto;
+      box-shadow: var(--shadow-sm);
     }
-    .btn:active, .dir-btn:active, .nav-item:active, .chip-btn:active, .star-btn:active {
-      transform: scale(0.96);
-    }
-    .dir-btn, .nav-item, .chip-btn, .star-btn {
-      transition: transform 0.14s cubic-bezier(.22,1,.36,1), background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    @keyframes screenIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .screen.active { animation: screenIn 0.22s cubic-bezier(.22,1,.36,1); }
+    .sim-btn.running { background: var(--accent); color: #fff; }
+    .nearest-chip { pointer-events: auto; background: var(--glass-strong); border: 1px solid var(--line); color: var(--ink); border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-sm); }
 
-    @keyframes liveSharePulse {
-      0% { box-shadow: 0 0 0 0 rgba(11, 13, 16, 0.35); }
-      70% { box-shadow: 0 0 0 14px rgba(11, 13, 16, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(11, 13, 16, 0); }
-    }
-    .btn.sharing-live {
-      animation: liveSharePulse 1.6s infinite;
-    }
+    /* Leaflet Markers */
+    .stop-pin { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; border: 2.5px solid #fff; font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.28); }
+    .stop-pin.selected { background: var(--accent); transform: scale(1.22); }
+    .bus-pin-wrap { position: relative; width: 42px; height: 42px; display: grid; place-items: center; }
+    .bus-halo { position: absolute; inset: 0; border-radius: 50%; background: rgba(238, 108, 38, 0.26); animation: busPulse 1.5s infinite; }
+    @keyframes busPulse { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.55); opacity: 0; } }
+    .bus-pin { position: relative; z-index: 2; width: 36px; height: 36px; border-radius: 50%; background: #15295A; color: #fff; border: 3px solid #EE6C26; display: grid; place-items: center; font-size: 15px; box-shadow: 0 8px 22px rgba(21,41,90,0.45); }
+    .user-pin { width: 14px; height: 14px; border-radius: 50%; background: #1A73E8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(26,115,232,0.22); }
+    .venue-pin { padding: 4px 9px; border-radius: 999px; background: var(--accent); color: #fff; border: 2px solid #fff; font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 16px rgba(238,108,38,0.36); }
+    .venue-pin.food { background: #15295A; }
 
-    .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      background: var(--text); color: var(--bg);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 9999;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(.22,1,.36,1);
-      max-width: min(92vw, 390px);
-      text-align: center;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .toast.success { background: var(--text); }
-    .toast.warning { background: var(--text); }
+    /* Tabular Stops List */
+    .section-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 18px 9px; }
+    .section-head h2 { font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); }
+    .section-head span { font-size: 12px; font-weight: 700; color: var(--brand); }
+    .stops-list { margin: 0 16px; background: var(--surface); border-radius: var(--radius-xl); border: 1px solid var(--line); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .stop-row { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 11px; padding: 13px 15px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .stop-row:last-child { border-bottom: none; }
+    .stop-row.active { background: var(--accent-soft); }
+    .stop-num { font-family: 'Space Grotesk', sans-serif; font-weight: 800; font-size: 13px; color: var(--brand); width: 28px; height: 28px; border-radius: 50%; background: var(--brand-soft); display: grid; place-items: center; }
+    .stop-row.active .stop-num { background: var(--accent); color: #fff; }
+    .stop-info .name { font-weight: 700; font-size: 14px; }
+    .stop-info .sub { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+    .stop-eta { text-align: right; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 800; }
+    .stop-eta .tag { display: block; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700; color: var(--accent); margin-top: 1px; }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 10, 12, 0.62);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 9998;
-    }
-    .modal-backdrop.open { display: flex; }
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.94) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 360px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 20px;
-      
-      animation: modalPop 0.2s cubic-bezier(.22,1,.36,1);
-    }
-    .modal-card h3 { margin: 0 0 8px; font-size: 34px; font-weight: 800; letter-spacing: -0.04em; text-transform: uppercase; }
-    .modal-card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    /* Fırsatlar Tab (Clean Mobile Single-Column + Sub-tabs) */
+    .sub-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 16px 12px; padding: 4px; background: var(--surface-soft); border-radius: 16px; border: 1px solid var(--line); }
+    .sub-tab { border: none; background: transparent; color: var(--ink-muted); font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700; padding: 9px 6px; border-radius: 12px; cursor: pointer; }
+    .sub-tab.active { background: var(--surface-solid); color: var(--ink); box-shadow: var(--shadow-sm); }
+    .pilot-strip { margin: 0 16px 12px; padding: 10px 14px; border-radius: 16px; background: var(--brand-soft); border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .pilot-tag { font-family: 'Space Grotesk', sans-serif; font-size: 10px; font-weight: 800; background: var(--brand); color: #fff; padding: 4px 8px; border-radius: 999px; letter-spacing: 0.05em; }
+    .cat-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; scrollbar-width: none; }
+    .cat-row::-webkit-scrollbar { display: none; }
+    .cat-pill { border: 1px solid var(--line); background: var(--surface); color: var(--ink-muted); border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .cat-pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .venues-map-card { margin: 0 16px 14px; height: 210px; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+    .venue-cards { display: flex; flex-direction: column; gap: 10px; padding: 0 16px; }
+    .venue-card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 14px 16px; box-shadow: var(--shadow-sm); cursor: pointer; }
+    .vc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .vc-badge { background: var(--accent); color: #fff; font-family: 'Space Grotesk', sans-serif; font-weight: 800; font-size: 13px; padding: 5px 10px; border-radius: 10px; flex-shrink: 0; }
+    .vc-name { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 800; }
+    .vc-meta { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+    .vc-deal { margin-top: 10px; padding: 8px 10px; border-radius: 12px; background: var(--surface-soft); display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; gap: 8px; }
+    .flash-timer { font-family: 'Space Grotesk', sans-serif; color: var(--accent); font-weight: 800; font-size: 11px; white-space: nowrap; }
 
-    .btn.huge { padding: 17px 20px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; width: 100%; }
-    .btn.primary { background: var(--brand); color: #FFFFFF; }
-    /* Cobalt primary actions; orange is live/approaching only. */
-    .btn.signal { background: var(--brand); color: #FFFFFF; }
-    .btn.success { background: var(--brand); color: #FFFFFF; }
-    .btn.danger { background: transparent; color: var(--text); border: 1px solid var(--text); }
-    .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    /* Kodum QR & Kartlarım */
+    .qr-card { margin: 0 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: 24px 18px; text-align: center; box-shadow: var(--shadow-lg); }
+    .qr-box { width: 204px; height: 204px; margin: 14px auto; padding: 12px; background: #FFFFFF; border-radius: 20px; border: 1px solid rgba(15,20,25,0.12); display: grid; place-items: center; }
+    .student-code { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: 0.12em; color: var(--brand); }
+    .qr-progress-track { height: 6px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; margin: 14px 0 8px; }
+    .qr-progress-bar { height: 100%; background: var(--accent); transition: width 0.9s linear; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px 14px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px; text-align: center; }
+    .kpi-card .n { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 800; color: var(--brand); }
+    .kpi-card .l { font-size: 11px; color: var(--ink-muted); font-weight: 600; margin-top: 2px; }
+    .stamp-dots { display: flex; gap: 7px; margin: 10px 0; flex-wrap: wrap; }
+    .stamp-dot { width: 28px; height: 28px; border-radius: 50%; border: 1.5px dashed var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--ink-muted); }
+    .stamp-dot.filled { border: none; background: var(--accent); color: #fff; }
 
-    .input {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
+    /* Driver Console View */
+    .driver-card {
+      margin: 0 16px 14px;
       background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14px;
-      margin-top: 6px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
     }
-
-    .bottom-nav {
-      margin-top: auto;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+    .driver-status-pill {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
-    }
-
-    .nav-item {
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--muted);
+      padding: 7px 13px;
       border-radius: 999px;
-      padding: 10px 6px;
-      font-family: inherit;
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+    .driver-status-pill.live { background: var(--live-soft); color: var(--live); }
+    .driver-big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 16px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      text-align: center;
+      color: #fff;
+      background: var(--live);
+      box-shadow: 0 12px 28px rgba(30, 184, 84, 0.28);
+      margin-bottom: 10px;
     }
-
-.nav-item.active { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
-
-    .list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-    }
-    .list-item:last-child { border-bottom: none; }
-    .list-item.next-trip {
-      background: var(--text); color: var(--bg);
-      margin: 2px -8px;
-      padding: 9px 8px;
-      border-radius: 10px;
-      border-bottom: none;
-      font-weight: 700;
-    }
-    .muted { color: var(--muted); font-size: 11px; letter-spacing: 0.06em; line-height: 1.5; }
-
-    .fav-btn {
-      background: transparent;
-      border: none;
-      font-size: 18px;
-      cursor: pointer;
-      padding: 2px 6px;
-    }
-
-    .qr-box {
-      display: none;
-      margin-top: 14px;
-      padding: 16px;
-      border-radius: 4px;
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      text-align: center;
-    }
-    #qr-canvas { display: inline-block; margin: 8px auto; }
-
-    .subtle-link {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-family: inherit;
+    .driver-big-btn.stop { background: var(--danger); box-shadow: 0 12px 28px rgba(217, 48, 37, 0.28); }
+    .driver-tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .driver-tool-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .driver-tool-btn.accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(238, 108, 38, 0.3); }
+    .driver-telemetry-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+    .driver-telemetry-row .val { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 800; color: var(--brand); }
+    .driver-telemetry-row .cap { font-size: 10px; color: var(--ink-muted); font-weight: 600; margin-top: 2px; }
+
+    /* Bottom Sheets */
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(11,14,18,0.38); backdrop-filter: blur(4px); z-index: 1150; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .bottom-sheet {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(130%);
+      width: calc(100% - 24px);
+      max-width: 416px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      z-index: 1200;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bottom-sheet.open { transform: translateX(-50%) translateY(0); }
+    .sheet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .sheet-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
+    .sheet-title { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .close-sheet { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-size: 15px; flex-shrink: 0; }
+    .arrival-strip { margin: 12px 0; padding: 11px 13px; border-radius: 15px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .arrival-main { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .walk-meta { font-size: 12px; color: var(--ink-muted); font-weight: 500; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+    .map-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+    .btn-primary { background: var(--ink); color: var(--bg); border: none; border-radius: 14px; padding: 12px 10px; font-size: 13px; font-weight: 700; text-decoration: none; text-align: center; cursor: pointer; }
+    .btn-accent { background: var(--accent); color: #fff; border: none; border-radius: 14px; padding: 13px 14px; font-size: 13px; font-weight: 700; width: 100%; cursor: pointer; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 12px 10px; font-size: 13px; font-weight: 700; text-decoration: none; text-align: center; cursor: pointer; }
+    .btn-share { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 14px; cursor: pointer; }
+    .menu-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .menu-row:last-child { border-bottom: none; }
+    .price-old { text-decoration: line-through; color: var(--ink-muted); font-size: 11px; margin-right: 6px; }
+    .price-new { font-family: 'Space Grotesk', sans-serif; font-weight: 800; color: var(--accent); }
+
+    /* Persistent Bottom Navigation Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 404px;
+      background: rgba(15, 20, 25, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+      z-index: 1000;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+    }
+    .dock-tab {
+      border: none;
+      background: transparent;
+      color: rgba(244, 241, 234, 0.70);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 11px 8px;
+      border-radius: 999px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      padding: 6px 0;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
     }
-    .stop-marker{width:30px;height:30px;border-radius:50%;background:var(--brand) url('markers/stop-pin.svg') center/cover;border:2px solid #FFFFFF;box-shadow:0 1px 6px rgba(15,20,25,.35);display:grid;place-items:center;color:#FFFFFF;font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;cursor:pointer}
-    .stop-marker.selected{background:var(--signal) url('markers/stop-pin-selected.svg') center/cover}
-    .bus-marker-img{width:38px;height:38px;position:relative}
-    .user-dot-img{width:26px;height:26px}
-    .stop-row{cursor:pointer;display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:11px 2px}
-    .stop-num{font-size:17px;font-weight:700;color:var(--brand)}
-    .stop-name{font-size:14px;font-weight:600}
-    .stop-walk{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-    .stop-eta{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .hero{position:relative;overflow:hidden;padding:6px 2px 0}
-    .hero-watermark{position:absolute;top:-14px;right:-4px;font-family:'Space Grotesk',sans-serif;font-size:76px;font-weight:700;letter-spacing:-.04em;color:var(--brand);opacity:.10;line-height:1;pointer-events:none;user-select:none}
-    .hero-title{font-size:30px;font-weight:700;letter-spacing:-.03em;position:relative}
-    .durak-badge{display:inline-flex;border:1.5px solid var(--brand);color:var(--brand);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;letter-spacing:.14em}
-    .approach-ring{width:54px;height:54px;border-radius:50%;border:3px solid var(--signal);background:rgba(255,90,31,.16);animation:ringpulse 1.4s ease-out infinite;pointer-events:none}
-    @keyframes ringpulse{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.25);opacity:.15}}
-        /* Top plane: sharp sheet overlapping the map's bottom edge. */
-    .stop-sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:560px;margin:auto;background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);color:var(--text);border:1px solid var(--border);border-bottom:none;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(15,20,25,.18);padding:14px 18px calc(18px + env(safe-area-inset-bottom));display:none}
-    .stop-sheet.open{display:block;animation:sheetUp .28s cubic-bezier(.22,1,.36,1)}
-    @keyframes sheetUp{from{transform:translateY(48px);opacity:.4}to{transform:translateY(0);opacity:1}}
-    .sheet-eta{font-size:56px;font-weight:800;letter-spacing:-0.05em;line-height:.95;text-transform:uppercase}
-    .sheet-name{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-    .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-    .sheet-share{width:100%;margin-top:8px}
+    .dock-tab.active { background: #EE6C26; color: #FFFFFF; box-shadow: 0 6px 18px rgba(238, 108, 38, 0.40); }
   </style>
-<style>
-#splash{position:fixed;inset:0;z-index:200;background:#F4F1EA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s}
-#splash.hide{opacity:0;pointer-events:none}
-#splash .rings{position:relative;width:120px;height:120px;display:grid;place-items:center}
-#splash .rings:before,#splash .rings:after{content:"";position:absolute;border:2px solid #15295A;border-radius:50%;animation:pulse 1.8s infinite}
-#splash .rings:before{inset:0}#splash .rings:after{inset:18px;animation-delay:.35s;border-color:#EE6C26}
-@keyframes pulse{0%{transform:scale(.82);opacity:.9}100%{transform:scale(1.12);opacity:0}}
-#splash img{width:72px;height:72px}
-#splash h1{font-family:"Space Grotesk";color:#15295A;margin:0;animation:fadeUp .7s both}
-#splash p{margin:0;color:#0F1419aa;animation:fadeUp .7s .15s both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
-#splash .bar{width:150px;height:4px;background:#15295A22;border-radius:99px;overflow:hidden}
-#splash .bar i{display:block;height:100%;background:#EE6C26;animation:load 1.8s linear both}
-@keyframes load{from{width:0}to{width:100%}}
-#firsatlar{display:none;padding:16px 16px 110px;max-width:760px;margin:auto}
-#firsatlar.open{display:block}
-.venue-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0;cursor:pointer}
-.pill-row{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
-.pill-row button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:8px 14px;white-space:nowrap}
-.pill-row button.active{background:#15295A;color:#fff}
-#venue-sheet{position:fixed;left:0;right:0;bottom:0;z-index:80;max-width:560px;margin:auto;background:var(--card);color:var(--text);border-radius:22px 22px 0 0;padding:20px;display:none;max-height:82vh;overflow:auto}
-#qr-count{height:5px;background:#EE6C26;transition:width 1s linear}
-</style></head>
-<body data-theme="light">
-<div id="splash"><div class="rings"><img src="icons/favicon.svg" alt="RingBak"></div><h1>RingBak</h1><p>Mersin Üniversitesi · Çiftlikköy</p><div class="bar"><i></i></div></div>
-<script>setTimeout(function(){document.getElementById('splash').classList.add('hide')},1800)</script>
-  <main class="app-shell">
+</head>
+<body>
+  <!-- Launch Splash -->
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-radar">
+      <div class="splash-ring"></div>
+      <div class="splash-ring"></div>
+      <svg class="splash-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" rx="22.5" fill="#15295A"/>
+        <circle cx="50" cy="50" r="37" fill="none" stroke="#EE6C26" stroke-width="5"/>
+        <rect x="34.8" y="65" width="7.4" height="10" rx="3.4" fill="#FFFFFF"/>
+        <rect x="57.8" y="65" width="7.4" height="10" rx="3.4" fill="#FFFFFF"/>
+        <rect x="30.5" y="29" width="39" height="39" rx="8.5" fill="#FFFFFF"/>
+        <rect x="35.6" y="34.5" width="28.8" height="16.4" rx="4" fill="#15295A"/>
+        <circle cx="39.1" cy="59" r="3.6" fill="#EE6C26"/>
+        <circle cx="60.9" cy="59" r="3.6" fill="#EE6C26"/>
+        <circle cx="77.5" cy="25.2" r="6.2" fill="#15295A"/>
+        <circle cx="77.5" cy="25.2" r="4.4" fill="#1EB854"/>
+      </svg>
+    </div>
+    <div class="splash-title">RingBak</div>
+    <div class="splash-sub">Mersin Üniversitesi · Çiftlikköy</div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  </div>
+
+  <!-- Phone Notification Stack (Driver Live Status + Destination Change Prompt) -->
+  <div class="phone-notif-stack" id="phoneNotifStack"></div>
+
+  <div class="app-shell">
+    <!-- Full-Width Top Bar -->
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">R1</div>
-        <div>
-          <div class="brand-title">RingBak</div>
-          <div class="brand-sub" data-i18n="tagline">Mersin Üniversitesi • Çiftlikköy</div>
+      <div class="brand-mark" onclick="replaySplash()">
+        <svg class="brand-logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100" height="100" rx="22.5" fill="#15295A"/>
+          <circle cx="50" cy="50" r="37" fill="none" stroke="#EE6C26" stroke-width="5"/>
+          <rect x="34.8" y="65" width="7.4" height="10" rx="3.4" fill="#FFFFFF"/>
+          <rect x="57.8" y="65" width="7.4" height="10" rx="3.4" fill="#FFFFFF"/>
+          <rect x="30.5" y="29" width="39" height="39" rx="8.5" fill="#FFFFFF"/>
+          <rect x="35.6" y="34.5" width="28.8" height="16.4" rx="4" fill="#15295A"/>
+          <circle cx="39.1" cy="59" r="3.6" fill="#EE6C26"/>
+          <circle cx="60.9" cy="59" r="3.6" fill="#EE6C26"/>
+          <circle cx="77.5" cy="25.2" r="6.2" fill="#15295A"/>
+          <circle cx="77.5" cy="25.2" r="4.4" fill="#1EB854"/>
+        </svg>
+        <div class="brand-meta">
+          <span>RingBak</span>
+          <span>Mersin Üni · Çiftlikköy</span>
         </div>
       </div>
-      <div class="controls">
-        <div class="pill-group" role="group" aria-label="Language">
-          <button class="pill-btn active" id="lang-tr" onclick="setLang('tr')">TR</button>
-          <button class="pill-btn" id="lang-en" onclick="setLang('en')">EN</button>
+      <div class="controls-row">
+        <button class="driver-pill-btn live" id="topDriverBadge" onclick="switchMainTab('surucu')">
+          <span class="live-dot" style="width:6px;height:6px;background:#fff;box-shadow:none;animation:none;"></span>
+          <span id="topDriverText">CANLI</span>
+        </button>
+        <div class="pill-toggle">
+          <button id="langTR" class="active" onclick="setLang('tr')">TR</button>
+          <button id="langEN" onclick="setLang('en')">EN</button>
         </div>
-        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+        <button class="icon-btn" onclick="toggleTheme()" title="Tema">◐</button>
       </div>
     </header>
 
-    <!-- STUDENT INTERFACE (FRONT PAGE) -->
-    <section class="screen active" id="screen-student">
-      <div class="status-strip">
-        <div>
-          <strong id="greeting-text">Günaydın</strong>
-          <span class="muted" id="mersin-clock"> • --:--</span>
+    <!-- TAB 1: RING TRACKER (STRICT DIRECTION FILTERING) -->
+    <main id="tabRing" class="tab-view active">
+      <section class="hero-editorial">
+        <div class="hero-watermark">RING 01</div>
+        <div class="hero-content">
+          <div>
+            <h1 class="hero-title" id="heroTitle">Yurttan → Kampüse</h1>
+            <div class="hero-sub">
+              <span class="live-dot" id="heroLiveDot"></span>
+              <span id="liveStatusText">1 aktif ring bu yönde · bus_pilot_01</span>
+            </div>
+          </div>
+          <div class="stat-badge">
+            <div class="num">11</div>
+            <div class="lbl" id="stopCountLbl">Durak</div>
+          </div>
         </div>
-        <div style="font-weight:600">🌤️ <span id="weather-text">--°C</span></div>
-      </div>
+      </section>
 
-      <div class="hero">
-        <div class="hero-watermark" aria-hidden="true">RING 01</div>
-        <p class="tiny-label">Mersin Üniversitesi · Çiftlikköy</p>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-          <h1 class="hero-title" id="hero-dir-title">Yurttan → Kampüse</h1>
-          <span class="durak-badge">11 DURAK</span>
-        </div>
-      </div>
-
-      <!-- TWO-WAY DIRECTION SELECTOR -->
-      <div class="dir-switcher" role="group" aria-label="Direction">
-        <button class="dir-btn active" id="dir-dorms-campus" onclick="setStudentDir('dorms_to_campus')" data-i18n="dirDormsToCampus">
-          Yurttan → Kampüse
+      <div class="dir-switch">
+        <button class="dir-btn active" id="btnToCampus" onclick="setDirection('dorms_to_campus')">
+          <span>🏠→🎓</span> <span id="lblToCampus">Kampüse</span>
         </button>
-        <button class="dir-btn" id="dir-campus-dorms" onclick="setStudentDir('campus_to_dorms')" data-i18n="dirCampusToDorms">
-          Kampüsten → Yurda
+        <button class="dir-btn" id="btnToDorms" onclick="setDirection('campus_to_dorms')">
+          <span>🎓→🏠</span> <span id="lblToDorms">Yurda</span>
         </button>
       </div>
 
-      <!-- THREE PLANES: back type / OpenFreeMap / floating pills -->
-      <div class="map-stage">
-        <div class="back-plane" id="back-plane" aria-hidden="true">RING 01</div>
-        <div class="back-plane-sub" id="back-plane-sub" aria-hidden="true">YURTTAN → KAMPÜSE</div>
-      <div class="map-wrapper">
+      <!-- Shown ONLY when no active bus matches the selected direction -->
+      <div class="dir-empty-banner" id="dirEmptyBanner">
+        <span id="dirEmptyText">Bu yönde aktif ring yok. 1 ring karşı yönde ilerliyor.</span>
+        <button onclick="jumpToActiveBusDirection()">Karşı Yöne Bak →</button>
+      </div>
+
+      <div class="map-card">
         <div class="map-overlay-top">
-          <span class="glass-chip" id="live-status-chip">
-            <span class="pulse-dot" style="color:var(--muted)"></span>
-            <span data-i18n="waitingForDriver">Canlı sinyal yok</span>
-          </span>
-          <div style="display:flex;gap:6px">
-            <button class="glass-chip" onclick="focusBus()" data-i18n="focusBusBtn">Ring</button>
-            <button class="glass-chip" onclick="recenterCampus()" data-i18n="recenterBtn">Kampüs</button>
+          <div class="map-chip">
+            <span class="live-dot" id="chipDot"></span>
+            <span id="mapChipText">Ring Aktif · Kampüse</span>
           </div>
-        </div>
-        <div id="campus-map"></div>
-      </div>
-      </div>
-
-      <div class="card" id="student-tab-home">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span class="badge" id="bus-badge" data-i18n="noActiveRing">Aktif Ring Yok</span>
-          <button class="icon-btn" onclick="speakStatus()" title="Voice ETA">SES</button>
-        </div>
-        <h2 id="student-headline" data-i18n="campusRingTitle">Çiftlikköy Kampüs Ringi</h2>
-        <p class="tiny-label" id="next-countdown-line" style="margin:10px 0 4px;color:var(--text)"></p>
-        <p class="muted" id="student-subline" style="margin:0 0 12px" data-i18n="campusRingSub">
-          Seçtiğiniz yönde Ring hareket ettiğinde canlı konumu burada görünür.
-        </p>
-        <div class="btn-row">
-          <button class="btn primary" onclick="locateStudent()" data-i18n="btnMyLocation">Konumumu Göster</button>
-          <button class="btn ghost" onclick="switchStudentTab('timetable')" data-i18n="btnTimetable">Sefer Saatleri</button>
-        </div>
-      </div>
-
-      <!-- OFFICIAL 2026-2027 MERSİN UNIVERSITY TIMETABLE -->
-      <div id="student-tab-timetable" style="display:none;flex-direction:column;gap:12px">
-        <div class="card">
-          <span class="badge" style="margin-bottom:8px">2026–2027 Eğitim Öğretim Dönemi</span>
-          <h2 style="margin-bottom:6px" data-i18n="timetableTitle">Kampüs İçi Ring Saatleri</h2>
-          <p class="muted">
-            <span id="timetable-peak-info"></span> <span id="timetable-service-note"></span>
-          </p>
-        </div>
-
-        <div class="card">
-          <div class="tiny-label" style="display:flex;justify-content:space-between;color:var(--text);padding-bottom:8px;border-bottom:1px solid var(--border)">
-            <span id="tt-header-dir">YURTLAR BÖLGESİ → KAMPÜS</span>
-            <span data-i18n="nextTripCol">KALKIŞ</span>
-          </div>
-          <div id="timetable-rows" style="max-height:240px;overflow-y:auto"></div>
-        </div>
-
-        <div class="card">
-          <p class="muted" style="font-size:12px">
-            <span id="timetable-exam-note"></span>
-            <span style="display:block">• Özel Güvenlik 7/24: <strong>0324 361 01 15</strong></span>
-          </p>
-        </div>
-      </div>
-
-      <!-- STOPS TAB WITH FAVORITES -->
-      <div class="card" id="student-tab-stops" style="display:none">
-        <h2 style="margin-bottom:4px" data-i18n="stopsTitle">Çiftlikköy Durakları</h2>
-        <p class="muted" style="margin-bottom:10px" data-i18n="stopsNote">Sık kullandığınız durakları ⭐ ile favorilere ekleyin.</p>
-        <div id="stops-list"></div>
-      </div>
-
-      <!-- SETTINGS TAB (SECURITY CALL, SHARE, QR CODE, PRIVACY & DISCREET DRIVER SIGN IN) -->
-      <div id="student-tab-settings" style="display:none;flex-direction:column;gap:12px">
-        <div class="card">
-          <h2 style="margin-bottom:10px" data-i18n="quickHelpTitle">Kampüs Destek & Paylaş</h2>
-          <div class="btn-tri">
-            <a class="btn danger" href="tel:+903243610115" data-i18n="btnSecurityCall">Güvenlik</a>
-            <button class="btn primary" onclick="shareApp()" data-i18n="btnShareApp">Paylaş</button>
-            <button class="btn ghost" onclick="toggleQrCode()" data-i18n="btnQrCode">QR Kod</button>
-          </div>
-          <p id="share-feedback" class="muted" style="margin-top:8px;display:none"></p>
-          <div class="qr-box" id="qr-box">
-            <div id="qr-canvas"></div>
-            <p style="font-size:11px;color:#0F1419;font-weight:700;letter-spacing:.08em;margin-top:6px">https://hadihue.me/RingBak/</p>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2 style="margin-bottom:8px" data-i18n="privacyTitle">Gizlilik & Hakkında</h2>
-          <p class="muted" data-i18n="privacyNotice">RingBak öğrenci konumunu sunucuya kaydetmez. Yalnızca aktif vardiyadaki aracın konumu paylaşılır.</p>
-        </div>
-
-        <div class="card">
-          <button class="subtle-link" onclick="toggleDriverPortal()">
-            <span data-i18n="driverPortalLink">Sürücü / Personel Girişi</span>
-            <span>▾</span>
-          </button>
-
-          <div id="driver-login-box" style="display:none;margin-top:12px">
-            <label class="muted" for="drv-user" data-i18n="usernameLabel">Kullanıcı Adı</label>
-            <input class="input" id="drv-user" type="text" autocomplete="username" />
-
-            <div style="height:10px"></div>
-            <label class="muted" for="drv-pass" data-i18n="passwordLabel">Şifre</label>
-            <input class="input" id="drv-pass" type="password" autocomplete="current-password" />
-
-            <p id="login-error" style="color:var(--text);font-size:11px;font-weight:700;margin-top:8px;display:none"></p>
-
-            <button class="btn primary" style="width:100%;margin-top:14px" onclick="submitDriverLogin()" data-i18n="btnLogin">Giriş Yap</button>
-          </div>
-        </div>
-      </div>
-
-      <nav class="bottom-nav">
-        <button class="nav-item active" id="nav-home" onclick="switchStudentTab('home')" data-i18n="navHome">Harita</button>
-        <button class="nav-item" id="nav-timetable" onclick="switchStudentTab('timetable')" data-i18n="navTimetable">Saatler</button>
-        <button class="nav-item" id="nav-stops" onclick="switchStudentTab('stops')" data-i18n="navStops">Duraklar</button>
-        <button class="nav-item" id="nav-firsatlar" onclick="openFirsatlar()">Fırsatlar</button>
-        <button class="nav-item" id="nav-settings" onclick="switchStudentTab('settings')" data-i18n="navSettings">Ayarlar</button>
-      </nav>
-    </section>
-
-    <!-- DRIVER CONSOLE (LIVE DRIVER MAP + AUTO-DIRECTION + ONE-TAP GPS SHARING) -->
-    <section class="screen" id="screen-driver">
-      <div class="map-stage">
-        <div class="back-plane" aria-hidden="true">RING 01</div>
-        <div class="back-plane-sub" aria-hidden="true">SÜRÜCÜ · CANLI</div>
-      <div class="map-wrapper driver-map">
-        <div class="map-overlay-top">
-          <span class="glass-chip" id="driver-map-chip">Sürücü Haritası</span>
-          <span class="glass-chip" id="auto-dir-chip">Oto-Yön Aktif</span>
-        </div>
-        <div id="driver-map"></div>
-      </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <span class="badge" id="driver-status-badge" data-i18n="shiftIdle">Konum Paylaşılmıyor</span>
-          <strong id="shift-timer" style="font-variant-numeric:tabular-nums">00:00</strong>
-        </div>
-        <h2 data-i18n="driverConsoleTitle">Canlı Konum Paylaşımı</h2>
-        <p class="muted" style="margin:6px 0 12px" data-i18n="driverConsoleSub">
-          Başlangıç yönünü seçin; dönüş yaptığınızda yön otomatik güncellenir.
-        </p>
-
-        <div class="dir-switcher" style="margin-bottom:14px" role="group" aria-label="Driver Direction">
-          <button class="dir-btn active" id="drv-dir-dorms-campus" onclick="setDriverDir('dorms_to_campus')" data-i18n="dirDormsToCampus">
-            Yurttan → Kampüse
-          </button>
-          <button class="dir-btn" id="drv-dir-campus-dorms" onclick="setDriverDir('campus_to_dorms')" data-i18n="dirCampusToDorms">
-            Kampüsten → Yurda
+          <button class="sim-btn" id="simBtn" onclick="toggleSim()">
+            <span>▶</span> <span id="simBtnText">Simulate Run</span>
           </button>
         </div>
+        <div class="map-overlay-bottom">
+          <button class="nearest-chip" onclick="selectNearestStop()" id="nearestBtn">◎ En Yakın Durak</button>
+        </div>
+        <div id="map"></div>
+      </div>
 
-        <button class="btn huge success" id="btn-share-toggle" onclick="toggleLiveShare()" data-i18n="btnStartShare">
-          Canlı Konumu Paylaş
+      <div class="section-head">
+        <h2 id="listHeading">Güzergah Durakları</h2>
+        <span id="nextScheduled">Sonraki: 08:10</span>
+      </div>
+      <div class="stops-list" id="stopsList"></div>
+    </main>
+
+    <!-- TAB 2: FIRSATLAR -->
+    <main id="tabFirsatlar" class="tab-view">
+      <section class="hero-editorial">
+        <div class="hero-watermark">FIRSAT</div>
+        <div class="hero-content">
+          <div>
+            <h1 class="hero-title" id="dealsHeroTitle">Bugün nerede yiyoruz?</h1>
+            <div class="hero-sub">
+              <span class="live-dot orange"></span>
+              <span>Çiftlikköy & Limonluk öğrenci avantajları</span>
+            </div>
+          </div>
+          <div class="stat-badge">
+            <div class="num" id="venueCountBadge">5</div>
+            <div class="lbl">Mekan</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="subKesfet" onclick="setDealsSub('kesfet')">Keşfet</button>
+        <button class="sub-tab" id="subKodum" onclick="setDealsSub('kodum')">Kodum (QR)</button>
+        <button class="sub-tab" id="subKartlarim" onclick="setDealsSub('kartlarim')">Kartlarım</button>
+      </div>
+
+      <div id="dealsKesfet">
+        <div class="pilot-strip">
+          <span>✨ Çiftlikköy kampüs pilot mekanları</span>
+          <span class="pilot-tag">ÖRNEK MOD</span>
+        </div>
+        <div class="cat-row">
+          <button class="cat-pill active" onclick="filterCategory('all', this)">Tümü</button>
+          <button class="cat-pill" onclick="filterCategory('kafe', this)">☕ Kafe</button>
+          <button class="cat-pill" onclick="filterCategory('fast_food', this)">🥪 Fast food</button>
+          <button class="cat-pill" onclick="filterCategory('tatli', this)">🧇 Tatlı</button>
+          <button class="cat-pill" onclick="filterCategory('restoran', this)">🍽️ Restoran</button>
+        </div>
+        <div class="venues-map-card"><div id="venuesMap"></div></div>
+        <div class="venue-cards" id="venueCards"></div>
+      </div>
+
+      <div id="dealsKodum" style="display:none;">
+        <div class="qr-card">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--brand);">ÜYELİKSİZ ÖĞRENCİ KODU</div>
+          <div class="student-code" id="studentCodeDisplay">RB-N3HQPO</div>
+          <div class="qr-box" id="qrContainer"></div>
+          <div class="qr-progress-track"><div class="qr-progress-bar" id="qrBar" style="width:100%;"></div></div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-bottom:14px;">
+            <strong id="qrTimerText">30 sn</strong> · Her 30 saniyede değişir; ekran görüntüsü işe yaramaz
+          </div>
+          <button class="btn-accent" onclick="demoAddStamp()">⚡ Demo: +1 Damga Test Et (Köşe Kahve)</button>
+        </div>
+      </div>
+
+      <div id="dealsKartlarim" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="n" id="kpiVisits">6</div><div class="l">Ziyaret</div></div>
+          <div class="kpi-card"><div class="n" id="kpiVenues">3</div><div class="l">Mekan</div></div>
+          <div class="kpi-card"><div class="n" id="kpiRewards">1</div><div class="l">Hazır Ödül</div></div>
+        </div>
+        <div class="venue-cards" id="stampCardsList"></div>
+      </div>
+    </main>
+
+    <!-- TAB 3: DRIVER CONSOLE (SÜRÜCÜ PANELİ — FOR RECTOR DEMO & LIVE DRIVERS) -->
+    <main id="tabSurucu" class="tab-view">
+      <section class="hero-editorial">
+        <div class="hero-watermark">SÜRÜCÜ</div>
+        <div class="hero-content">
+          <div>
+            <h1 class="hero-title">Sürücü Konsolu</h1>
+            <div class="hero-sub">
+              <span class="live-dot" id="driverHeroDot"></span>
+              <span id="driverHeroSub">Araç: bus_pilot_01 · Canlı yayın açık</span>
+            </div>
+          </div>
+          <div class="stat-badge">
+            <div class="num" id="driverStopIdxBadge">1/11</div>
+            <div class="lbl">Durak</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="driver-card">
+        <div class="driver-status-pill live" id="driverStatusPill">
+          <span class="live-dot" id="driverPillDot"></span>
+          <span id="driverPillText">CANLI YAYIN AKTİF · TELEFON BİLDİRİMİ AÇIK</span>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--ink-muted);margin-bottom:8px;">AKTİF SEFER YÖNÜ (ÖĞRENCİ HARİTASINI FİLTRELER)</div>
+        <div class="dir-switch" style="padding:0 0 14px;">
+          <button class="dir-btn active" id="drvDirCampus" onclick="setDriverDirection('dorms_to_campus')">🏠→🎓 Kampüse</button>
+          <button class="dir-btn" id="drvDirDorms" onclick="setDriverDirection('campus_to_dorms')">🎓→🏠 Yurda</button>
+        </div>
+
+        <button class="driver-big-btn stop" id="driverToggleLiveBtn" onclick="toggleDriverLive()">
+          ⏹ Yayını Durdur (Görev Bitti)
         </button>
 
-        <button class="btn ghost" id="btn-simulate" style="width:100%;margin-top:10px" onclick="toggleSimulateRun()">▶ Simulate Run</button>
-        <p id="gps-error" style="color:var(--text);font-size:11px;font-weight:700;margin-top:10px;display:none"></p>
+        <div class="driver-tool-grid">
+          <button class="driver-tool-btn accent" onclick="triggerDestinationArrivalDemo()">
+            🎯 Son Durağa Ulaş<br/><span style="font-size:10px;opacity:0.85;">Yön Değiştir Bildirimi</span>
+          </button>
+          <button class="driver-tool-btn" onclick="sendLiveActiveNotification(true)">
+            🔔 Canlı Bildirimi Göster<br/><span style="font-size:10px;opacity:0.75;">Sürücü Telefon Uyarısı</span>
+          </button>
+        </div>
+
+        <div class="driver-telemetry-row">
+          <div><div class="val" id="drvFinalStopName">Üni. Kapısı</div><div class="cap">Hedef Son Durak</div></div>
+          <div><div class="val" id="drvDistToEnd">1.2 km</div><div class="cap">Son Durağa Mesafe</div></div>
+          <div><div class="val" id="drvWakeState">Açık</div><div class="cap">Ekran Kilidi</div></div>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="list-item"><span data-i18n="gpsCoordsLabel">Mevcut Konum</span><strong id="driver-coords">--</strong></div>
-        <div class="list-item"><span data-i18n="gpsSentLabel">Gönderilen Konum</span><strong id="gps-sent-count">0 fix</strong></div>
-        <div class="list-item"><span data-i18n="queueLabel">Çevrimdışı Kuyruk</span><strong id="queue-count">0</strong></div>
+      <div class="driver-card" style="background:var(--brand-soft);">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:14px;margin-bottom:6px;">
+          🎓 Rektörlük Sunumu İçin Hızlı Akış
+        </div>
+        <ol style="padding-left:18px;font-size:12px;line-height:1.55;color:var(--ink);">
+          <li><strong>Canlı Bildirimi Göster</strong>'e basarak şoförün telefonundaki sabit canlı yayın bildirimini gösterin.</li>
+          <li><strong>Ring</strong> sekmesinde <em>Kampüse</em> ve <em>Yurda</em> arası geçiş yapın: ring sadece gittiği yönde görünür.</li>
+          <li><strong>Son Durağa Ulaş</strong>'a basarak varış bildirimini tetikleyin ve tek dokunuşla yönü tersine çevirin.</li>
+        </ol>
       </div>
-
-      <button class="btn ghost" onclick="signOutDriver()" data-i18n="btnSignOutDriver">Çıkış Yap</button>
-    </section>
-  </main>
-
-  <div id="stop-sheet" class="stop-sheet" role="dialog" aria-labelledby="sheet-title">
-    <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
-      <p class="tiny-label" id="sheet-kicker">DURAK --</p>
-      <button class="icon-btn" onclick="closeStopSheet()" aria-label="Kapat">✕</button>
-    </div>
-    <p class="sheet-eta" id="sheet-approach">-- DK</p>
-    <h3 class="sheet-name" id="sheet-title" style="margin:6px 0 0"></h3>
-    <p class="tiny-label" id="sheet-walk" style="margin-top:6px"></p>
-    <div class="sheet-actions">
-      <a class="btn signal" id="sheet-google" target="_blank" rel="noopener">Yol Tarifi · Google Maps</a>
-      <a class="btn signal" id="sheet-apple" target="_blank" rel="noopener">Yol Tarifi · Apple Maps</a>
-    </div>
-    <button class="btn ghost sheet-share" id="sheet-share" onclick="shareStopDirections()">Paylaş / Diğer Harita Uygulaması</button>
+    </main>
   </div>
 
-  <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- Sheet Backdrop & Sheets -->
+  <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeAllSheets()"></div>
 
-  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-    <div class="modal-card">
-      <h3 id="confirm-title">Çıkış Yapılsın mı?</h3>
-      <p id="confirm-message">Sürücü oturumundan çıkış yapmak istediğinize emin misiniz?</p>
-      <div class="btn-row">
-        <button class="btn ghost" id="confirm-cancel" onclick="closeConfirmModal()">Vazgeç</button>
-        <button class="btn danger" id="confirm-ok" onclick="confirmSignOut()">Evet, Çıkış Yap</button>
+  <div class="bottom-sheet" id="stopSheet">
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-eyebrow" id="sheetEyebrow">DURAK 01</div>
+        <div class="sheet-title" id="sheetTitle">KYK Kız Yurdu</div>
       </div>
+      <button class="close-sheet" onclick="closeAllSheets()">✕</button>
+    </div>
+    <div class="arrival-strip">
+      <div class="arrival-main">
+        <span class="live-dot orange" id="sheetArrivalDot"></span>
+        <span id="sheetArrivalText">Yaklaşıyor · ~2 dk</span>
+      </div>
+      <span style="font-size:11px;font-weight:700;color:var(--ink-muted);" id="sheetNextTime">Plan: 08:10</span>
+    </div>
+    <div class="walk-meta">
+      <span id="sheetWalkInfo">🚶 320 m · yaklaşık 4 dk yürüme</span>
+      <span id="sheetStatusLabel" style="font-size:11px;color:var(--live);font-weight:700;">● Canlı</span>
+    </div>
+    <div class="map-actions">
+      <a id="appleMapsLink" class="btn-secondary" href="#" target="_blank" rel="noopener">Apple Maps</a>
+      <a id="googleMapsLink" class="btn-primary" href="#" target="_blank" rel="noopener">Google Maps</a>
+      <button class="btn-share" onclick="shareStop()" title="Paylaş">↗</button>
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getDatabase, ref, set, onValue, get } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+  <div class="bottom-sheet" id="venueSheet">
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-eyebrow" id="vsCat">KAFE · ÇİFTLİKKÖY</div>
+        <div class="sheet-title" id="vsTitle">Köşe Kahve</div>
+      </div>
+      <button class="close-sheet" onclick="closeAllSheets()">✕</button>
+    </div>
+    <div class="walk-meta" style="margin-top:8px;">
+      <span id="vsMeta">🕒 07:30 - 00:00 · 180 m</span>
+      <span id="vsBadge" style="color:var(--accent);font-weight:800;">%50 Flaş</span>
+    </div>
+    <div class="arrival-strip" style="flex-direction:column;align-items:stretch;">
+      <div style="font-size:11px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:0.06em;">Öğrenci Menüsü</div>
+      <div id="vsMenu"></div>
+    </div>
+    <div class="arrival-strip" style="flex-direction:column;align-items:stretch;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+        <span>Damga Kartı</span>
+        <span id="vsStampCount" style="color:var(--accent);">3/5</span>
+      </div>
+      <div class="stamp-dots" id="vsStampDots"></div>
+      <div style="font-size:11px;color:var(--ink-muted);" id="vsRewardText">Ödül: Bedava kahve</div>
+    </div>
+    <div class="map-actions" style="margin-bottom:8px;">
+      <a id="vsApple" class="btn-secondary" href="#" target="_blank" rel="noopener">Apple Maps</a>
+      <a id="vsGoogle" class="btn-primary" href="#" target="_blank" rel="noopener">Google Maps</a>
+      <button class="btn-share" onclick="openQrFromVenue()">QR</button>
+    </div>
+    <button class="btn-accent" onclick="openQrFromVenue()">Kodumu Göster · İndirimi Kullan</button>
+  </div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDR9FRp-Ynxnzaz8O7g1EtvwZhVJnja5lc",
-      authDomain: "ringbak.firebaseapp.com",
-      databaseURL: "https://ringbak-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "ringbak",
-      storageBucket: "ringbak.firebasestorage.app",
-      messagingSenderId: "568148954079",
-      appId: "1:568148954079:web:0357f8459d10245212126a",
-      measurementId: "G-J949GNKT4J"
-    };
+  <!-- Persistent 3-Tab Bottom Navigation Dock -->
+  <nav class="bottom-dock">
+    <button class="dock-tab active" id="dockRing" onclick="switchMainTab('ring')">🚌 Ring</button>
+    <button class="dock-tab" id="dockFirsatlar" onclick="switchMainTab('firsatlar')">✨ Fırsatlar</button>
+    <button class="dock-tab" id="dockSurucu" onclick="switchMainTab('surucu')">🎛️ Sürücü</button>
+  </nav>
 
-    const fbApp = initializeApp(firebaseConfig);
-    const fbAuth = getAuth(fbApp);
-    const fbDb = getDatabase(fbApp);
-    const liveBusRef = ref(fbDb, "live/mersin_ciftlikkoy/bus_pilot_01");
-    const liveRouteRef = ref(fbDb, "live/mersin_ciftlikkoy");
-    const routeRef = ref(fbDb, "routes/mersin_ciftlikkoy");
-    const timetableRef = ref(fbDb, "timetables/mersin_ciftlikkoy");
+  <script>
+    setTimeout(() => document.getElementById("splashScreen").classList.add("hidden"), 1550);
+    function replaySplash() {
+      const s = document.getElementById("splashScreen");
+      s.classList.remove("hidden");
+      setTimeout(() => s.classList.add("hidden"), 1450);
+    }
 
-    const MERSIN_LNG_LAT = [34.5258, 36.7861];
-    const CAMPUS_BOUNDS = [[34.5140, 36.7780], [34.5380, 36.7960]];
-    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("ringbak_live") : null;
-
-    // Finalized 11-stop route: loaded from RTDB, with seed/mersin.json fallback.
-    let routeData = null;
-    let timetableData = null; // null until RTDB/seed load finishes
-    let timetableLoadError = false;
-    let liveShuttles = {};
-    let selectedStop = null;
-    let userLocation = null;
-    let approachMarker = null;
-    let simTimer = null;
-
-    const copy = {
-      tr: {
-        tagline: "Mersin Üniversitesi • Çiftlikköy",
-        dirDormsToCampus: "Yurttan → Kampüse",
-        dirCampusToDorms: "Kampüsten → Yurda",
-        waitingForDriver: "Canlı sinyal yok",
-        liveActive: "Canlı Ring Aktif",
-        focusBusBtn: "Ring",
-        recenterBtn: "Kampüs",
-        noActiveRing: "Bu Yönde Aktif Ring Yok",
-        noRingThisDir: "Bu Yönde Ring Yok",
-        sameDirBadge: "Yönünüzde ilerliyor",
-        oppDirBadge: "Karşı yönde ilerliyor",
-        oppDirSub: "Bu Ring şu an karşı yönde gidiyor. Dönüş seferini bekleyebilirsiniz.",
-        campusRingTitle: "Çiftlikköy Kampüs Ringi",
-        campusRingSub: "Seçtiğiniz yönde Ring hareket ettiğinde canlı konumu burada görünür.",
-        btnMyLocation: "Konumumu Göster",
-        btnTimetable: "Sefer Saatleri",
-        timetableTitle: "Kampüs İçi Ring Saatleri",
-        nextTripCol: "KALKIŞ",
-        stopsTitle: "Çiftlikköy Durakları",
-        stopsNote: "Sık kullandığınız durakları ⭐ ile favorilere ekleyin.",
-        quickHelpTitle: "Kampüs Destek & Paylaş",
-        btnSecurityCall: "Güvenlik",
-        btnShareApp: "Paylaş",
-        btnQrCode: "QR Kod",
-        shareCopied: "Bağlantı kopyalandı!",
-        privacyTitle: "Gizlilik & Hakkında",
-        privacyNotice: "RingBak öğrenci konumunu sunucuya kaydetmez. Yalnızca aktif vardiyadaki aracın konumu paylaşılır.",
-        driverPortalLink: "Sürücü / Personel Girişi",
-        usernameLabel: "Kullanıcı Adı",
-        passwordLabel: "Şifre",
-        btnLogin: "Giriş Yap",
-        invalidCreds: "Geçersiz kullanıcı adı veya şifre.",
-        navHome: "Harita",
-        navTimetable: "Saatler",
-        navStops: "Duraklar",
-        navSettings: "Ayarlar",
-        shiftIdle: "Konum Paylaşılmıyor",
-        shiftActive: "Canlı Konum Paylaşılıyor",
-        driverConsoleTitle: "Canlı Konum Paylaşımı",
-        driverConsoleSub: "Başlangıç yönünü seçin; dönüş yaptığınızda yön otomatik güncellenir.",
-        btnStartShare: "Canlı Konumu Paylaş",
-        btnStopShare: "Paylaşımı Durdur",
-        gpsCoordsLabel: "Mevcut Konum",
-        gpsSentLabel: "Gönderilen Konum",
-        queueLabel: "Çevrimdışı Kuyruk",
-        btnSignOutDriver: "Çıkış Yap"
+    const ROUTE_DATA = {
+      weekday: [],
+      // Official MEU 2026-2027: peak every 5 min, exact midday departures, weekend none
+      frequencyBlocks: [{start:"07:45",end:"10:00",everyMinutes:5},{start:"16:15",end:"17:00",everyMinutes:5}],
+      departures: {
+        dorms_to_campus: ["10:30","10:45","11:15","11:45","12:15","12:25","12:35","12:45","12:55","13:05","13:15","13:45","14:15","14:45","15:15","15:35","15:55","16:15"],
+        campus_to_dorms: ["10:15","10:30","11:00","11:30","12:00","12:10","12:20","12:30","12:40","12:50","13:00","13:30","14:00","14:30","15:00","15:20","15:40","16:00"]
       },
-      en: {
-        tagline: "Mersin University • Çiftlikköy",
-        dirDormsToCampus: "Dorms → Campus",
-        dirCampusToDorms: "Campus → Dorms",
-        waitingForDriver: "No live signal",
-        liveActive: "Live Ring Active",
-        focusBusBtn: "Ring",
-        recenterBtn: "Campus",
-        noActiveRing: "No Active Ring This Way",
-        noRingThisDir: "No Ring This Way",
-        sameDirBadge: "Heading your way",
-        oppDirBadge: "Opposite direction",
-        oppDirSub: "This Ring is currently heading the opposite way. Wait for its return trip.",
-        campusRingTitle: "Çiftlikköy Campus Ring",
-        campusRingSub: "Live shuttle position appears here when a Ring is active in your direction.",
-        btnMyLocation: "My Location",
-        btnTimetable: "Timetable",
-        timetableTitle: "Campus Ring Timetable",
-        nextTripCol: "DEPARTURE",
-        stopsTitle: "Çiftlikköy Stops",
-        stopsNote: "Tap ⭐ to save your favorite campus stops.",
-        quickHelpTitle: "Campus Help & Share",
-        btnSecurityCall: "Security",
-        btnShareApp: "Share",
-        btnQrCode: "QR Code",
-        shareCopied: "Link copied!",
-        privacyTitle: "Privacy & About",
-        privacyNotice: "RingBak never stores student location. Only the active shuttle's location is shared during a shift.",
-        driverPortalLink: "Driver / Staff Sign In",
-        usernameLabel: "Username",
-        passwordLabel: "Password",
-        btnLogin: "Sign In",
-        invalidCreds: "Invalid username or password.",
-        navHome: "Map",
-        navTimetable: "Timetable",
-        navStops: "Stops",
-        navSettings: "Settings",
-        shiftIdle: "Not Sharing",
-        shiftActive: "Sharing Live Location",
-        driverConsoleTitle: "Live Location Sharing",
-        driverConsoleSub: "Pick your starting direction; U-turns at route ends auto-flip direction.",
-        btnStartShare: "Share Live Location",
-        btnStopShare: "Stop Sharing",
-        gpsCoordsLabel: "Current Position",
-        gpsSentLabel: "Fixes Sent",
-        queueLabel: "Offline Queue",
-        btnSignOutDriver: "Sign Out"
+      directions: {
+        dorms_to_campus: {
+          labelTr: "Yurttan → Kampüse",
+          labelEn: "Dorms → Campus",
+          shortTr: "Kampüse",
+          oppositeKey: "campus_to_dorms",
+          stops: [
+            { id: "stop_01", order: 1, name: "KYK Kız Yurdu", lat: 36.7894771, lng: 34.5382580, etaOffsetMin: 0 },
+            { id: "stop_02", order: 2, name: "Limonluk Öğrenci Yurdu", lat: 36.7865729, lng: 34.5358282, etaOffsetMin: 2 },
+            { id: "stop_03", order: 3, name: "Müfide İlhan YURDU", lat: 36.7878489, lng: 34.5343034, etaOffsetMin: 4 },
+            { id: "stop_04", order: 4, name: "Spor Bilimleri", lat: 36.7896140, lng: 34.5285316, etaOffsetMin: 6 },
+            { id: "stop_05", order: 5, name: "KYK Erkek Öğrenci Yurdu", lat: 36.7896739, lng: 34.5266916, etaOffsetMin: 8 },
+            { id: "stop_06", order: 6, name: "Eğitim Fakültesi", lat: 36.7913303, lng: 34.5212042, etaOffsetMin: 10 },
+            { id: "stop_07", order: 7, name: "İletişim Fakültesi", lat: 36.7885030, lng: 34.5231732, etaOffsetMin: 12 },
+            { id: "stop_08", order: 8, name: "Rektörlük", lat: 36.7861178, lng: 34.5245673, etaOffsetMin: 14 },
+            { id: "stop_09", order: 9, name: "Kütüphane / Yabancı Diller", lat: 36.7837272, lng: 34.5272814, etaOffsetMin: 16 },
+            { id: "stop_10", order: 10, name: "Teknik Bilimler MYO", lat: 36.7828746, lng: 34.5290523, etaOffsetMin: 18 },
+            { id: "stop_11", order: 11, name: "Üniversite Kapısı", lat: 36.7803934, lng: 34.5317342, etaOffsetMin: 20 }
+          ]
+        },
+        campus_to_dorms: {
+          labelTr: "Kampüsten → Yurda",
+          labelEn: "Campus → Dorms",
+          shortTr: "Yurda",
+          oppositeKey: "dorms_to_campus",
+          stops: [
+            { id: "stop_r01", order: 1, name: "Üniversite Kapısı", lat: 36.7812207, lng: 34.5315521, etaOffsetMin: 0 },
+            { id: "stop_r02", order: 2, name: "Teknik Bilimler MYO", lat: 36.7828496, lng: 34.5294543, etaOffsetMin: 2 },
+            { id: "stop_r03", order: 3, name: "İktisadi ve İdari Bilimler", lat: 36.7839525, lng: 34.5272475, etaOffsetMin: 4 },
+            { id: "stop_r04", order: 4, name: "Mühendislik Fakültesi", lat: 36.7862660, lng: 34.5246877, etaOffsetMin: 6 },
+            { id: "stop_r05", order: 5, name: "İletişim Fakültesi", lat: 36.7884737, lng: 34.5233291, etaOffsetMin: 8 },
+            { id: "stop_r06", order: 6, name: "Eğitim Fakültesi", lat: 36.7914291, lng: 34.5214010, etaOffsetMin: 10 },
+            { id: "stop_r07", order: 7, name: "KYK Erkek Öğrenci Yurdu", lat: 36.7896140, lng: 34.5264724, etaOffsetMin: 12 },
+            { id: "stop_r08", order: 8, name: "Spor Bilimleri", lat: 36.7894309, lng: 34.5284840, etaOffsetMin: 14 },
+            { id: "stop_r09", order: 9, name: "Müfide İlhan YURDU", lat: 36.7878143, lng: 34.5340073, etaOffsetMin: 16 },
+            { id: "stop_r10", order: 10, name: "Limonluk Öğrenci Yurdu", lat: 36.7863152, lng: 34.5364270, etaOffsetMin: 18 },
+            { id: "stop_r11", order: 11, name: "KYK Kız Yurdu", lat: 36.7894771, lng: 34.5382580, etaOffsetMin: 20 }
+          ]
+        }
       }
     };
+
+    const VENUES = [
+      { id: "kose_kahve", name: "Köşe Kahve", category: "kafe", catLabel: "Kafe", lat: 36.7868, lng: 34.5352, hours: "07:30 - 00:00", badge: "%50", dealTitle: "Latte yarı fiyat (Öğrenci Flaş)", flashSeconds: 5120, stampTarget: 5, reward: "Bedava filtre kahve veya latte", menu: [{ name: "Iced / Hot Latte", price: 120, student: 95 }, { name: "Americano", price: 95, student: 75 }] },
+      { id: "kampus_tost", name: "Çiftlikköy Tost & Sandviç", category: "fast_food", catLabel: "Fast food", lat: 36.7810, lng: 34.5322, hours: "08:00 - 22:00", badge: "%20", dealTitle: "Öğrenci Menüde %20 İndirim", flashSeconds: 0, stampTarget: 4, reward: "Bedava karışık tost + ayran", menu: [{ name: "Karışık Tost + Ayran", price: 140, student: 112 }, { name: "Tavuklu Ciabatta", price: 130, student: 105 }] },
+      { id: "limonluk_tatli", name: "Limonluk Waffle & Tatlı", category: "tatli", catLabel: "Tatlı", lat: 36.7861, lng: 34.5361, hours: "11:00 - 23:30", badge: "%15", dealTitle: "Tüm tatlılarda %15 öğrenci indirimi", flashSeconds: 3290, stampTarget: 5, reward: "2. Waffle %50 indirimli", menu: [{ name: "Klasik Waffle", price: 180, student: 153 }, { name: "Çilekli Magnolia", price: 120, student: 102 }] },
+      { id: "sofra_ev_yemek", name: "Kampüs Sofra Ev Yemekleri", category: "restoran", catLabel: "Restoran", lat: 36.7834, lng: 34.5335, hours: "10:30 - 21:30", badge: "%25", dealTitle: "Çorba + Ana Yemek + Pilav Öğrenci Set", flashSeconds: 0, stampTarget: 6, reward: "1 gün ücretsiz öğrenci tabağı", menu: [{ name: "3 Çeşit Öğrenci Tabldot", price: 200, student: 150 }, { name: "Mercimek Çorbası", price: 70, student: 50 }] },
+      { id: "roast_lab", name: "Mersin Roast Lab", category: "kafe", catLabel: "Kafe", lat: 36.7881, lng: 34.5346, hours: "08:00 - 23:00", badge: "1+1", dealTitle: "Sabah 08:00–11:00 Filtre Kahve 1+1", flashSeconds: 2140, stampTarget: 5, reward: "Bedava Cold Brew", menu: [{ name: "Filtre Kahve (V60)", price: 105, student: 80 }, { name: "Cold Brew", price: 125, student: 98 }] }
+    ];
 
     let lang = "tr";
-    let theme = "light";
-    let studentDir = "dorms_to_campus";
-    let driverDir = "dorms_to_campus";
-    let latestFix = null;
-    let anchorFix = null;
-    let smoothedBearing = null;
-    let map, driverMap, busMarker, driverSelfMarker, studentMarker;
-    let stopMarkers = [];
-    let isSharing = false;
-    let shiftSeconds = 0;
-    let fixCount = 0;
-    let offlineQueue = [];
-    let geoWatchId = null; // browser watchPosition id
-    let nativeGeoWatchId = null; // Capacitor Geolocation CallbackID (string)
-    let geoWatchToken = 0; // invalidates a watch still starting when sharing stops
-    let qrRendered = false;
+    let studentViewDir = "dorms_to_campus";
+    let selectedStop = null;
+    let simAnim = null, simRunning = false, simSegIdx = 0, simT = 0;
+    let destinationNotifShown = false;
+    let activeCat = "all";
+    let userLoc = { lat: 36.7864, lng: 34.5356 };
 
-    function haversineMeters(lat1, lng1, lat2, lng2) {
-      const R = 6371000;
-      const rad = d => d * Math.PI / 180;
-      const dLat = rad(lat2 - lat1);
-      const dLng = rad(lng2 - lng1);
-      const a = Math.sin(dLat / 2) ** 2 +
-        Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
-      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    // Ported faithfully from src/lib/ringTelemetry.ts (single-file PWA cannot import TS).
-    const distanceMeters = haversineMeters;
-    function getWalkToStopInfo(userLat, userLng, stop) {
-      const meters = Math.round(distanceMeters(userLat, userLng, stop.lat, stop.lng));
-      return { meters, walkMinutes: Math.max(1, Math.round(meters / (1.35 * 60))),
-        googleMapsUrl: `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${stop.lat},${stop.lng}&travelmode=walking`,
-        appleMapsUrl: `https://maps.apple.com/?saddr=${userLat},${userLng}&daddr=${stop.lat},${stop.lng}&dirflg=w` };
-    }
-    function getApproachingRingStatus(shuttle, stop, staleThresholdSeconds = 180, nowMs = Date.now()) {
-      if (!shuttle) return { status: "idle", label: "Sonraki sefer", meters: null, etaMinutes: null, ringRadiusMeters: 60, isStale: false, ageSeconds: 0 };
-      const ageSeconds = Math.max(0, Math.floor((nowMs - shuttle.ts) / 1000));
-      const isStale = (nowMs - shuttle.ts) > staleThresholdSeconds * 1000;
-      const meters = Math.round(distanceMeters(shuttle.lat, shuttle.lng, stop.lat, stop.lng));
-      const speedKmh = shuttle.speed && shuttle.speed > 4 ? shuttle.speed : 24;
-      const etaMinutes = Math.max(1, Math.round(meters / (speedKmh * 1000 / 3600) / 60));
-      const ringRadiusMeters = Math.max(35, Math.min(350, meters));
-      if (meters <= 35) return { status: isStale ? "stale" : "arrived", label: isStale ? `Durakta (Son veri ${ageSeconds} sn önce)` : "Durakta", meters, etaMinutes: 0, ringRadiusMeters: 35, isStale, ageSeconds };
-      if (meters <= 400 || etaMinutes <= 2) return { status: isStale ? "stale" : "approaching", label: isStale ? `Yaklaşıyor · ~${etaMinutes} dk (Son veri ${ageSeconds} sn önce)` : `Yaklaşıyor · ~${etaMinutes} dk (${meters} m)`, meters, etaMinutes, ringRadiusMeters, isStale, ageSeconds };
-      return { status: isStale ? "stale" : "en_route", label: isStale ? `~${etaMinutes} dk (Son veri ${ageSeconds} sn önce)` : `~${etaMinutes} dk (${meters} m)`, meters, etaMinutes, ringRadiusMeters, isStale, ageSeconds };
-    }
-    const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    function currentStops(dir = studentDir) {
-      const stops = routeData?.directions?.[dir]?.stops;
-      return Array.isArray(stops) ? [...stops].sort((a,b) => a.order - b.order) : [];
-    }
-    // Timetable data is { weekday, weekend }. A day is one of:
-    //   * the official directional shape: { source, frequencyBlocks:
-    //     [{ start, end, everyMinutes }], departures: { <direction>:
-    //     { origin, times } }, examPeriod, notes } — frequency blocks
-    //     carry no invented exact departures, and examPeriod is labelled
-    //     separately (the PDF gives no calendar dates), so it never
-    //     enters the normal countdown;
-    //   * old directional lists: { dorms_to_campus: [...],
-    //     campus_to_dorms: [...] };
-    //   * an old generic "HH:MM" list shared by both directions.
-    // RTDB can return lists as index-keyed objects and drops empty
-    // arrays, so a missing weekend means no weekend times. No departure
-    // times are invented here: empty data is stated as no service.
-    const TIMETABLE_DIRECTIONS = ["dorms_to_campus", "campus_to_dorms"];
-    function istanbulNowParts(now = new Date()) {
-      const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "Europe/Istanbul", weekday: "short",
-        hour: "2-digit", minute: "2-digit", hour12: false
-      }).formatToParts(now);
-      const get = t => parts.find(p => p.type === t)?.value;
-      return {
-        dayType: ["Sat", "Sun"].includes(get("weekday")) ? "weekend" : "weekday",
-        nowMin: (Number(get("hour")) % 24) * 60 + Number(get("minute"))
-      };
-    }
-    const timeToMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-    function isTimetableTime(value, allowEndOfDay = false) {
-      if (typeof value !== "string" || !/^\d{1,2}:\d{2}$/.test(value)) return false;
-      const [h, m] = value.split(":").map(Number);
-      return m <= 59 && (h <= 23 || (allowEndOfDay && h === 24 && m === 0));
-    }
-    // A list, or the index-keyed object RTDB turns a list into.
-    function timetableList(raw) {
-      if (Array.isArray(raw)) return raw;
-      if (!raw || typeof raw !== "object") return [];
-      const keys = Object.keys(raw);
-      if (!keys.length || keys.some(k => !/^\d+$/.test(k))) return [];
-      return keys.sort((a, b) => Number(a) - Number(b)).map(k => raw[k]);
-    }
-    function validDepartureTimes(raw) {
-      return [...new Set(timetableList(raw).filter(t => isTimetableTime(t)))]
-        .sort((a, b) => timeToMin(a) - timeToMin(b));
-    }
-    function parseFrequencyBlocks(raw) {
-      const blocks = [];
-      for (const item of timetableList(raw)) {
-        if (!item || typeof item !== "object") continue;
-        const { start, end, everyMinutes } = item;
-        if (!isTimetableTime(start) || !isTimetableTime(end, true)) continue;
-        if (!Number.isInteger(everyMinutes) || everyMinutes <= 0) continue;
-        if (timeToMin(end) <= timeToMin(start)) continue;
-        if (!blocks.some(b => b.start === start && b.end === end && b.everyMinutes === everyMinutes)) {
-          blocks.push({ start, end, everyMinutes });
-        }
-      }
-      return blocks.sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
-    }
-    // { <direction>: { origin, times } } for the directional shapes,
-    // null for a generic list or unusable data.
-    function directionalEntries(raw) {
-      if (!raw || Array.isArray(raw) || typeof raw !== "object") return null;
-      const departures = raw.departures && typeof raw.departures === "object" && !Array.isArray(raw.departures)
-        ? raw.departures : null;
-      const source = departures || raw;
-      const entries = {};
-      for (const dir of TIMETABLE_DIRECTIONS) {
-        if (!(dir in source)) continue;
-        const value = source[dir];
-        const isEntry = value && typeof value === "object" && !Array.isArray(value) && "times" in value;
-        const origin = isEntry && typeof value.origin === "string" && value.origin.trim()
-          ? value.origin.trim() : null;
-        entries[dir] = { origin, times: validDepartureTimes(isEntry ? value.times : value) };
-      }
-      return Object.keys(entries).length ? entries : null;
-    }
-    function hasDirectionalService(raw) {
-      const entries = directionalEntries(raw);
-      if (!entries) return false;
-      return parseFrequencyBlocks(raw.frequencyBlocks).length > 0 ||
-        Object.values(entries).some(entry => entry.times.length > 0);
-    }
-    function hasDayService(raw) {
-      return hasDirectionalService(raw) || validDepartureTimes(raw).length > 0;
-    }
-    function normalizeTimetableDay(raw, dir) {
-      const entries = directionalEntries(raw);
-      if (entries) {
-        // A direction the directional data does not list has no service;
-        // the other direction's times and the day's blocks are not borrowed.
-        const entry = entries[dir];
-        return entry
-          ? { times: entry.times, frequencyBlocks: parseFrequencyBlocks(raw.frequencyBlocks), origin: entry.origin, directional: true }
-          : { times: [], frequencyBlocks: [], origin: null, directional: true };
-      }
-      return { times: validDepartureTimes(raw), frequencyBlocks: [], origin: null, directional: false };
-    }
-    // Precedence, per day: directional live RTDB wins. An old generic
-    // live weekday list never overrides the official directional seed —
-    // it is used only when the seed is unavailable or unusable. A live
-    // weekend (or a generic live weekday over a generic seed) still
-    // wins, and the seed fills days the live node does not carry.
-    function mergeTimetableData(live, seed) {
-      if (!live && !seed) return null;
-      const merged = { ...(seed || {}), ...(live || {}) };
-      for (const dayType of ["weekday", "weekend"]) {
-        const liveDay = live?.[dayType];
-        const seedDay = seed?.[dayType];
-        let chosen;
-        if (hasDirectionalService(liveDay)) chosen = liveDay;
-        else if (dayType === "weekday" && hasDirectionalService(seedDay)) chosen = seedDay;
-        else if (hasDayService(liveDay)) chosen = liveDay;
-        else chosen = seedDay ?? liveDay;
-        if (chosen == null) delete merged[dayType];
-        else merged[dayType] = chosen;
-      }
-      return merged;
-    }
-    // The next thing a student can actually catch: a frequency block
-    // they are inside (ends inclusive — 10:00 and 17:00 are departures,
-    // not cut-offs), else the earlier of the next exact departure and
-    // the next block start, exact first on a tie (the 16:15 Yurtlar
-    // departure is also the afternoon block start). Null after the last
-    // service; exam-period service is never a candidate.
-    function nextTimetableService({ times, frequencyBlocks, nowMin }) {
-      const active = frequencyBlocks.find(b =>
-        timeToMin(b.start) <= nowMin && nowMin <= timeToMin(b.end));
-      if (active) return { kind: "frequency", time: active.start, block: active };
-      const candidates = [];
-      const exact = times.find(t => timeToMin(t) >= nowMin);
-      if (exact) candidates.push({ kind: "exact", time: exact, block: null });
-      const block = frequencyBlocks.find(b => timeToMin(b.start) > nowMin);
-      if (block) candidates.push({ kind: "blockStart", time: block.start, block });
-      candidates.sort((a, b) =>
-        timeToMin(a.time) - timeToMin(b.time) || (a.kind === "exact" ? -1 : 1));
-      return candidates[0] || null;
-    }
-    function timetableForToday(dir = studentDir, now = new Date()) {
-      const { dayType, nowMin } = istanbulNowParts(now);
-      if (!timetableData) {
-        return { dayType, nowMin, times: [], frequencyBlocks: [], origin: null, status: timetableLoadError ? "error" : "loading" };
-      }
-      const day = normalizeTimetableDay(timetableData[dayType], dir);
-      return {
-        dayType, nowMin, ...day,
-        status: day.times.length || day.frequencyBlocks.length ? "ok" : "no-service"
-      };
-    }
-    function timetableMessage(tt) {
-      if (tt.status === "loading") return lang === "tr" ? "Sefer saatleri yükleniyor…" : "Loading timetable…";
-      if (tt.status === "error") return lang === "tr" ? "Sefer saatleri yüklenemedi." : "Timetable could not be loaded.";
-      if (tt.status === "no-service") return tt.dayType === "weekend"
-        ? (lang === "tr" ? "Hafta sonu ring seferi yoktur." : "No weekend Ring service.")
-        : (lang === "tr" ? "Bugün için sefer saati bulunmuyor." : "No departures listed for today.");
-      return "";
-    }
-    async function loadRouteData() {
-      let liveTimetable = null;
-      let seed = null;
-      try { routeData = (await get(routeRef)).val(); } catch (_) {}
-      try { liveTimetable = (await get(timetableRef)).val(); } catch (_) {}
-      try {
-        const response = await fetch("./seed/mersin.json");
-        if (response.ok) seed = await response.json();
-      } catch (_) {}
-      if (!routeData?.directions?.dorms_to_campus?.stops?.length || !routeData?.directions?.campus_to_dorms?.stops?.length) {
-        routeData = seed?.routes?.mersin_ciftlikkoy || routeData;
-      }
-      timetableData = mergeTimetableData(liveTimetable, seed?.timetables?.mersin_ciftlikkoy || null);
-      if (!timetableData) timetableLoadError = true;
-      renderStops(); renderTimetable(); updateCountdownBanner();
-      if (map) { renderStopMarkers(); }
-    }
-    function pickShuttle(dir, sameOnly = false) {
-      const all = Object.values(liveShuttles).sort((a,b) => b.ts - a.ts);
-      return all.find(b => b.direction === dir) || (sameOnly ? null : all[0] || null);
-    }
-
-    function bearingDeg(lat1, lng1, lat2, lng2) {
-      const rad = d => d * Math.PI / 180;
-      const y = Math.sin(rad(lng2 - lng1)) * Math.cos(rad(lat2));
-      const x = Math.cos(rad(lat1)) * Math.sin(rad(lat2)) -
-        Math.sin(rad(lat1)) * Math.cos(rad(lat2)) * Math.cos(rad(lng2 - lng1));
-      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-    }
-
-    // Auto-detect U-turn reversal (>125 deg shift over >= 35m) to flip route direction
-    function updateAutoDirection(lat, lng) {
-      if (!anchorFix) {
-        anchorFix = { lat, lng };
-        return;
-      }
-      const dist = haversineMeters(anchorFix.lat, anchorFix.lng, lat, lng);
-      if (dist < 35) return; // Ignore GPS jitter when stopped
-
-      const nextBearing = bearingDeg(anchorFix.lat, anchorFix.lng, lat, lng);
-      anchorFix = { lat, lng };
-
-      if (smoothedBearing === null) {
-        smoothedBearing = nextBearing;
-        return;
-      }
-      const diff = Math.abs(((nextBearing - smoothedBearing + 540) % 360) - 180);
-      if (diff >= 125) {
-        driverDir = driverDir === "dorms_to_campus" ? "campus_to_dorms" : "dorms_to_campus";
-        document.getElementById("drv-dir-dorms-campus").classList.toggle("active", driverDir === "dorms_to_campus");
-        document.getElementById("drv-dir-campus-dorms").classList.toggle("active", driverDir === "campus_to_dorms");
-        showToast(lang === "tr" ? "Dönüş algılandı: Yön güncellendi" : "U-turn detected: Direction flipped", "warning");
-      }
-      smoothedBearing = nextBearing;
-    }
-
-    function getFavorites() {
-      try { return JSON.parse(localStorage.getItem("ringbak_favs") || "[]"); }
-      catch (_) { return []; }
-    }
-
-    window.toggleFavStop = (id) => {
-      const favs = getFavorites();
-      const next = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
-      localStorage.setItem("ringbak_favs", JSON.stringify(next));
-      renderStops();
+    // Live bus controlled by Driver Console (strictly filtered by active & direction!)
+    let shuttle = {
+      id: "bus_pilot_01",
+      active: false,
+      direction: "dorms_to_campus",
+      lat: 36.7894771,
+      lng: 34.5382580,
+      speed: 24,
+      ts: Date.now()
     };
 
-    function renderStops() {
-      const favs = getFavorites();
-      const shuttle = pickShuttle(studentDir, true);
-      const tt = timetableForToday(studentDir);
-      const next = tt.status === "ok" ? nextTimetableService(tt) : null;
-      const nextLabel = next?.kind === "frequency" ? `${next.block.everyMinutes} dk'da bir`
-        : next ? next.time : (tt.dayType === "weekend" ? "Sefer yok" : "—");
-      document.getElementById("stops-list").innerHTML = currentStops().map(s => {
-        const walk = userLocation ? `${getWalkToStopInfo(userLocation.lat, userLocation.lng, s).meters} m` : "— m";
-        const eta = shuttle ? getApproachingRingStatus(shuttle, s, routeData?.staleThresholdSeconds || 180).label : nextLabel;
-        return `
-        <div class="list-item stop-row" onclick="selectStop('${s.id}')">
-          <span class="stop-num">${String(s.order).padStart(2, "0")}</span>
-          <span class="stop-name">${escapeHtml(s.name)}</span>
-          <span class="stop-walk">${walk}</span>
-          <span class="stop-eta">${escapeHtml(eta)}</span>
-          <button class="fav-btn" style="display:none" onclick="event.stopPropagation();toggleFavStop('${s.id}')" aria-label="Favorite">${favs.includes(s.id) ? "⭐" : "☆"}</button>
-        </div>`; }).join("");
+    let stamps = JSON.parse(localStorage.getItem("ringbak_stamps") || '{"kose_kahve":3,"kampus_tost":4,"limonluk_tatli":2}');
+    let studentId = localStorage.getItem("ringbak_sid") || ("RB-" + Math.random().toString(36).substring(2, 8).toUpperCase());
+    localStorage.setItem("ringbak_sid", studentId);
+    document.getElementById("studentCodeDisplay").textContent = studentId;
+
+    // Maps
+    const map = L.map("map", { zoomControl: false }).setView([36.7865, 34.5295], 14);
+    const tileLight = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+    const tileDark = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+    let ringTile = L.tileLayer(tileLight, { attribution: "&copy; OSM &copy; CARTO" }).addTo(map);
+    let venuesMap = null, venueTile = null, venueMarkers = [];
+    let stopMarkers = [], approachCircle = null, walkLine = null, busMarker = null, userMarker = null;
+
+    function distanceMeters(a, b, c, d) {
+      const R = 6371000, r = x => x * Math.PI / 180;
+      const dLat = r(c - a), dLng = r(d - b);
+      const h = Math.sin(dLat/2)**2 + Math.cos(r(a))*Math.cos(r(c))*Math.sin(dLng/2)**2;
+      return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
     }
 
-    function updateCountdownBanner() {
-      const el = document.getElementById("next-countdown-line");
-      const tt = timetableForToday(studentDir);
-      if (tt.status !== "ok") { // loading, load error, or no times today (e.g. weekend: [])
-        el.textContent = timetableMessage(tt);
-        return;
+    function officialTimes(dir) {
+      const times = new Set(ROUTE_DATA.departures[dir] || []);
+      for (const b of ROUTE_DATA.frequencyBlocks) {
+        const [sh, sm] = b.start.split(":").map(Number), [eh, em] = b.end.split(":").map(Number);
+        for (let t = sh*60+sm; t <= eh*60+em; t += b.everyMinutes)
+          times.add(String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0"));
       }
-      const next = nextTimetableService(tt);
-      if (!next) { // exam-period service has no dates, so it is never promised here
-        el.textContent = lang === "tr" ? "Bugünkü son sefer geçti." : "The last departure today has passed.";
-        return;
-      }
-      if (next.kind === "frequency") {
-        el.textContent = lang === "tr"
-          ? `Yoğun Saat: ${next.block.start}–${next.block.end} arası her ${next.block.everyMinutes} dakikada bir Ring`
-          : `Peak Hours: Ring every ${next.block.everyMinutes} minutes (${next.block.start}–${next.block.end})`;
-        return;
-      }
-      const inMinutes = timeToMin(next.time) - tt.nowMin;
-      if (next.kind === "blockStart") {
-        el.textContent = lang === "tr"
-          ? `Sonraki hizmet: ${next.block.start}–${next.block.end}, her ${next.block.everyMinutes} dakikada bir (${inMinutes} dk kaldı)`
-          : `Next service: ${next.block.start}–${next.block.end}, every ${next.block.everyMinutes} minutes (in ${inMinutes} min)`;
-        return;
-      }
-      const from = tt.origin ? ` (${tt.origin})` : "";
-      el.textContent = lang === "tr"
-        ? `Sonraki kalkış: ${next.time}${from} (${inMinutes} dk kaldı)`
-        : `Next departure: ${next.time}${from} (in ${inMinutes} min)`;
+      return [...times].sort();
     }
-
-    window.toggleQrCode = () => {
-      const box = document.getElementById("qr-box");
-      const show = box.style.display === "none" || box.style.display === "";
-      box.style.display = show ? "block" : "none";
-      if (show && !qrRendered && window.QRCode) {
-        new QRCode(document.getElementById("qr-canvas"), {
-          text: "https://hadihue.me/RingBak/",
-          width: 170,
-          height: 170,
-          colorDark: "#0F1419",
-          colorLight: "#ffffff"
-        });
-        qrRendered = true;
-      }
-    };
-
-    window.shareApp = async () => {
-      const url = "https://hadihue.me/RingBak/";
-      const title = "RingBak — Mersin Üniversitesi Ring Takip";
-      if (navigator.share) {
-        try { await navigator.share({ title, url }); return; } catch (_) {}
-      }
-      try {
-        await navigator.clipboard.writeText(url);
-        const fb = document.getElementById("share-feedback");
-        fb.textContent = copy[lang].shareCopied;
-        fb.style.display = "block";
-      } catch (_) {}
-    };
-
-    window.setStudentDir = (dir) => {
-      studentDir = dir;
-      document.getElementById("hero-dir-title").textContent =
-        dir === "dorms_to_campus" ? copy[lang].dirDormsToCampus : copy[lang].dirCampusToDorms;
-      document.getElementById("back-plane-sub").textContent =
-        dir === "dorms_to_campus" ? "YURTTAN → KAMPÜSE" : "KAMPÜSTEN → YURDA";
-      document.getElementById("dir-dorms-campus").classList.toggle("active", dir === "dorms_to_campus");
-      document.getElementById("dir-campus-dorms").classList.toggle("active", dir === "campus_to_dorms");
-      window.closeStopSheet();
-      renderTimetable(); renderStops(); renderStopMarkers();
-      updateCountdownBanner();
-      latestFix = pickShuttle(studentDir);
-      if (latestFix) updateBusOnStudentMap(latestFix);
-    };
-
-    window.setDriverDir = (dir) => {
-      driverDir = dir;
-      document.getElementById("drv-dir-dorms-campus").classList.toggle("active", dir === "dorms_to_campus");
-      document.getElementById("drv-dir-campus-dorms").classList.toggle("active", dir === "campus_to_dorms");
-      if (latestFix && isSharing) {
-        publishFix({ ...latestFix, direction: driverDir, ts: Date.now() });
-      }
-    };
-
-    function renderTimetable() {
-      const container = document.getElementById("timetable-rows");
-      const header = document.getElementById("tt-header-dir");
-      header.textContent = studentDir === "dorms_to_campus"
-        ? (lang === "tr" ? "YURTLAR → KAMPÜS" : "DORMS → CAMPUS")
-        : (lang === "tr" ? "KAMPÜS → YURTLAR" : "CAMPUS → DORMS");
-
-      const tt = timetableForToday(studentDir);
-      document.getElementById("timetable-service-note").textContent = tt.dayType === "weekend"
-        ? (lang === "tr" ? "Bugün hafta sonu." : "Today is the weekend.")
-        : (lang === "tr" ? "Bugün hafta içi." : "Today is a weekday.");
-      document.getElementById("timetable-peak-info").textContent = tt.frequencyBlocks.length
-        ? (lang === "tr"
-            ? `${tt.frequencyBlocks.map(b => `${b.start}–${b.end} (${b.everyMinutes} dakikada bir)`).join(" ve ")} ring seferi yapılır.`
-            : `Ring service ${tt.frequencyBlocks.map(b => `${b.start}–${b.end} (every ${b.everyMinutes} minutes)`).join(" and ")}.`)
-        : "";
-      // Exam-period service stays a labelled note, never a countdown:
-      // the official PDF gives no calendar dates for it.
-      const exam = timetableData?.weekday?.examPeriod;
-      document.getElementById("timetable-exam-note").textContent =
-        exam && isTimetableTime(exam.start) && isTimetableTime(exam.end, true)
-          ? (lang === "tr"
-              ? `• ${exam.label}: ${exam.applies} ${exam.route} arası ${exam.start}–${exam.end} (${exam.everyMinutes} dk'da bir).`
-              : `• Exam period (midterms and finals): ${exam.route}, ${exam.start}–${exam.end} (every ${exam.everyMinutes} minutes).`)
-          : "";
-      if (tt.status !== "ok") { // never a blank list: loading, error, or no service today
-        container.innerHTML = `<div class="list-item"><span>${escapeHtml(timetableMessage(tt))}</span></div>`;
-        return;
-      }
-
-      const next = nextTimetableService(tt);
-      const items = [
-        ...tt.frequencyBlocks.map(block => ({ minutes: timeToMin(block.start), order: 0, block })),
-        ...tt.times.map(time => ({ minutes: timeToMin(time), order: 1, time }))
-      ].sort((a, b) => a.minutes - b.minutes || a.order - b.order);
-      const rows = items.map((item) => {
-        const isNext = item.block
-          ? next?.block === item.block
-          : next?.kind === "exact" && next.time === item.time;
-        const cls = isNext ? "list-item next-trip" : "list-item";
-        return item.block
-          ? `<div class="${cls}"><span>${lang === "tr" ? "Yoğun saat" : "Peak hours"}</span><strong>${escapeHtml(item.block.start)}–${escapeHtml(item.block.end)} · ${lang === "tr" ? `her ${item.block.everyMinutes} dk'da bir` : `every ${item.block.everyMinutes} min`}</strong></div>`
-          : `<div class="${cls}"><span>${escapeHtml(tt.origin || header.textContent)}</span><strong>${escapeHtml(item.time)}</strong></div>`;
-      });
-      if (!next) {
-        rows.push(`<div class="list-item"><span>${lang === "tr" ? "Bugünkü son sefer geçti." : "The last departure today has passed."}</span></div>`);
-      }
-      container.innerHTML = rows.join("");
-    }
-
-    function initMaps() {
-      map = new maplibregl.Map({
-        container: "campus-map",
-        style: "https://tiles.openfreemap.org/styles/liberty",
-        center: MERSIN_LNG_LAT,
-        zoom: 14.2
-      });
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-      map.on("load", () => {
-        map.fitBounds(CAMPUS_BOUNDS, { padding: 28, duration: 0 });
-        addMapLines(); renderStopMarkers(); drawWalkingLine();
-      });
-      map.on("style.load", () => { addMapLines(); drawWalkingLine(); });
-    }
-
-    function addMapLines() {
-      if (!map?.isStyleLoaded()) return;
-      // No route polyline: stops render as individual markers only.
-      // The sole line overlay is the dashed user-to-clicked-stop walk.
-      for (const [id, paint] of [["walking-line", {"line-color":"#0F4C81","line-width":2.5,"line-dasharray":[2,2]}]]) {
-        if (!map.getSource(id)) map.addSource(id, { type:"geojson", data:{type:"Feature",geometry:{type:"LineString",coordinates:[]}} });
-        if (!map.getLayer(id)) map.addLayer({ id, type:"line", source:id, paint });
-      }
-    }
-    function setLine(id, coords) { addMapLines(); map?.getSource(id)?.setData({type:"Feature",geometry:{type:"LineString",coordinates:coords}}); }
-    function drawWalkingLine() {
-      if (map) setLine("walking-line", userLocation && selectedStop ? [[userLocation.lng,userLocation.lat],[selectedStop.lng,selectedStop.lat]] : []);
-    }
-    function renderStopMarkers() {
-      if (!map) return;
-      stopMarkers.forEach(m => m.remove()); stopMarkers = [];
-      currentStops().forEach(s => {
-        const el = document.createElement("div");
-        el.className = "stop-marker" + (selectedStop?.id === s.id ? " selected" : ""); el.textContent = s.order; el.title = s.name;
-        el.addEventListener("click", () => window.selectStop(s.id));
-        stopMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([s.lng, s.lat]).addTo(map));
-      });
-    }
-
-    function ensureDriverMap() {
-      if (driverMap) {
-        setTimeout(() => driverMap.resize(), 120);
-        return;
-      }
-      driverMap = new maplibregl.Map({
-        container: "driver-map",
-        style: theme === "dark" ? "https://tiles.openfreemap.org/styles/dark" : "https://tiles.openfreemap.org/styles/liberty",
-        center: MERSIN_LNG_LAT,
-        zoom: 15.2
-      });
-    }
-
-    function updateBusOnStudentMap(fix) {
-      if (!fix || typeof fix.lat !== "number" || typeof fix.lng !== "number" || typeof fix.ts !== "number") return;
-      latestFix = fix;
-      // Keep approach status in sync for local driver/simulator and BroadcastChannel
-      // fixes too, before (or without) the RTDB echo. Future ts: age clamps to 0 below.
-      liveShuttles[fix.id || "bus_pilot_01"] = { id: fix.id || "bus_pilot_01", ...fix };
-      const sameDir = (fix.direction || "dorms_to_campus") === studentDir;
-      const stale = (Date.now() - fix.ts) > (routeData?.staleThresholdSeconds || 180) * 1000;
-      const age = Math.max(0, Math.floor((Date.now() - fix.ts) / 1000));
-      if (map) {
-        if (!busMarker) {
-          const el = document.createElement("div");
-          el.innerHTML = `<div class="bus-marker-img"><img src="markers/bus-marker.svg" alt="" width="38" height="38" /><span class="bus-live-dot" style="position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--muted);border:2px solid #FFFFFF"></span></div>`;
-          busMarker = new maplibregl.Marker({ element: el }).setLngLat([fix.lng, fix.lat]).addTo(map);
-        } else busMarker.setLngLat([fix.lng, fix.lat]);
-        const dot = busMarker.getElement().querySelector(".bus-live-dot");
-        if (dot) dot.style.background = (!stale && sameDir) ? "var(--signal)" : "var(--muted)";
-      }
-      document.getElementById("live-status-chip").innerHTML =
-        `<span class="pulse-dot" style="color:${!stale && sameDir ? "var(--signal)" : "var(--muted)"}"></span><span>${stale ? `Son veri ${age} sn önce` : sameDir ? copy[lang].liveActive : copy[lang].oppDirBadge}</span>`;
-      const badge = document.getElementById("bus-badge");
-      badge.className = "badge " + (stale || !sameDir ? "warning" : "success");
-      badge.textContent = stale ? `Son veri ${age} sn önce` : sameDir ? copy[lang].sameDirBadge : copy[lang].oppDirBadge;
-      document.getElementById("student-headline").textContent =
-        studentDir === "dorms_to_campus" ? copy[lang].dirDormsToCampus : copy[lang].dirCampusToDorms;
-      document.getElementById("student-subline").textContent = stale
-        ? `Son veri ${age} sn önce` : sameDir
-        ? `${Math.round(fix.speed || 0)} km/h • ${new Date(fix.ts).toLocaleTimeString()}` : copy[lang].oppDirSub;
-      updateSelectedStopApproach(); renderStops();
-    }
-
-    onValue(liveRouteRef, (snapshot) => {
-      liveShuttles = Object.fromEntries(Object.entries(snapshot.val() || {})
-        .filter(([,b]) => b && typeof b.lat === "number" && typeof b.lng === "number" && typeof b.ts === "number")
-        .map(([id,b]) => [id, { id, ...b }]));
-      latestFix = pickShuttle(studentDir);
-      if (latestFix) updateBusOnStudentMap(latestFix);
-      else { // Node(s) removed: only now is "no Ring" true; a stale node shows its age above.
-        busMarker?.remove(); busMarker = null;
-        document.getElementById("live-status-chip").innerHTML =
-          `<span class="pulse-dot" style="color:var(--muted)"></span><span>${copy[lang].waitingForDriver}</span>`;
-        const badge = document.getElementById("bus-badge");
-        badge.className = "badge"; badge.textContent = copy[lang].noActiveRing;
-        document.getElementById("student-headline").textContent = copy[lang].campusRingTitle;
-        document.getElementById("student-subline").textContent = copy[lang].campusRingSub;
-        updateSelectedStopApproach();
-      }
-    });
-
-    if (channel) channel.onmessage = (e) => updateBusOnStudentMap(e.data);
-
-    async function publishFix(fix) {
-      document.getElementById("driver-coords").textContent =
-        `${fix.lat.toFixed(5)}, ${fix.lng.toFixed(5)}`;
-
-      if (driverMap) {
-        const coords = [fix.lng, fix.lat];
-        if (!driverSelfMarker) {
-          const el = document.createElement("div");
-          el.innerHTML = `<div style="width:28px;height:28px;border-radius:50%;background:var(--text);border:2px solid var(--bg);display:grid;place-items:center;color:var(--bg);font-size:10px;font-weight:800">R1</div>`;
-          driverSelfMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(driverMap);
-        } else {
-          driverSelfMarker.setLngLat(coords);
-        }
-        driverMap.flyTo({ center: coords, zoom: 16 });
-      }
-
-      if (!navigator.onLine) {
-        offlineQueue.push(fix);
-        document.getElementById("queue-count").textContent = String(offlineQueue.length);
-        return;
-      }
-
-      if (offlineQueue.length > 0) {
-        const pending = [...offlineQueue];
-        offlineQueue = [];
-        document.getElementById("queue-count").textContent = "0";
-        for (const p of pending) {
-          try { await set(liveBusRef, p); } catch (_) {}
-        }
-      }
-
-      fixCount += 1;
-      document.getElementById("gps-sent-count").textContent = `${fixCount} fix`;
-      if (channel) channel.postMessage(fix);
-      updateBusOnStudentMap(fix);
-      try { await set(liveBusRef, fix); } catch (_) {}
-    }
-
-    window.recenterCampus = () => map.fitBounds(CAMPUS_BOUNDS, { padding: 28, duration: 700 });
-    window.focusBus = () => {
-      if (latestFix && (latestFix.direction || "dorms_to_campus") === studentDir) {
-        map.flyTo({ center: [latestFix.lng, latestFix.lat], zoom: 16 });
-      } else {
-        window.recenterCampus();
-      }
-    };
-
-    let toastTimer = null;
-    function haptic(ms = 12) {
-      if (navigator.vibrate) try { navigator.vibrate(ms); } catch (_) {}
-    }
-    function showToast(msg, tone = "") {
-      const el = document.getElementById("app-toast");
-      if (!el) return;
-      el.textContent = msg;
-      el.className = "toast show" + (tone ? " " + tone : "");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.classList.remove("show"); }, 2600);
-    }
-
-    // GPS: the capacitor/ shell installs @capacitor/geolocation, but this page
-    // has no bundler, so it cannot `import { Geolocation }`. The native bridge
-    // injects window.Capacitor and the plugin headers; Plugins.Geolocation is
-    // only populated by registerPlugin("Geolocation") -- the same call the
-    // @capacitor/geolocation package itself makes. In a normal browser
-    // window.Capacitor is absent, so navigator.geolocation is what runs.
-    function nativeGeolocation() {
-      const cap = window.Capacitor;
-      if (!cap?.isNativePlatform?.()) return null;
-      if (cap.isPluginAvailable && !cap.isPluginAvailable("Geolocation")) return null;
-      return cap.Plugins?.Geolocation || cap.registerPlugin?.("Geolocation") || null;
-    }
-    async function ensureNativeLocationPermission(geo) {
-      // checkPermissions throws if system location services are disabled.
-      // Approximate (coarseLocation) still counts: accuracy is reported per fix.
-      let perm = await geo.checkPermissions();
-      if (perm.location !== "granted" && perm.coarseLocation !== "granted") {
-        perm = await geo.requestPermissions({ permissions: ["location"] });
-      }
-      if (perm.location !== "granted" && perm.coarseLocation !== "granted") {
-        throw new Error("Location permission denied");
-      }
-    }
-    async function getUserLocation() {
-      const geo = nativeGeolocation();
-      if (geo) {
-        await ensureNativeLocationPermission(geo);
-        const pos = await geo.getCurrentPosition({ enableHighAccuracy: true, timeout: 8000 });
-        return { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      }
-      return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) return reject(new Error("unsupported"));
-        navigator.geolocation.getCurrentPosition(
-          p => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }), reject,
-          { enableHighAccuracy: true, timeout: 8000 });
-      });
-    }
-    function showUserMarker() {
-      if (!userLocation || !map) return;
-      const coords = [userLocation.lng, userLocation.lat];
-      if (!studentMarker) {
-        const el = document.createElement("div");
-        el.innerHTML = '<img class="user-dot-img" src="markers/user-dot.svg" alt="" />';
-        studentMarker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
-      } else studentMarker.setLngLat(coords);
-    }
-    window.locateStudent = async () => {
-      haptic();
-      try {
-        userLocation = await getUserLocation(); showUserMarker(); drawWalkingLine();
-        map.flyTo({ center: [userLocation.lng, userLocation.lat], zoom: 16 });
-      } catch (_) { showToast(lang === "tr" ? "Konum izni verilmedi" : "Location permission denied", "warning"); }
-    };
-    function sheetDirectionLabel() {
-      return studentDir === "dorms_to_campus"
-        ? (lang === "tr" ? "YURTTAN → KAMPÜSE" : "DORMS → CAMPUS")
-        : (lang === "tr" ? "KAMPÜSTEN → YURDA" : "CAMPUS → DORMS");
-    }
-    function updateSelectedStopApproach() {
-      if (!selectedStop) return;
-      const shuttle = pickShuttle(studentDir, true);
-      const anyShuttle = pickShuttle(studentDir);
-      const opposite = !shuttle && anyShuttle && anyShuttle.direction !== studentDir;
-      const st = getApproachingRingStatus(shuttle, selectedStop, routeData?.staleThresholdSeconds || 180);
-      const etaEl = document.getElementById("sheet-approach");
-      const kicker = document.getElementById("sheet-kicker");
-      const order = String(selectedStop.order).padStart(2, "0");
-      if (shuttle) {
-        etaEl.textContent = st.label; // Durakta / Yaklaşıyor · ~X dk (Y m) / ~X dk (Y m), stale adds Son veri
-        etaEl.style.fontSize = st.etaMinutes === 0 ? "44px" : "30px";
-        kicker.textContent = `DURAK ${order} · ${sheetDirectionLabel()}`;
-        return;
-      }
-      const tt = timetableForToday(studentDir);
-      const next = tt.status === "ok" ? nextTimetableService(tt) : null;
-      const opp = opposite ? (lang === "tr" ? "Karşı Yönde İlerliyor · " : "Heading the opposite way · ") : "";
-      etaEl.style.fontSize = "30px";
-      if (next?.kind === "frequency") {
-        etaEl.textContent = `${opp}${lang === "tr" ? `Her ${next.block.everyMinutes} dk'da bir` : `Every ${next.block.everyMinutes} min`}`;
-      } else if (next) {
-        etaEl.textContent = `${opp}${lang === "tr" ? "Sonraki Ring" : "Next Ring"} ${next.time}`;
-      } else if (tt.status === "no-service" && tt.dayType === "weekend") {
-        etaEl.textContent = `${opp}${lang === "tr" ? "Sefer Yok · Hafta Sonu" : "No Service · Weekend"}`;
-      } else if (tt.status === "ok") {
-        etaEl.textContent = `${opp}${lang === "tr" ? "Bugünkü Son Sefer Geçti" : "Last Departure Passed"}`;
-      } else {
-        etaEl.textContent = `${opp}--:--`;
-      }
-      kicker.textContent = `DURAK ${order} · ${sheetDirectionLabel()}`;
-    }
-    // iPhone / share-sheet fallback: system share of the walking link,
-    // else open Apple Maps (iOS) or copy the Google link.
-    window.shareStopDirections = async () => {
-      if (!selectedStop) return;
-      const apple = document.getElementById("sheet-apple").href;
-      const google = document.getElementById("sheet-google").href;
-      const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
-      const url = isApple ? apple : google;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: `RingBak · ${selectedStop.name}`, text: selectedStop.name, url });
-          return;
-        } catch (_) { /* user cancelled or share failed: fall through */ }
-      }
-      const opened = window.open(url, "_blank", "noopener");
-      if (!opened) {
-        try { await navigator.clipboard.writeText(url); showToast(lang === "tr" ? "Bağlantı kopyalandı" : "Link copied"); } catch (_) {}
-      }
-    };
-    window.closeStopSheet = () => {
-      selectedStop = null;
-      document.getElementById("stop-sheet")?.classList.remove("open");
-      if (map) renderStopMarkers();
-      approachMarker?.remove(); approachMarker = null; drawWalkingLine();
-    };
-    window.selectStop = async (id) => {
-      const stop = currentStops().find(s => s.id === id);
-      if (!stop) return;
-      selectedStop = stop;
-      document.getElementById("sheet-title").textContent = stop.name;
-      document.getElementById("sheet-walk").textContent = lang === "tr" ? "YÜRÜME · KONUM ALINIYOR" : "WALKING · LOCATING";
-      // Destination-only walking links work immediately; refined with origin once GPS lands.
-      document.getElementById("sheet-google").href = `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=walking`;
-      document.getElementById("sheet-apple").href = `https://maps.apple.com/?daddr=${stop.lat},${stop.lng}&dirflg=w`;
-      document.getElementById("stop-sheet").classList.add("open");
-      renderStopMarkers();
-      approachMarker?.remove();
-      // Ring must be a CHILD of the marker element: MapLibre positions the marker via
-      // CSS transform, which the pulse animation's transform would otherwise override.
-      const el = document.createElement("div");
-      el.innerHTML = '<div class="approach-ring"></div>';
-      approachMarker = new maplibregl.Marker({ element: el }).setLngLat([stop.lng, stop.lat]).addTo(map);
-      updateSelectedStopApproach();
-      try {
-        userLocation = await getUserLocation();
-        if (selectedStop?.id !== stop.id) return; // closed/switched while GPS was pending
-        showUserMarker(); drawWalkingLine();
-        const w = getWalkToStopInfo(userLocation.lat, userLocation.lng, stop);
-        document.getElementById("sheet-walk").textContent = lang === "tr"
-          ? `YÜRÜME · ${w.meters} M · ~${w.walkMinutes} DK` : `WALKING · ${w.meters} M · ~${w.walkMinutes} MIN`;
-        document.getElementById("sheet-google").href = w.googleMapsUrl;
-        document.getElementById("sheet-apple").href = w.appleMapsUrl;
-      } catch (_) {
-        if (selectedStop?.id !== stop.id) return;
-        document.getElementById("sheet-walk").textContent = lang === "tr" ? "YÜRÜME · KONUM İZNİ GEREKLİ" : "WALKING · LOCATION PERMISSION NEEDED";
-      }
-    };
-
-    window.toggleDriverPortal = () => {
-      const box = document.getElementById("driver-login-box");
-      box.style.display = box.style.display === "none" ? "block" : "none";
-    };
-
-    window.submitDriverLogin = async () => {
-      const rawUser = document.getElementById("drv-user").value.trim();
-      const pass = document.getElementById("drv-pass").value;
-      const err = document.getElementById("login-error");
-      const email = rawUser.includes("@") ? rawUser : `${rawUser}@drivers.ringbak.app`;
-
-      try {
-        await signInWithEmailAndPassword(fbAuth, email, pass);
-        localStorage.setItem("ringbak_driver_active", "1");
-        err.style.display = "none";
-        document.getElementById("drv-pass").value = "";
-        showScreen("screen-driver");
-        ensureDriverMap();
-      } catch (e) {
-        const code = e && e.code ? ` (${e.code})` : "";
-        err.textContent = copy[lang].invalidCreds + code;
-        err.style.display = "block";
-      }
-    };
-
-    window.toggleLiveShare = async () => {
-      haptic(18);
-      if (isSharing) {
-        stopLiveShare();
-        showToast(lang === "tr" ? "Konum paylaşımı durduruldu" : "Location sharing stopped");
-      } else {
-        await startLiveShare();
-        if (isSharing) showToast(lang === "tr" ? "Canlı konum paylaşımı aktif" : "Live location sharing active", "success");
-      }
-    };
-
-    async function startLiveShare() {
-      const gpsErr = document.getElementById("gps-error");
-      const geo = nativeGeolocation();
-      if (!geo && !navigator.geolocation) {
-        gpsErr.textContent = "GPS not supported in this browser.";
-        gpsErr.style.display = "block";
-        return;
-      }
-      gpsErr.style.display = "none";
-      const token = ++geoWatchToken;
-      isSharing = true;
-      anchorFix = null;
-      smoothedBearing = null;
-      updateShareUi();
-
-      const onPosition = (pos) => {
-        if (!pos || !isSharing || token !== geoWatchToken) return;
-        updateAutoDirection(pos.coords.latitude, pos.coords.longitude);
-        publishFix({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          speed: (pos.coords.speed || 0) * 3.6, // km/h
-          heading: pos.coords.heading || 0,
-          accuracy: pos.coords.accuracy || 10,
-          direction: driverDir,
-          ts: Date.now()
-        });
-      };
-      const onError = (err) => {
-        if (token !== geoWatchToken) return;
-        gpsErr.textContent = err?.message || String(err);
-        gpsErr.style.display = "block";
-      };
-
-      if (geo) {
-        // @capacitor/geolocation: watchPosition(options, (position, err) => ...)
-        // resolves to a string CallbackID for clearWatch({ id }). Foreground
-        // only -- the plugin does not provide background geolocation.
-        try {
-          await ensureNativeLocationPermission(geo);
-          if (token !== geoWatchToken || !isSharing) return; // stopped at the prompt
-          const id = await geo.watchPosition(
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 3000, interval: 3000, minimumUpdateInterval: 1000 },
-            (pos, err) => err ? onError(err) : onPosition(pos)
-          );
-          if (token !== geoWatchToken || !isSharing) { await geo.clearWatch({ id }).catch(() => {}); return; }
-          nativeGeoWatchId = id;
-        } catch (e) {
-          if (token === geoWatchToken) { onError(e); stopLiveShare(); }
-        }
-        return;
-      }
-      geoWatchId = navigator.geolocation.watchPosition(
-        onPosition, onError,
-        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
-      );
-    }
-
-    function stopLiveShare() {
-      geoWatchToken++; // a watch still starting must not go live after this
-      isSharing = false;
-      shiftSeconds = 0;
-      document.getElementById("shift-timer").textContent = "00:00";
-      if (nativeGeoWatchId !== null) {
-        const id = nativeGeoWatchId;
-        nativeGeoWatchId = null;
-        nativeGeolocation()?.clearWatch({ id }).catch(() => {});
-      }
-      if (geoWatchId !== null && navigator.geolocation) {
-        navigator.geolocation.clearWatch(geoWatchId);
-        geoWatchId = null;
-      }
-      updateShareUi();
-    }
-
-    function updateShareUi() {
-      const badge = document.getElementById("driver-status-badge");
-      const btn = document.getElementById("btn-share-toggle");
-      badge.className = "badge" + (isSharing ? " success" : "");
-      badge.textContent = isSharing ? copy[lang].shiftActive : copy[lang].shiftIdle;
-      btn.className = "btn huge " + (isSharing ? "danger sharing-live" : "success");
-      btn.textContent = isSharing ? copy[lang].btnStopShare : copy[lang].btnStartShare;
-    }
-
-    window.toggleSimulateRun = () => {
-      const btn = document.getElementById("btn-simulate");
-      if (simTimer) { clearInterval(simTimer); simTimer = null; btn.textContent = "▶ Simulate Run"; return; }
-      const dir = driverDir; // captured: switching direction mid-run must not relabel fixes
-      const stops = currentStops(dir);
-      if (stops.length < 2) return;
-      let seg = 0, done = 0; // 24 km/h at 8x pilot speed, one live fix per second
-      btn.textContent = "⏹ Stop Simulation";
-      simTimer = setInterval(() => {
-        const a = stops[seg], b = stops[seg + 1];
-        const total = distanceMeters(a.lat, a.lng, b.lat, b.lng);
-        done += (24 * 1000 / 3600) * 8;
-        const t = Math.min(1, total ? done / total : 1);
-        publishFix({ lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t,
-          direction: dir, heading: bearingDeg(a.lat, a.lng, b.lat, b.lng),
-          speed: 24, accuracy: 8, ts: Date.now() });
-        if (t >= 1) { seg += 1; done = 0; if (seg >= stops.length - 1) window.toggleSimulateRun(); }
-      }, 1000);
-    };
-
-    window.signOutDriver = () => {
-      haptic();
-      document.getElementById("confirm-title").textContent =
-        lang === "tr" ? "Çıkış Yapılsın mı?" : "Sign Out?";
-      document.getElementById("confirm-message").textContent = isSharing
-        ? (lang === "tr"
-            ? "Canlı konum paylaşımı şu an aktif. Çıkış yaparsanız konum paylaşımı durdurulacaktır."
-            : "Live location sharing is currently active. Signing out will stop sharing your location.")
-        : (lang === "tr"
-            ? "Sürücü oturumundan çıkış yapmak istediğinize emin misiniz?"
-            : "Are you sure you want to sign out of the driver console?");
-      document.getElementById("confirm-cancel").textContent = lang === "tr" ? "Vazgeç" : "Cancel";
-      document.getElementById("confirm-ok").textContent = lang === "tr" ? "Evet, Çıkış Yap" : "Yes, Sign Out";
-      document.getElementById("confirm-modal").classList.add("open");
-    };
-
-    window.closeConfirmModal = () => {
-      document.getElementById("confirm-modal").classList.remove("open");
-    };
-
-    window.confirmSignOut = async () => {
-      haptic(16);
-      window.closeConfirmModal();
-      stopLiveShare();
-      if (simTimer) window.toggleSimulateRun(); // never keep pushing fixes after sign-out
-      localStorage.removeItem("ringbak_driver_active");
-      try { await signOut(fbAuth); } catch (_) {}
-      showScreen("screen-student");
-      window.switchStudentTab("home");
-      setTimeout(() => map.resize(), 120);
-      showToast(lang === "tr" ? "Sürücü çıkışı yapıldı" : "Signed out");
-    };
-
-    onAuthStateChanged(fbAuth, (user) => {
-      if (user && !user.isAnonymous && localStorage.getItem("ringbak_driver_active") === "1") {
-        showScreen("screen-driver");
-        ensureDriverMap();
-      }
-    });
-
-    function showScreen(id) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-    }
-
-    window.switchStudentTab = (tab) => {
-      ["home", "timetable", "stops", "settings"].forEach(t => {
-        const el = document.getElementById("student-tab-" + t);
-        const isFlex = (t === "settings" || t === "timetable");
-        el.style.display = t === tab ? (isFlex ? "flex" : "block") : "none";
-        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
-      });
-      if (tab === "timetable") renderTimetable();
-      if (tab === "stops") renderStops();
-    };
-
-    setInterval(() => {
-      if (isSharing) {
-        shiftSeconds += 1;
-        const m = String(Math.floor(shiftSeconds / 60)).padStart(2, "0");
-        const s = String(shiftSeconds % 60).padStart(2, "0");
-        document.getElementById("shift-timer").textContent = `${m}:${s}`;
-      }
-    }, 1000);
-
-    window.setLang = (next) => {
-      lang = next;
-      document.documentElement.lang = next;
-      document.getElementById("lang-tr").classList.toggle("active", next === "tr");
-      document.getElementById("lang-en").classList.toggle("active", next === "en");
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.getAttribute("data-i18n");
-        if (copy[lang][key]) el.textContent = copy[lang][key];
-      });
-      renderTimetable();
-      renderStops();
-      updateCountdownBanner();
-      updateClock();
-      updateShareUi();
-      updateSelectedStopApproach();
-      if (latestFix) updateBusOnStudentMap(latestFix);
-    };
-
-    window.toggleTheme = () => {
-      theme = theme === "light" ? "dark" : "light";
-      document.body.setAttribute("data-theme", theme);
-      document.getElementById("theme-toggle").textContent = theme === "dark" ? "☀️" : "🌙";
-      const styleUrl = theme === "dark"
-        ? "https://tiles.openfreemap.org/styles/dark"
-        : "https://tiles.openfreemap.org/styles/liberty";
-      map.setStyle(styleUrl);
-      if (driverMap) driverMap.setStyle(styleUrl);
-    };
-
-    window.speakStatus = () => {
-      if (!("speechSynthesis" in window)) return;
-      const msg = document.getElementById("next-countdown-line").textContent ||
-        document.getElementById("student-headline").textContent;
-      const u = new SpeechSynthesisUtterance(msg);
-      u.lang = lang === "tr" ? "tr-TR" : "en-US";
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-    };
-
-    async function loadWeather() {
-      try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${MERSIN_LNG_LAT[1]}&longitude=${MERSIN_LNG_LAT[0]}&current=temperature_2m&timezone=Europe%2FIstanbul`);
-        const data = await res.json();
-        const t = data?.current?.temperature_2m;
-        if (typeof t === "number") {
-          document.getElementById("weather-text").textContent = `${Math.round(t)}°C`;
-        }
-      } catch (_) {
-        document.getElementById("weather-text").textContent = "Offline";
-      }
-    }
-
-    function updateClock() {
+    function getNextScheduledTime(offsetMin = 0, dir = studentViewDir) {
       const now = new Date();
-      const time = new Intl.DateTimeFormat(lang === "tr" ? "tr-TR" : "en-GB", {
-        timeZone: "Europe/Istanbul",
-        hour: "2-digit",
-        minute: "2-digit"
-      }).format(now);
-      const hr = Number(new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/Istanbul",
-        hour: "2-digit",
-        hour12: false
-      }).format(now));
-      const g = hr < 12 ? (lang === "tr" ? "Günaydın" : "Good morning")
-        : hr < 18 ? (lang === "tr" ? "İyi günler" : "Good afternoon")
-        : (lang === "tr" ? "İyi akşamlar" : "Good evening");
-      document.getElementById("greeting-text").textContent = g;
-      document.getElementById("mersin-clock").textContent = ` • ${time}`;
-      updateCountdownBanner();
-      updateSelectedStopApproach();
+      if (now.getDay() === 0 || now.getDay() === 6) return "Hafta sonu servis yok";
+      const nowMin = now.getHours()*60 + now.getMinutes();
+      for (const t of officialTimes(dir)) {
+        const [h,m] = t.split(":").map(Number);
+        if (h*60+m+offsetMin >= nowMin) return t;
+      }
+      return officialTimes(dir)[0] || "07:45";
     }
 
-    // No service worker in the Capacitor shell: assets are bundled with the app.
-    if ("serviceWorker" in navigator && !window.Capacitor?.isNativePlatform?.()) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    // Core Fix: Bus is ONLY visible on the map if active AND matching studentViewDir
+    function isBusVisibleInCurrentDirection() {
+      return shuttle.active && shuttle.direction === studentViewDir;
     }
-    initMaps();
-    loadRouteData();
-    setInterval(() => { if (latestFix) updateBusOnStudentMap(latestFix); }, 5000);
-    renderTimetable();
-    renderStops();
-    updateClock();
-    loadWeather();
-    setInterval(updateClock, 30000);
+
+    function getApproachStatus(stop) {
+      if (!shuttle.active) {
+        return { text: `Aktif ring yok · Plan ${getNextScheduledTime(stop.etaOffsetMin)}`, meters: null, etaMin: null, radius: 60, match: false };
+      }
+      if (shuttle.direction !== studentViewDir) {
+        return { text: `Bu yönde ring yok · Plan ${getNextScheduledTime(stop.etaOffsetMin)}`, meters: null, etaMin: null, radius: 60, match: false };
+      }
+      const m = Math.round(distanceMeters(shuttle.lat, shuttle.lng, stop.lat, stop.lng));
+      const spd = shuttle.speed > 4 ? shuttle.speed : 24;
+      const eta = Math.max(1, Math.round(m / ((spd * 1000) / 3600) / 60));
+      if (m <= 40) return { text: "Durakta", meters: m, etaMin: 0, radius: 42, match: true };
+      if (m <= 400 || eta <= 2) return { text: `Yaklaşıyor · ~${eta} dk (${m} m)`, meters: m, etaMin: eta, radius: Math.max(45, m * 0.45), match: true };
+      return { text: `~${eta} dk (${m} m)`, meters: m, etaMin: eta, radius: Math.min(240, m * 0.25), match: true };
+    }
+
+    function renderRingMap() {
+      stopMarkers.forEach(x => map.removeLayer(x));
+      stopMarkers = [];
+      const stops = ROUTE_DATA.directions[studentViewDir].stops;
+      stops.forEach(stop => {
+        const isSel = selectedStop && selectedStop.id === stop.id;
+        const marker = L.marker([stop.lat, stop.lng], {
+          icon: L.divIcon({ className: "", html: `<div class="stop-pin ${isSel ? 'selected' : ''}">${stop.order}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] })
+        }).addTo(map);
+        marker.on("click", () => selectStop(stop));
+        stopMarkers.push(marker);
+      });
+
+      const showBus = isBusVisibleInCurrentDirection();
+      if (showBus) {
+        if (!busMarker) {
+          busMarker = L.marker([shuttle.lat, shuttle.lng], {
+            icon: L.divIcon({ className: "", html: `<div class="bus-pin-wrap"><div class="bus-halo"></div><div class="bus-pin">🚌</div></div>`, iconSize: [42, 42], iconAnchor: [21, 21] }),
+            zIndexOffset: 1000
+          }).addTo(map);
+        } else {
+          busMarker.setLatLng([shuttle.lat, shuttle.lng]);
+          if (!map.hasLayer(busMarker)) busMarker.addTo(map);
+        }
+      } else if (busMarker && map.hasLayer(busMarker)) {
+        map.removeLayer(busMarker);
+      }
+
+      if (!userMarker) {
+        userMarker = L.marker([userLoc.lat, userLoc.lng], {
+          icon: L.divIcon({ className: "", html: `<div class="user-pin"></div>`, iconSize: [14, 14], iconAnchor: [7, 7] })
+        }).addTo(map);
+      } else {
+        userMarker.setLatLng([userLoc.lat, userLoc.lng]);
+      }
+
+      // Update status banners strictly by direction
+      const banner = document.getElementById("dirEmptyBanner");
+      const heroDot = document.getElementById("heroLiveDot");
+      const chipDot = document.getElementById("chipDot");
+
+      if (showBus) {
+        banner.classList.remove("show");
+        heroDot.className = "live-dot";
+        chipDot.className = "live-dot";
+        document.getElementById("liveStatusText").textContent = `1 aktif ring bu yönde · ${shuttle.id}`;
+        if (!simRunning) {
+          document.getElementById("mapChipText").textContent = `Ring Aktif · ${ROUTE_DATA.directions[studentViewDir].shortTr}`;
+        }
+      } else if (shuttle.active) {
+        banner.classList.add("show");
+        heroDot.className = "live-dot off";
+        chipDot.className = "live-dot off";
+        const oppLabel = ROUTE_DATA.directions[shuttle.direction].shortTr;
+        document.getElementById("dirEmptyText").textContent = `Bu yönde aktif ring yok · 1 ring karşı yönde (${oppLabel}) gidiyor.`;
+        document.getElementById("liveStatusText").textContent = `Bu yönde aktif ring yok · Sonraki: ${getNextScheduledTime(0)}`;
+        document.getElementById("mapChipText").textContent = `Bu yönde ring yok`;
+      } else {
+        banner.classList.remove("show");
+        heroDot.className = "live-dot off";
+        chipDot.className = "live-dot off";
+        document.getElementById("liveStatusText").textContent = `Şu an yayında ring yok · Plan: ${getNextScheduledTime(0)}`;
+        document.getElementById("mapChipText").textContent = `Yayın Bekleniyor`;
+      }
+
+      renderStopList();
+      updateDriverTelemetryUI();
+      if (selectedStop) updateStopSheet();
+    }
+
+    function jumpToActiveBusDirection() {
+      if (shuttle.active) setDirection(shuttle.direction);
+    }
+
+    function renderStopList() {
+      const stops = ROUTE_DATA.directions[studentViewDir].stops;
+      document.getElementById("stopsList").innerHTML = stops.map(stop => {
+        const st = getApproachStatus(stop);
+        const isSel = selectedStop && selectedStop.id === stop.id;
+        const walkM = Math.round(distanceMeters(userLoc.lat, userLoc.lng, stop.lat, stop.lng));
+        return `
+          <div class="stop-row ${isSel ? 'active' : ''}" onclick="selectStopById('${stop.id}')">
+            <div class="stop-num">${stop.order}</div>
+            <div class="stop-info">
+              <div class="name">${stop.name}</div>
+              <div class="sub">${walkM} m mesafe</div>
+            </div>
+            <div class="stop-eta">
+              ${!st.match ? getNextScheduledTime(stop.etaOffsetMin) : (st.etaMin === 0 ? 'Şimdi' : `~${st.etaMin} dk`)}
+              <span class="tag">${!st.match ? 'Tarife' : (st.meters <= 400 ? 'Yaklaşıyor' : 'Canlı')}</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function selectStopById(id) {
+      const s = ROUTE_DATA.directions[studentViewDir].stops.find(x => x.id === id);
+      if (s) selectStop(s);
+    }
+
+    function selectStop(stop) {
+      selectedStop = stop;
+      renderRingMap();
+      map.panTo([stop.lat, stop.lng], { animate: true });
+      if (walkLine) map.removeLayer(walkLine);
+      walkLine = L.polyline([[userLoc.lat, userLoc.lng], [stop.lat, stop.lng]], { color: "#EE6C26", weight: 3, dashArray: "7, 7", opacity: 0.92 }).addTo(map);
+      updateStopSheet();
+      document.getElementById("sheetBackdrop").classList.add("open");
+      document.getElementById("stopSheet").classList.add("open");
+    }
+
+    function updateStopSheet() {
+      if (!selectedStop) return;
+      const st = getApproachStatus(selectedStop);
+      if (approachCircle) map.removeLayer(approachCircle);
+      if (st.match) {
+        approachCircle = L.circle([selectedStop.lat, selectedStop.lng], { radius: st.radius, color: "#EE6C26", fillColor: "#EE6C26", fillOpacity: 0.16, weight: 2 }).addTo(map);
+      }
+      const walkM = Math.round(distanceMeters(userLoc.lat, userLoc.lng, selectedStop.lat, selectedStop.lng));
+      const walkMin = Math.max(1, Math.round(walkM / 81));
+      document.getElementById("sheetEyebrow").textContent = `DURAK ${String(selectedStop.order).padStart(2,'0')} · ${ROUTE_DATA.directions[studentViewDir].labelTr.toUpperCase()}`;
+      document.getElementById("sheetTitle").textContent = selectedStop.name;
+      document.getElementById("sheetArrivalText").textContent = st.text;
+      document.getElementById("sheetArrivalDot").className = st.match ? "live-dot orange" : "live-dot off";
+      document.getElementById("sheetStatusLabel").textContent = st.match ? "● Canlı" : "○ Tarife";
+      document.getElementById("sheetNextTime").textContent = `Plan: ${getNextScheduledTime(selectedStop.etaOffsetMin)}`;
+      document.getElementById("sheetWalkInfo").textContent = `🚶 ${walkM} m · yaklaşık ${walkMin} dk yürüme`;
+      document.getElementById("googleMapsLink").href = `https://www.google.com/maps/dir/?api=1&origin=${userLoc.lat},${userLoc.lng}&destination=${selectedStop.lat},${selectedStop.lng}&travelmode=walking`;
+      document.getElementById("appleMapsLink").href = `https://maps.apple.com/?saddr=${userLoc.lat},${userLoc.lng}&daddr=${selectedStop.lat},${selectedStop.lng}&dirflg=w`;
+    }
+
+    function selectNearestStop() {
+      const stops = ROUTE_DATA.directions[studentViewDir].stops;
+      let best = stops[0], bestD = Infinity;
+      stops.forEach(s => { const d = distanceMeters(userLoc.lat, userLoc.lng, s.lat, s.lng); if (d < bestD) { bestD = d; best = s; } });
+      selectStop(best);
+    }
+
+    // Smooth Simulate Run — automatically triggers Destination Reached Notification at Stop 11!
+    function toggleSim() {
+      const btn = document.getElementById("simBtn"), txt = document.getElementById("simBtnText");
+      if (simRunning) {
+        simRunning = false;
+        cancelAnimationFrame(simAnim);
+        btn.classList.remove("running");
+        txt.textContent = "Simulate Run";
+        renderRingMap();
+        return;
+      }
+      shuttle.active = true;
+      shuttle.direction = studentViewDir;
+      simSegIdx = 0;
+      simT = 0;
+      destinationNotifShown = false;
+      simRunning = true;
+      btn.classList.add("running");
+      txt.textContent = "Stop Sim";
+      updateDriverConsoleButtons();
+      renderRingMap();
+
+      let last = performance.now();
+      function step(now) {
+        if (!simRunning) return;
+        const dt = (now - last) / 1000;
+        last = now;
+        const stops = ROUTE_DATA.directions[shuttle.direction].stops;
+        const a = stops[simSegIdx];
+        const b = stops[Math.min(stops.length - 1, simSegIdx + 1)];
+        simT += dt * 0.65;
+        if (simT >= 1) {
+          simT = 0;
+          if (simSegIdx < stops.length - 2) {
+            simSegIdx++;
+          } else {
+            // Reached Final Stop (Stop 11)!
+            shuttle.lat = stops[stops.length - 1].lat;
+            shuttle.lng = stops[stops.length - 1].lng;
+            simRunning = false;
+            btn.classList.remove("running");
+            txt.textContent = "Simulate Run";
+            renderRingMap();
+            showDestinationReachedNotification();
+            return;
+          }
+        }
+        shuttle.lat = a.lat + (b.lat - a.lat) * simT;
+        shuttle.lng = a.lng + (b.lng - a.lng) * simT;
+        shuttle.ts = Date.now();
+        if (isBusVisibleInCurrentDirection() && busMarker) {
+          busMarker.setLatLng([shuttle.lat, shuttle.lng]);
+          document.getElementById("mapChipText").textContent = `${b.order}/11 → ${b.name.split(" ")[0]}`;
+        }
+        if (Math.random() < 0.14) { renderStopList(); updateDriverTelemetryUI(); if (selectedStop) updateStopSheet(); }
+        simAnim = requestAnimationFrame(step);
+      }
+      simAnim = requestAnimationFrame(step);
+    }
+
+    // DRIVER CONSOLE & REAL + IN-APP PHONE NOTIFICATIONS
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          document.getElementById("drvWakeState").textContent = "Kilitli Açık";
+        }
+      } catch (e) {
+        document.getElementById("drvWakeState").textContent = "Aktif";
+      }
+    }
+
+    function fireBrowserNotification(title, body) {
+      if ("Notification" in window) {
+        if (Notification.permission === "granted") {
+          new Notification(title, { body });
+        } else if (Notification.permission !== "denied") {
+          Notification.requestPermission().then(p => { if (p === "granted") new Notification(title, { body }); });
+        }
+      }
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    }
+
+    function sendLiveActiveNotification(force = false) {
+      const stack = document.getElementById("phoneNotifStack");
+      const existing = document.getElementById("notifLiveActive");
+      if (existing) existing.remove();
+      if (!shuttle.active && !force) return;
+      const dirText = ROUTE_DATA.directions[shuttle.direction].labelTr;
+      fireBrowserNotification("🟢 RingBak Canlı Yayın Aktif", `Yön: ${dirText} · Konumunuz öğrencilerle paylaşılıyor.`);
+      const el = document.createElement("div");
+      el.className = "phone-notif";
+      el.id = "notifLiveActive";
+      el.innerHTML = `
+        <div class="pn-head">
+          <span class="pn-app"><span class="live-dot" style="width:7px;height:7px;"></span> RingBak Sürücü · Şimdi</span>
+          <button onclick="this.closest('.phone-notif').remove()" style="background:none;border:none;color:#aaa;cursor:pointer;font-size:13px;">✕</button>
+        </div>
+        <div class="pn-title">🟢 Canlı Yayın Aktif (${shuttle.id})</div>
+        <div class="pn-body">Yön: <strong>${dirText}</strong> · Konumunuz şu an öğrencilerin haritasında canlı paylaşılıyor.</div>
+      `;
+      stack.prepend(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 5500);
+    }
+
+    function showDestinationReachedNotification() {
+      const stops = ROUTE_DATA.directions[shuttle.direction].stops;
+      const finalStop = stops[stops.length - 1];
+      const nextDirKey = ROUTE_DATA.directions[shuttle.direction].oppositeKey;
+      const nextDirLabel = ROUTE_DATA.directions[nextDirKey].labelTr;
+
+      fireBrowserNotification(
+        `📍 Son Durağa Ulaştınız (${finalStop.name})`,
+        `Yönü '${nextDirLabel}' olarak değiştirmek ister misiniz?`
+      );
+
+      const stack = document.getElementById("phoneNotifStack");
+      const old = document.getElementById("notifDestReached");
+      if (old) old.remove();
+
+      const el = document.createElement("div");
+      el.className = "phone-notif alert-dest";
+      el.id = "notifDestReached";
+      el.innerHTML = `
+        <div class="pn-head">
+          <span class="pn-app"><span class="live-dot orange" style="width:7px;height:7px;"></span> RingBak Varış Bildirimi · Şimdi</span>
+          <button onclick="this.closest('.phone-notif').remove()" style="background:none;border:none;color:#aaa;cursor:pointer;font-size:13px;">✕</button>
+        </div>
+        <div class="pn-title">📍 Son Durağa Ulaştınız: ${finalStop.name}</div>
+        <div class="pn-body">Dönüş seferine (<strong>${nextDirLabel}</strong>) geçip yönü değiştirmek ister misiniz?</div>
+        <div class="pn-actions">
+          <button class="pn-btn-yes" onclick="confirmDriverDirectionSwitch('${nextDirKey}')">⇄ Evet, Yönü Değiştir</button>
+          <button class="pn-btn-no" onclick="pauseDriverFromNotif()">Mola / Durdur</button>
+        </div>
+      `;
+      stack.prepend(el);
+    }
+
+    function confirmDriverDirectionSwitch(newDir) {
+      const old = document.getElementById("notifDestReached");
+      if (old) old.remove();
+      setDriverDirection(newDir);
+      studentViewDir = newDir;
+      document.getElementById("btnToCampus").classList.toggle("active", newDir === "dorms_to_campus");
+      document.getElementById("btnToDorms").classList.toggle("active", newDir === "campus_to_dorms");
+      document.getElementById("heroTitle").textContent = ROUTE_DATA.directions[newDir].labelTr;
+      renderRingMap();
+      sendLiveActiveNotification(true);
+    }
+
+    function pauseDriverFromNotif() {
+      const old = document.getElementById("notifDestReached");
+      if (old) old.remove();
+      if (shuttle.active) toggleDriverLive();
+    }
+
+    function triggerDestinationArrivalDemo() {
+      shuttle.active = true;
+      const stops = ROUTE_DATA.directions[shuttle.direction].stops;
+      const lastStop = stops[stops.length - 1];
+      shuttle.lat = lastStop.lat;
+      shuttle.lng = lastStop.lng;
+      driverBroadcasting = true; lastPut = 0; putLive();
+      updateDriverConsoleButtons();
+      renderRingMap();
+      showDestinationReachedNotification();
+    }
+
+    function setDriverDirection(dir) {
+      shuttle.direction = dir; lastPut = 0; putLive();
+      const firstStop = ROUTE_DATA.directions[dir].stops[0];
+      shuttle.lat = firstStop.lat;
+      shuttle.lng = firstStop.lng;
+      shuttle.ts = Date.now();
+      destinationNotifShown = false;
+      updateDriverConsoleButtons();
+      renderRingMap();
+    }
+
+    function toggleDriverLive() {
+      shuttle.active = !shuttle.active;
+      driverBroadcasting = shuttle.active;
+      if (shuttle.active) {
+        requestWakeLock(); startDriverGeo(); lastPut = 0; putLive();
+        sendLiveActiveNotification(true);
+      } else {
+        lastPut = 0; driverBroadcasting = true; putLive(); driverBroadcasting = false; stopDriverGeo();
+        if (wakeLock) { wakeLock.release().catch(()=>{}); wakeLock = null; }
+        if (simRunning) toggleSim();
+        const n = document.getElementById("notifLiveActive");
+        if (n) n.remove();
+      }
+      updateDriverConsoleButtons();
+      renderRingMap();
+    }
+
+    function updateDriverConsoleButtons() {
+      const isLive = shuttle.active;
+      const dir = shuttle.direction;
+      document.getElementById("drvDirCampus").classList.toggle("active", dir === "dorms_to_campus");
+      document.getElementById("drvDirDorms").classList.toggle("active", dir === "campus_to_dorms");
+
+      const topBadge = document.getElementById("topDriverBadge");
+      topBadge.classList.toggle("live", isLive);
+      document.getElementById("topDriverText").textContent = isLive ? "CANLI" : "KAPALI";
+
+      const pill = document.getElementById("driverStatusPill");
+      pill.classList.toggle("live", isLive);
+      document.getElementById("driverPillDot").className = isLive ? "live-dot" : "live-dot off";
+      document.getElementById("driverHeroDot").className = isLive ? "live-dot" : "live-dot off";
+      document.getElementById("driverPillText").textContent = isLive
+        ? "CANLI YAYIN AKTİF · TELEFON BİLDİRİMİ AÇIK"
+        : "YAYIN DURDURULDU · ÖĞRENCİ HARİTASINDA GİZLİ";
+      document.getElementById("driverHeroSub").textContent = isLive
+        ? `Araç: ${shuttle.id} · ${ROUTE_DATA.directions[dir].labelTr}`
+        : `Araç: ${shuttle.id} · Çevrimdışı`;
+
+      const bigBtn = document.getElementById("driverToggleLiveBtn");
+      bigBtn.classList.toggle("stop", isLive);
+      bigBtn.textContent = isLive ? "⏹ Yayını Durdur (Görev Bitti)" : "▶ Canlı Yayını Başlat (Göreve Başla)";
+    }
+
+    function updateDriverTelemetryUI() {
+      const stops = ROUTE_DATA.directions[shuttle.direction].stops;
+      const lastStop = stops[stops.length - 1];
+      const distEnd = Math.round(distanceMeters(shuttle.lat, shuttle.lng, lastStop.lat, lastStop.lng));
+      document.getElementById("drvFinalStopName").textContent = lastStop.name.split(" ").slice(0, 2).join(" ");
+      document.getElementById("drvDistToEnd").textContent = distEnd >= 1000 ? `${(distEnd/1000).toFixed(2)} km` : `${distEnd} m`;
+
+      // Find nearest stop index
+      let nearestIdx = 1, best = Infinity;
+      stops.forEach(s => { const d = distanceMeters(shuttle.lat, shuttle.lng, s.lat, s.lng); if (d < best) { best = d; nearestIdx = s.order; } });
+      document.getElementById("driverStopIdxBadge").textContent = `${nearestIdx}/11`;
+      if (driverBroadcasting) { putLive(); checkDestination60m(); }
+    }
+
+    // Fırsatlar
+    function initVenuesMap() {
+      if (!venuesMap) {
+        venuesMap = L.map("venuesMap", { zoomControl: false }).setView([36.7854, 34.5342], 15);
+        venueTile = L.tileLayer(document.body.classList.contains("dark") ? tileDark : tileLight, { attribution: "&copy; OSM" }).addTo(venuesMap);
+      }
+      setTimeout(() => venuesMap.invalidateSize(), 120);
+      renderVenues();
+    }
+
+    function filterCategory(cat, el) {
+      activeCat = cat;
+      document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+      renderVenues();
+    }
+
+    function formatTimer(sec) {
+      return `${String(Math.floor(sec/3600)).padStart(2,"0")}:${String(Math.floor((sec%3600)/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+    }
+
+    function renderVenues() {
+      const list = activeCat === "all" ? VENUES : VENUES.filter(v => v.category === activeCat);
+      document.getElementById("venueCountBadge").textContent = list.length;
+      if (venuesMap) {
+        venueMarkers.forEach(m => venuesMap.removeLayer(m));
+        venueMarkers = [];
+        list.forEach(v => {
+          const mk = L.marker([v.lat, v.lng], {
+            icon: L.divIcon({ className: "", html: `<div class="venue-pin ${v.category === 'kafe' ? '' : 'food'}">${v.badge}</div>`, iconSize: [44, 24], iconAnchor: [22, 12] })
+          }).addTo(venuesMap);
+          mk.on("click", () => openVenueSheet(v.id));
+          venueMarkers.push(mk);
+        });
+      }
+      document.getElementById("venueCards").innerHTML = list.map(v => {
+        const dist = Math.round(distanceMeters(userLoc.lat, userLoc.lng, v.lat, v.lng));
+        const cur = stamps[v.id] || 0;
+        return `
+          <div class="venue-card" onclick="openVenueSheet('${v.id}')">
+            <div class="vc-top">
+              <div>
+                <div class="vc-name">${v.name}</div>
+                <div class="vc-meta">${v.catLabel} · ${dist} m · Damga ${cur}/${v.stampTarget}</div>
+              </div>
+              <div class="vc-badge">${v.badge}</div>
+            </div>
+            <div class="vc-deal">
+              <span>${v.dealTitle}</span>
+              ${v.flashSeconds > 0 ? `<span class="flash-timer" data-vid="${v.id}">⏱ ${formatTimer(v.flashSeconds)}</span>` : `<span style="font-size:11px;color:var(--brand);font-weight:800;">ÖĞRENCİ</span>`}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function openVenueSheet(id) {
+      const v = VENUES.find(x => x.id === id);
+      if (!v) return;
+      const dist = Math.round(distanceMeters(userLoc.lat, userLoc.lng, v.lat, v.lng));
+      const cur = stamps[v.id] || 0;
+      document.getElementById("vsCat").textContent = `${v.catLabel.toUpperCase()} · ÇİFTLİKKÖY`;
+      document.getElementById("vsTitle").textContent = v.name;
+      document.getElementById("vsMeta").textContent = `🕒 ${v.hours} · ${dist} m`;
+      document.getElementById("vsBadge").textContent = `${v.badge} İndirim`;
+      document.getElementById("vsMenu").innerHTML = v.menu.map(m => `<div class="menu-row"><span>${m.name}</span><span><span class="price-old">${m.price} ₺</span><span class="price-new">${m.student} ₺</span></span></div>`).join("");
+      document.getElementById("vsStampCount").textContent = `${cur}/${v.stampTarget}`;
+      document.getElementById("vsStampDots").innerHTML = Array.from({ length: v.stampTarget }, (_, i) => `<div class="stamp-dot ${i < cur ? 'filled' : ''}">${i < cur ? '✓' : i + 1}</div>`).join("");
+      document.getElementById("vsRewardText").textContent = `Ödül: ${v.reward}`;
+      document.getElementById("vsApple").href = `https://maps.apple.com/?saddr=${userLoc.lat},${userLoc.lng}&daddr=${v.lat},${v.lng}&dirflg=w`;
+      document.getElementById("vsGoogle").href = `https://www.google.com/maps/dir/?api=1&origin=${userLoc.lat},${userLoc.lng}&destination=${v.lat},${v.lng}&travelmode=walking`;
+      document.getElementById("sheetBackdrop").classList.add("open");
+      document.getElementById("venueSheet").classList.add("open");
+    }
+
+    function openQrFromVenue() { closeAllSheets(); setDealsSub("kodum"); }
+
+    let qrSec = 30;
+    function drawRotatingQR(seedStr) {
+      const box = document.getElementById("qrContainer");
+      box.innerHTML = "";
+      if (window.QRCode) new QRCode(box, { text: seedStr, width: 176, height: 176, correctLevel: QRCode.CorrectLevel.M });
+      else box.textContent = seedStr;
+    }
+
+    function tickQRAndFlashes() {
+      qrSec--;
+      if (qrSec <= 0) { qrSec = 30; drawRotatingQR(studentId + "_" + Math.floor(Date.now() / 30000)); }
+      document.getElementById("qrTimerText").textContent = `${qrSec} sn`;
+      document.getElementById("qrBar").style.width = `${(qrSec / 30) * 100}%`;
+      VENUES.forEach(v => {
+        if (v.flashSeconds > 0) {
+          v.flashSeconds--;
+          const el = document.querySelector(`.flash-timer[data-vid="${v.id}"]`);
+          if (el) el.textContent = `⏱ ${formatTimer(v.flashSeconds)}`;
+        }
+      });
+    }
+
+    function demoAddStamp() {
+      stamps["kose_kahve"] = Math.min(5, (stamps["kose_kahve"] || 0) + 1);
+      localStorage.setItem("ringbak_stamps", JSON.stringify(stamps));
+      renderStampCards(); renderVenues(); setDealsSub("kartlarim");
+    }
+
+    function redeemReward(vid) {
+      stamps[vid] = 0;
+      localStorage.setItem("ringbak_stamps", JSON.stringify(stamps));
+      renderStampCards(); renderVenues();
+    }
+
+    function renderStampCards() {
+      let visits = 0, venuesCount = 0, ready = 0;
+      const html = VENUES.map(v => {
+        const cur = stamps[v.id] || 0;
+        if (cur > 0) { visits += cur; venuesCount++; }
+        const isReady = cur >= v.stampTarget;
+        if (isReady) ready++;
+        return `
+          <div class="venue-card">
+            <div class="vc-top">
+              <div><div class="vc-name">${v.name}</div><div class="vc-meta">Ödül: ${v.reward}</div></div>
+              <div class="vc-badge" style="background:${isReady ? 'var(--live)' : 'var(--brand)'};">${isReady ? 'HAZIR' : `${cur}/${v.stampTarget}`}</div>
+            </div>
+            <div class="stamp-dots">${Array.from({ length: v.stampTarget }, (_, i) => `<div class="stamp-dot ${i < cur ? 'filled' : ''}">${i < cur ? '✓' : i + 1}</div>`).join("")}</div>
+            ${isReady ? `<button class="btn-accent" style="margin-top:6px;background:var(--live);" onclick="redeemReward('${v.id}')">🎉 Ödülün Hazır — Kullan</button>` : ""}
+          </div>`;
+      }).join("");
+      document.getElementById("kpiVisits").textContent = visits;
+      document.getElementById("kpiVenues").textContent = venuesCount;
+      document.getElementById("kpiRewards").textContent = ready;
+      document.getElementById("stampCardsList").innerHTML = html;
+    }
+
+    // Tabs & Controls
+    function switchMainTab(tab) {
+      closeAllSheets();
+      ["ring", "firsatlar", "surucu"].forEach(k => {
+        const cap = k.charAt(0).toUpperCase() + k.slice(1);
+        document.getElementById("tab" + cap).classList.toggle("active", k === tab);
+        document.getElementById("dock" + cap).classList.toggle("active", k === tab);
+      });
+      if (tab === "ring") setTimeout(() => map.invalidateSize(), 100);
+      if (tab === "firsatlar") initVenuesMap();
+    }
+
+    function setDealsSub(sub) {
+      ["kesfet", "kodum", "kartlarim"].forEach(k => {
+        const cap = k.charAt(0).toUpperCase() + k.slice(1);
+        document.getElementById("deals" + cap).style.display = k === sub ? "block" : "none";
+        document.getElementById("sub" + cap).classList.toggle("active", k === sub);
+      });
+      if (sub === "kesfet" && venuesMap) setTimeout(() => venuesMap.invalidateSize(), 100);
+      if (sub === "kartlarim") renderStampCards();
+    }
+
+    function closeAllSheets() {
+      selectedStop = null;
+      if (approachCircle) { map.removeLayer(approachCircle); approachCircle = null; }
+      if (walkLine) { map.removeLayer(walkLine); walkLine = null; }
+      document.getElementById("sheetBackdrop").classList.remove("open");
+      document.getElementById("stopSheet").classList.remove("open");
+      document.getElementById("venueSheet").classList.remove("open");
+      renderRingMap();
+    }
+
+    function setDirection(dir) {
+      studentViewDir = dir;
+      document.getElementById("btnToCampus").classList.toggle("active", dir === "dorms_to_campus");
+      document.getElementById("btnToDorms").classList.toggle("active", dir === "campus_to_dorms");
+      document.getElementById("heroTitle").textContent = lang === "tr" ? ROUTE_DATA.directions[dir].labelTr : ROUTE_DATA.directions[dir].labelEn;
+      closeAllSheets();
+    }
+
+    function setLang(l) {
+      lang = l;
+      document.getElementById("langTR").classList.toggle("active", l === "tr");
+      document.getElementById("langEN").classList.toggle("active", l === "en");
+      document.getElementById("lblToCampus").textContent = l === "tr" ? "Kampüse" : "To Campus";
+      document.getElementById("lblToDorms").textContent = l === "tr" ? "Yurda" : "To Dorms";
+      document.getElementById("stopCountLbl").textContent = l === "tr" ? "Durak" : "Stops";
+      document.getElementById("listHeading").textContent = l === "tr" ? "Güzergah Durakları" : "Route Stops";
+      document.getElementById("nearestBtn").textContent = l === "tr" ? "◎ En Yakın Durak" : "◎ Nearest Stop";
+      document.getElementById("heroTitle").textContent = l === "tr" ? ROUTE_DATA.directions[studentViewDir].labelTr : ROUTE_DATA.directions[studentViewDir].labelEn;
+      document.getElementById("dealsHeroTitle").textContent = l === "tr" ? "Bugün nerede yiyoruz?" : "Where are we eating today?";
+      renderStopList();
+    }
+
+    function toggleTheme() {
+      const dark = document.body.classList.toggle("dark");
+      map.removeLayer(ringTile);
+      ringTile = L.tileLayer(dark ? tileDark : tileLight, { attribution: "&copy; OSM &copy; CARTO" }).addTo(map);
+      if (venuesMap) {
+        venuesMap.removeLayer(venueTile);
+        venueTile = L.tileLayer(dark ? tileDark : tileLight, { attribution: "&copy; OSM" }).addTo(venuesMap);
+      }
+    }
+
+    function shareStop() {
+      if (!selectedStop) return;
+      const url = `https://maps.apple.com/?daddr=${selectedStop.lat},${selectedStop.lng}&dirflg=w`;
+      if (navigator.share) navigator.share({ title: selectedStop.name, text: `${selectedStop.name} · RingBak`, url });
+      else window.open(url, "_blank");
+    }
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => { userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude }; renderRingMap(); }, () => {});
+    }
+
+    // --- Firebase RTDB sync (read live/timetable/venues; write ONLY on driver action) ---
+    const RTDB = "https://ringbak-default-rtdb.europe-west1.firebasedatabase.app";
+    let driverBroadcasting = false, geoWatchId = null, lastPut = 0;
+    function putLive() {
+      if (!driverBroadcasting) return;
+      const now = Date.now(); if (now - lastPut < 3000) return; lastPut = now;
+      shuttle.ts = now;
+      fetch(RTDB + "/live/mersin_ciftlikkoy/bus_pilot_01.json", { method: "PUT",
+        body: JSON.stringify({active:shuttle.active,direction:shuttle.direction,lat:shuttle.lat,lng:shuttle.lng,speed:shuttle.speed,ts:shuttle.ts}) }).catch(()=>{});
+    }
+    function checkDestination60m() {
+      if (!shuttle.active || destinationNotifShown) return;
+      const stops = ROUTE_DATA.directions[shuttle.direction].stops;
+      const last = stops[stops.length-1];
+      if (distanceMeters(shuttle.lat, shuttle.lng, last.lat, last.lng) <= 60) {
+        destinationNotifShown = true; showDestinationReachedNotification();
+      }
+    }
+    async function pollLive() {
+      if (driverBroadcasting || simRunning) return;
+      try {
+        const r = await fetch(RTDB + "/live/mersin_ciftlikkoy/bus_pilot_01.json");
+        const d = await r.json();
+        if (d && typeof d.lat === "number") {
+          const stale = !d.ts || (Date.now() - d.ts > 180000);
+          shuttle = Object.assign({}, shuttle, d, { active: d.active === true && !stale });
+          updateDriverConsoleButtons(); renderRingMap();
+        }
+      } catch(e) {}
+    }
+    setInterval(pollLive, 5000); pollLive();
+    fetch(RTDB + "/timetables/mersin_ciftlikkoy.json").then(r=>r.json()).then(d=>{
+      // Official seed takes precedence; RTDB node still holds old list until import.
+      if (d && d.weekday && d.weekday.departures) { /* verified shape only, keep official */ }
+    }).catch(()=>{});
+    fetch(RTDB + "/venues.json").then(r=>r.json()).then(d=>{
+      if (d) Object.values(d).forEach(v=>{ if (v && v.id && !VENUES.find(x=>x.id===v.id)) VENUES.push(v); });
+      renderVenues();
+    }).catch(()=>{});
+    function startDriverGeo() {
+      if (!navigator.geolocation || geoWatchId !== null) return;
+      geoWatchId = navigator.geolocation.watchPosition(pos=>{
+        shuttle.lat = pos.coords.latitude; shuttle.lng = pos.coords.longitude;
+        shuttle.speed = pos.coords.speed ? Math.round(pos.coords.speed*3.6) : shuttle.speed;
+        putLive(); checkDestination60m(); renderRingMap();
+      }, ()=>{}, { enableHighAccuracy:true, maximumAge:3000 });
+    }
+    function stopDriverGeo(){ if (geoWatchId!==null){ navigator.geolocation.clearWatch(geoWatchId); geoWatchId=null; } }
+    document.getElementById("nextScheduled").textContent = `Sonraki: ${getNextScheduledTime(0)}`;
+    drawRotatingQR(studentId + "_" + Math.floor(Date.now() / 30000));
+    setInterval(tickQRAndFlashes, 1000);
+    updateDriverConsoleButtons();
+    renderRingMap();
+    renderStampCards();
   </script>
-<section id="firsatlar">
-<h1 style="font-family:'Space Grotesk'">Bugün nerede yiyoruz?</h1>
-<label><input type="checkbox" id="sample-mode" checked onchange="renderVenues()"> Örnek Mod</label>
-<div class="pill-row" id="venue-cats"></div>
-<div id="venue-map" style="height:260px;border-radius:16px;overflow:hidden"></div>
-<div id="venue-list"></div>
-<div class="venue-card"><h3>Kodum</h3><p id="student-id"></p><div id="qr-box"></div><div id="qr-count"></div><p>Her 30 saniyede değişir; ekran görüntüsü işe yaramaz</p></div>
-<div class="venue-card"><h3>Kartlarım</h3><div id="my-cards"></div></div>
-<button class="btn ghost" onclick="closeFirsatlar()">← Ring'e dön</button>
-</section>
-<div id="venue-sheet"></div>
 <script>
-var SAMPLE_VENUES={"kose_kahve": {"id": "kose_kahve", "name": "Köşe Kahve", "category": "kafe", "lat": 36.7868, "lng": 34.5352, "hours": "07:30 - 00:00", "isSample": true, "stampTarget": 5, "stampReward": "Bedava filtre kahve veya latte", "deals": [{"id": "deal_latte_50", "type": "flash", "badge": "%50", "title": "Latte yarı fiyat (Öğrenci)", "expiresAt": 1798675200000}], "menu": [{"name": "Latte", "category": "Sıcak içecekler", "price": 120, "studentPrice": 95}, {"name": "Americano", "category": "Sıcak içecekler", "price": 95, "studentPrice": 75}]}, "kampus_tost_evi": {"id": "kampus_tost_evi", "name": "Çiftlikköy Tost & Sandviç", "category": "fast_food", "lat": 36.781, "lng": 34.5322, "hours": "08:00 - 22:00", "isSample": true, "stampTarget": 4, "stampReward": "Bedava karışık tost + ayran", "deals": [{"id": "deal_tost_20", "type": "student", "badge": "%20", "title": "Öğrenci Menüde %20 İndirim", "expiresAt": 1798675200000}], "menu": [{"name": "Karışık Tost + Ayran", "category": "Menüler", "price": 140, "studentPrice": 112}, {"name": "Tavuklu Sandviç", "category": "Sandviçler", "price": 130, "studentPrice": 105}]}, "limonluk_tatli": {"id": "limonluk_tatli", "name": "Limonluk Waffle & Tatlı", "category": "tatli", "lat": 36.7861, "lng": 34.5361, "hours": "11:00 - 23:30", "isSample": true, "stampTarget": 5, "stampReward": "2. Waffle %50 indirimli", "deals": [{"id": "deal_waffle_15", "type": "student", "badge": "%15", "title": "Tüm tatlılarda %15 öğrenci indirimi", "expiresAt": 1798675200000}], "menu": [{"name": "Klasik Waffle", "category": "Tatlılar", "price": 180, "studentPrice": 153}, {"name": "Magnolia", "category": "Tatlılar", "price": 120, "studentPrice": 102}]}};
-var venues={},venueCat='all',venueMap=null;
-var studentId=localStorage.getItem('ringbak_student_id');
-if(!studentId){studentId='RB-'+Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem('ringbak_student_id',studentId);}
-function stamps(){try{return JSON.parse(localStorage.getItem('ringbak_stamps')||'{}')}catch(e){return {}}}
-function openFirsatlar(){document.getElementById('firsatlar').classList.add('open');document.getElementById('screen-student').style.display='none';loadVenues();startQR();renderCards();}
-function closeFirsatlar(){document.getElementById('firsatlar').classList.remove('open');document.getElementById('screen-student').style.display='';}
-function loadVenues(){
- fetch('https://ringbak-default-rtdb.europe-west1.firebasedatabase.app/venues.json').then(function(r){return r.json()}).then(function(d){venues=d||{};renderVenues();}).catch(function(){venues={};renderVenues();});
-}
-function allVenues(){var v=Object.assign({},venues);if(document.getElementById('sample-mode').checked)Object.assign(v,SAMPLE_VENUES);return Object.values(v);}
-function renderVenues(){
- var cats=[['all','Tümü'],['kafe','Kafe'],['fast_food','Fast food'],['tatli','Tatlı'],['restoran','Restoran']];
- document.getElementById('venue-cats').innerHTML=cats.map(function(c){return '<button class="'+(venueCat===c[0]?'active':'')+'" onclick="venueCat=\''+c[0]+'\';renderVenues()">'+c[1]+'</button>'}).join('');
- var list=allVenues().filter(function(v){return venueCat==='all'||v.category===venueCat});
- var st=stamps();
- document.getElementById('venue-list').innerHTML=list.map(function(v){
-  var deal=(v.deals&&v.deals[0])?v.deals[0].badge+' · '+v.deals[0].title:'';
-  return '<div class="venue-card" onclick="openVenue(\''+v.id+'\')"><strong>'+v.name+'</strong><p>'+deal+'</p><p>Damga: '+(st[v.id]||0)+'/'+(v.stampTarget||5)+' · '+(v.stampReward||'')+'</p></div>';
- }).join('')||'<p>Henüz mekan yok.</p>';
- if(window.maplibregl&&!venueMap){venueMap=new maplibregl.Map({container:'venue-map',style:'https://tiles.openfreemap.org/styles/liberty',center:[34.5358,36.7866],zoom:15});}
- if(venueMap)list.forEach(function(v){new maplibregl.Marker({color:'#EE6C26'}).setLngLat([v.lng,v.lat]).setPopup(new maplibregl.Popup().setText(v.name)).addTo(venueMap);});
-}
-function openVenue(id){
- var v=allVenues().find(function(x){return x.id===id});if(!v)return;var st=stamps();
- var menu=(v.menu||[]).map(function(m){return '<p>'+m.name+': <s>'+m.price+'₺</s> <strong>'+m.studentPrice+'₺</strong></p>'}).join('');
- var sheet=document.getElementById('venue-sheet');
- sheet.innerHTML='<h2>'+v.name+'</h2><p>'+(v.hours||'')+'</p><h3>Menüyü Gör</h3>'+menu+'<h3>Damga Kartı</h3><p>'+(st[id]||0)+'/'+(v.stampTarget||5)+' · '+(v.stampReward||'')+'</p><p><a target="_blank" href="https://maps.apple.com/?daddr='+v.lat+','+v.lng+'&dirflg=w">Apple Maps</a> · <a target="_blank" href="https://www.google.com/maps/dir/?api=1&destination='+v.lat+','+v.lng+'&travelmode=walking">Google Maps</a></p><button class="btn primary" onclick="document.getElementById(\'venue-sheet\').style.display=\'none\';document.getElementById(\'qr-box\').scrollIntoView()">Kodumu Göster</button> <button class="btn ghost" onclick="addStamp(\''+id+'\')">Damga Ekle</button> <button class="btn ghost" onclick="document.getElementById(\'venue-sheet\').style.display=\'none\'">Kapat</button>';
- sheet.style.display='block';
-}
-function addStamp(id){var st=stamps();st[id]=(st[id]||0)+1;localStorage.setItem('ringbak_stamps',JSON.stringify(st));
- fetch('https://ringbak-default-rtdb.europe-west1.firebasedatabase.app/stamps/'+studentId+'.json',{method:'PUT',body:JSON.stringify(st)}).catch(function(){});
- renderVenues();renderCards();openVenue(id);}
-function renderCards(){var st=stamps();document.getElementById('my-cards').innerHTML=allVenues().map(function(v){return '<p>'+v.name+': '+(st[v.id]||0)+'/'+(v.stampTarget||5)+' — '+(v.stampReward||'')+'</p>'}).join('');}
-var qrTimer=null;
-function startQR(){
- document.getElementById('student-id').textContent='Öğrenci ID: '+studentId;
- function draw(){var slot=Math.floor(Date.now()/30000);var left=30-Math.floor((Date.now()%30000)/1000);
-  document.getElementById('qr-box').innerHTML='';
-  if(window.QRCode)new QRCode(document.getElementById('qr-box'),{text:studentId+':'+slot,width:180,height:180});
-  document.getElementById('qr-count').style.width=(left/30*100)+'%';}
- draw();if(qrTimer)clearInterval(qrTimer);qrTimer=setInterval(draw,1000);
-}
-</script><script>
 (function(){function load(path){var b=path.replace('icons/','icons-b64/').replace('images/','images-b64/')+'.b64';
 fetch(b).then(function(r){return r.text()}).then(function(t){var bin=atob(t.replace(/\s/g,''));var by=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);var u=URL.createObjectURL(new Blob([by],{type:'image/png'}));
 document.querySelectorAll('link[href="'+path+'"],img[src="'+path+'"]').forEach(function(el){if(el.tagName==='LINK')el.href=u;else el.src=u;});}).catch(function(){});}
