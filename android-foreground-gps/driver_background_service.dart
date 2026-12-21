@@ -46,7 +46,7 @@ class RingBakDriverLocationService {
       'live/mersin_ciftlikkoy/$busId',
     );
 
-    _sub?.cancel();
+    unawaited(_sub?.cancel() ?? Future<void>.value());
     _sub = Geolocator.getPositionStream(locationSettings: settings).listen(
       (Position pos) async {
         final speedKmh = pos.speed > 0 ? pos.speed * 3.6 : 0.0;
