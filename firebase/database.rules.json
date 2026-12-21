@@ -8,13 +8,33 @@
       ".read": true,
       ".write": false
     },
+    "venues": {
+      ".read": true,
+      ".write": false
+    },
+    "driverAuth": {
+      ".read": false,
+      ".write": false
+    },
+    "driverSessions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": false
+      }
+    },
     "live": {
       "$routeId": {
         ".read": true,
         "$busId": {
-          ".write": true,
-          ".validate": "newData.hasChildren(['lat', 'lng', 'direction', 'ts'])"
+          ".write": "auth != null && root.child('driverSessions').child(auth.uid).child('busId').val() == $busId",
+          ".validate": "newData.hasChildren(['lat', 'lng', 'direction', 'active', 'ts']) && newData.child('lat').isNumber() && newData.child('lng').isNumber() && newData.child('ts').isNumber()"
         }
+      }
+    },
+    "stamps": {
+      "$studentId": {
+        ".read": true,
+        ".write": true
       }
     }
   }
