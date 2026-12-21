@@ -128,8 +128,10 @@ class _NoServiceHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.noRingInService.toUpperCase(),
-                  style: theme.textTheme.displaySmall),
+              Text(
+                l10n.noRingInService.toUpperCase(),
+                style: theme.textTheme.displaySmall,
+              ),
               if (detail != null)
                 Text(
                   detail!,
@@ -254,10 +256,10 @@ class _RecommendationChip extends StatelessWidget {
           Expanded(
             child: Text(
               '$title — $body',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w600,
-                  ),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: color, fontWeight: FontWeight.w600),
             ),
           ),
         ],

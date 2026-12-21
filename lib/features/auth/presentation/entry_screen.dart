@@ -91,8 +91,10 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 460),
                 child: SingleChildScrollView(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 20,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -117,8 +119,10 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(l10n.appName.toUpperCase(),
-                                      style: theme.textTheme.titleLarge),
+                                  Text(
+                                    l10n.appName.toUpperCase(),
+                                    style: theme.textTheme.titleLarge,
+                                  ),
                                   Text(
                                     l10n.appTagline,
                                     style: theme.textTheme.labelSmall?.copyWith(
@@ -146,8 +150,9 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                           color: isDark
                               ? AppTheme.darkSurface
                               : AppTheme.lightSurface,
-                          borderRadius:
-                              BorderRadius.circular(AppTheme.cardRadius),
+                          borderRadius: BorderRadius.circular(
+                            AppTheme.cardRadius,
+                          ),
                           border: Border.all(
                             color: isDark
                                 ? AppTheme.darkBorder
@@ -176,8 +181,10 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                               ),
                             ),
                             const SizedBox(height: 16),
-                            Text(l10n.entryTitle,
-                                style: theme.textTheme.displaySmall),
+                            Text(
+                              l10n.entryTitle,
+                              style: theme.textTheme.displaySmall,
+                            ),
                             const SizedBox(height: 8),
                             Text(
                               l10n.entrySubtitle,
@@ -207,7 +214,8 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                         subtitle: l10n.roleDriverSubtitle,
                         enabled: !_isBusy,
                         onTap: () => setState(
-                            () => _showDriverLogin = !_showDriverLogin),
+                          () => _showDriverLogin = !_showDriverLogin,
+                        ),
                       ),
                       if (_showDriverLogin) ...[
                         const SizedBox(height: 16),

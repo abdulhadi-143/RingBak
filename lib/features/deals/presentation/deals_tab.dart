@@ -151,9 +151,7 @@ const List<Venue> _sampleVenues = [
     badge: '%25',
     dealTitle: 'Öğrenci tabağında %25 indirim',
     expiresAtMs: 1798675200000,
-    menu: [
-      MenuItem(name: 'Öğrenci Tabağı', price: 160, studentPrice: 120),
-    ],
+    menu: [MenuItem(name: 'Öğrenci Tabağı', price: 160, studentPrice: 120)],
   ),
 ];
 
@@ -212,7 +210,8 @@ class _DealsTabState extends ConsumerState<DealsTab> {
       final random = math.Random();
       id = 'RB-${100000 + random.nextInt(900000)}';
       unawaited(
-          prefs?.setString('ringbak_student_id', id) ?? Future<void>.value());
+        prefs?.setString('ringbak_student_id', id) ?? Future<void>.value(),
+      );
     }
     final raw = prefs?.getString('ringbak_stamps');
     if (raw != null && raw.isNotEmpty) {
@@ -472,8 +471,10 @@ class _DealsTabState extends ConsumerState<DealsTab> {
   }
 
   Widget _cards(BuildContext context, List<Venue> venues) {
-    final totalStamps =
-        _stamps.values.fold<int>(0, (sum, value) => sum + value);
+    final totalStamps = _stamps.values.fold<int>(
+      0,
+      (sum, value) => sum + value,
+    );
     final ready =
         venues.where((v) => (_stamps[v.id] ?? 0) >= v.stampTarget).length;
     return Padding(
@@ -661,10 +662,7 @@ class _VenueMap extends StatelessWidget {
         builder: (context, constraints) {
           if (venues.isEmpty) {
             return const Center(
-              child: Text(
-                'Mekan yok',
-                style: TextStyle(color: Colors.white),
-              ),
+              child: Text('Mekan yok', style: TextStyle(color: Colors.white)),
             );
           }
           final lats = venues.map((v) => v.lat).toList();
@@ -767,10 +765,7 @@ class _KpiTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
         child: Column(
           children: [
-            Text(
-              value,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text(value, style: Theme.of(context).textTheme.titleLarge),
             Text(label, style: Theme.of(context).textTheme.labelSmall),
           ],
         ),

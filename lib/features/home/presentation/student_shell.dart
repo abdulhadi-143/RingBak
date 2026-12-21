@@ -383,7 +383,7 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
                 : '${next.block!.everyMinutes} DK',
             NextServiceKind.frequencyBlockStart =>
               next.block?.start ?? l10n.noServiceHeadline,
-            NextServiceKind.exactDeparture => next.time ?? '--:--',
+            NextServiceKind.exactDeparture => next.time,
           };
           final block = next.block;
           noServiceDetail = switch (next.kind) {
@@ -430,10 +430,7 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
         final fixes = buses.values.toList()
           ..sort((a, b) => a.busId.compareTo(b.busId));
         final simFix = _simulatedFix;
-        final mapFixes = [
-          ...fixes,
-          if (simFix != null) simFix,
-        ];
+        final mapFixes = [...fixes, if (simFix != null) simFix];
         final activeFix = RingTelemetry.shuttleForDirection(fixes, direction);
         final selected = stops
             .where((s) => s.id == _selectedStopId && s.location != null)
@@ -463,7 +460,9 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
                   : activeFix == null
                       ? l10n.noRingInService
                       : l10n.lastDataSecondsAgo(
-                          liveAgeSeconds < 0 ? 0 : liveAgeSeconds,
+                          liveAgeSeconds == null || liveAgeSeconds < 0
+                              ? 0
+                              : liveAgeSeconds,
                         ),
               badgeCount: '${stops.length}',
               badgeLabel: 'DURAK',
@@ -548,7 +547,10 @@ class _StudentHomeBodyState extends ConsumerState<_StudentHomeBody> {
                                 : activeFix == null
                                     ? l10n.noRingInService
                                     : l10n.lastDataSecondsAgo(
-                                        liveAgeSeconds < 0 ? 0 : liveAgeSeconds,
+                                        liveAgeSeconds == null ||
+                                                liveAgeSeconds < 0
+                                            ? 0
+                                            : liveAgeSeconds,
                                       ),
                           ),
                         ),
@@ -698,9 +700,7 @@ class _DirectionButton extends StatelessWidget {
               ? RingBakColors.navy
               : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-          ),
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
         ),
         child: Center(
           child: Text(
@@ -743,9 +743,7 @@ class _StopRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 13),
         decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-            ),
+            bottom: BorderSide(color: Theme.of(context).colorScheme.outline),
           ),
         ),
         child: Row(
@@ -786,9 +784,10 @@ class _StopRow extends StatelessWidget {
             ),
             Text(
               etaLabel,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: RingBakColors.orange,
-                  ),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(color: RingBakColors.orange),
             ),
           ],
         ),
