@@ -586,7 +586,8 @@
     .pin-key { border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:15px; padding:14px 0; font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:800; cursor:pointer; transition:transform 0.1s ease, background 0.15s ease; }
     .pin-key:active { transform:scale(0.94); background:var(--surface-soft); }
     .pin-key.muted { font-size:13px; color:var(--ink-muted); background:var(--surface-soft); }
-  </style>
+  .tile-dark-filter{filter:invert(90%) hue-rotate(180deg) brightness(0.9) contrast(0.9)}
+</style>
 </head>
 <body>
   <!-- Launch Splash -->
@@ -1023,12 +1024,12 @@
     // Maps
     const map = L.map("map", { zoomControl: false }).setView([36.7865, 34.5295], 14);
     // Keyless tiles only: CARTO voyager (light) / dark_all (dark), OSM fallback on tileerror.
-    const tileLight = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png";
-    const tileDark = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png";
+    const tileLight = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    const tileDark = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
     const tileOsm = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
     function createKeylessTileLayer(mapInstance, dark) {
       const layer = L.tileLayer(dark ? tileDark : tileLight,
-        { attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 19 });
+        { attribution: "&copy; OpenStreetMap contributors", maxZoom: 19, className: dark ? "tile-dark-filter" : "" });
       let fellBack = false;
       layer.on("tileerror", () => {
         if (fellBack) return; fellBack = true;
